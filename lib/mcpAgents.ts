@@ -76,7 +76,7 @@ export function setupSteps(kind: AgentKind | string, token: string): SetupStep[]
       ];
     case "codex":
       return [
-        { text: "احفظ المفتاح في متغيّر بيئة (أضف السطر إلى ملف ‎~/.zshrc ليبقى):",
+        { text: "احفظ المفتاح في متغيّر بيئة. الصق هذا السطر في الطرفية، وأضفه إلى ملف إعداد الطرفية ليبقى بعد إغلاقها:",
           code: `export MASKANI_MCP_TOKEN="${token}"` },
         { text: "ثم أضف الخادم:",
           code: `codex mcp add ${SERVER_NAME} --url ${MCP_URL} --bearer-token-env-var MASKANI_MCP_TOKEN` },
