@@ -154,6 +154,11 @@ export function formatRelativeTime(date: string): string {
   return `قبل ${countText(Math.floor(days / 365), ["سنة", "سنتين", "سنوات", "سنة"])}`;
 }
 
+/** «10 دقائق»: كم مضى، بلا «قبل»، للقوائم الضيّقة. */
+export function elapsed(date: string): string {
+  return formatRelativeTime(date).replace(/^قبل /, "").replace("دقيقتين", "دقيقتان").replace("ساعتين", "ساعتان").replace("يومين", "يومان").replace("أسبوعين", "أسبوعان").replace("شهرين", "شهران").replace("سنتين", "سنتان");
+}
+
 export function formatDate(date: string): string {
   return format(new Date(date), "d MMMM yyyy", { locale: ar });
 }

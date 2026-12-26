@@ -47,8 +47,8 @@ export function MoreFields({ title, open, children }: { title: string; open?: bo
 }
 
 /** منطقة إضافة صور بإطار متقطّع. */
-export function PhotoDrop({ title, note, Icon = AppIcons.galleryAdd, multiple, busy, onFiles, className }: {
-  title: string; note?: string; Icon?: Icon; multiple?: boolean; busy?: boolean; onFiles: (files: File[]) => void; className?: string;
+export function PhotoDrop({ accept = "image/*", title, note, Icon = AppIcons.galleryAdd, multiple, busy, onFiles, className }: {
+  accept?: string; title: string; note?: string; Icon?: Icon; multiple?: boolean; busy?: boolean; onFiles: (files: File[]) => void; className?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   return (
@@ -59,7 +59,7 @@ export function PhotoDrop({ title, note, Icon = AppIcons.galleryAdd, multiple, b
         <span className="text-body font-semibold">{busy ? "جارٍ الرفع" : title}</span>
         {note && <span className="text-caption text-textSecondary">{note}</span>}
       </button>
-      <input ref={input} type="file" accept="image/*" multiple={multiple} hidden
+      <input ref={input} type="file" accept={accept} multiple={multiple} hidden
         onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ""; if (files.length) onFiles(files); }} />
     </>
   );

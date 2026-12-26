@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import Link from "@/components/nav/MarketLink";
+import { ReviewCard } from "@/components/cards/ReviewCard";
 import { StarInput, Textarea } from "@/components/forms/fields";
 import { Facts } from "@/components/layout/Facts";
 import { Grid, PageShell, Panel, PanelTitle, Section, Split } from "@/components/layout/PageShell";
@@ -20,7 +21,7 @@ import { api, getErrorMessage } from "@/lib/api";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 import { getTradeIcon, servicePhoto } from "@/lib/serviceIcons";
 import { trackVisitEvent } from "@/lib/track";
-import { countText, formatNumber, formatRelativeTime, serviceCategoryLabels } from "@/lib/utils";
+import { countText, formatNumber, serviceCategoryLabels } from "@/lib/utils";
 import { waHref } from "@/lib/whatsapp";
 import type { ServiceProvider, ServiceReview } from "@/types";
 
@@ -166,17 +167,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
         <Section title={countText(reviews.length, ["تقييم واحد", "تقييمان", "تقييمات", "تقييمًا"])}>
           <Grid cols={2}>
             {reviews.map((r) => (
-              <Panel as="article" key={r.id}>
-                <div className="flex items-center gap-3">
-                  <Avatar src={r.reviewer_avatar} name={r.reviewer_name} className="h-12 w-12" />
-                  <div className="min-w-0 flex-1">
-                    <h3 className="line-clamp-1 text-body font-semibold text-textPrimary">{r.reviewer_name}</h3>
-                    <p className="text-caption text-textSecondary">{formatRelativeTime(r.created_at)}</p>
-                  </div>
-                  <span className="flex items-center gap-1 text-label text-textPrimary"><AppIcons.star weight="Bold" className="h-5 w-5 text-gold" />{formatNumber(r.rating)}</span>
-                </div>
-                {r.comment && <p className="mt-3 text-body text-textPrimary">{r.comment}</p>}
-              </Panel>
+              <ReviewCard key={r.id} name={r.reviewer_name} avatar={r.reviewer_avatar} rating={r.rating} comment={r.comment} date={r.created_at} />
             ))}
           </Grid>
         </Section>

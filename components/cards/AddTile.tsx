@@ -12,16 +12,18 @@ export function MapPin({ className }: { className?: string }) {
   );
 }
 
-/** بلاطة الدعوة إلى النشر: تملأ آخر خانة في الشبكة بخريطة ليلية ودبّوس. */
-export function AddTile({ title, text, cta, href, className }: { title: string; text: string; cta: string; href: string; className?: string }) {
-  return (
-    <Link href={href} className={cn("group flex h-full flex-col overflow-hidden rounded-2xl bg-primary text-onPrimary", className)}>
-      <NightMap className="relative min-h-37.5 flex-1" />
-      <span className="block px-5.5 pb-5.5 pt-5">
+/** بلاطة الدعوة: تملأ آخر خانة في الشبكة بخريطة ليلية ودبّوس. رابط، أو فعل حين يُمرَّر `onClick`. */
+export function AddTile({ title, text, cta, href, onClick, className }: { title: string; text: string; cta: string; href?: string; onClick?: () => void; className?: string }) {
+  const shape = cn("group flex h-full w-full flex-col overflow-hidden rounded-2xl bg-primary text-start text-onPrimary", className);
+  const inside = (
+    <>
+      <NightMap className="relative min-h-37.5 w-full flex-1" />
+      <span className="block w-full px-5.5 pb-5.5 pt-5">
         <span className="block text-h3">{title}</span>
         <span className="mb-3.5 mt-1 block text-body text-onDark">{text}</span>
         <span className="flex min-h-13 items-center justify-center rounded-xl bg-gold text-body font-bold text-onGold transition-colors group-hover:bg-goldLight">{cta}</span>
       </span>
-    </Link>
+    </>
   );
+  return href ? <Link href={href} className={shape}>{inside}</Link> : <button type="button" onClick={onClick} className={shape}>{inside}</button>;
 }

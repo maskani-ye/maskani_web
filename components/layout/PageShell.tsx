@@ -50,6 +50,7 @@ export function Sheet({ children, className, bare = false }: { children: ReactNo
  */
 export function PageShell({
   title,
+  head,
   lead,
   crumbs,
   actions,
@@ -58,7 +59,9 @@ export function PageShell({
   className,
   market,
 }: {
-  title: ReactNode;
+  title?: ReactNode;
+  /** صاحب الصفحة بدل عنوانها: صورته واسمه وأفعاله */
+  head?: ReactNode;
   lead?: ReactNode;
   crumbs?: Crumb[];
   actions?: ReactNode;
@@ -73,12 +76,12 @@ export function PageShell({
     <div className="flex flex-1 flex-col">
       {market && <PageMarket code={market} />}
       <Shell className="relative flex flex-col justify-center pb-7 pt-3 md:min-h-title md:pt-2">
-        <div className="md:max-w-headline-md xl:max-w-headline">
+        {head ?? <div className="md:max-w-headline-md xl:max-w-headline">
           {crumbs && crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
           <h1 className={cn("text-balance text-textPrimary", typeof title === "string" && title.length > 26 ? "text-headline" : "text-display")}>{title}</h1>
           {lead != null && <div className="mt-2 text-body-lg text-textPrimary">{lead}</div>}
           {actions && <div className="mt-5 flex flex-wrap items-center gap-3">{actions}</div>}
-        </div>
+        </div>}
         {extra && <div className="mt-5 md:max-xl:max-w-headline-md">{extra}</div>}
       </Shell>
       <Sheet className={className}>{children}</Sheet>
@@ -139,6 +142,7 @@ export function Panel({ children, className, raised = false, as: Tag = "section"
  * والستّة شريطاً يُسحب.
  */
 const GRIDS = {
+  1: "",
   2: "md:grid-cols-2",
   3: "md:grid-cols-2 xl:grid-cols-3 [&>:first-child:nth-last-child(3)]:md:max-xl:col-span-2",
   4: "gap-y-8 sm:grid-cols-2 xl:grid-cols-4",

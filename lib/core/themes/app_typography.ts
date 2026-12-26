@@ -35,6 +35,7 @@ export abstract class AppTypography {
     plot: token(AppTextScale.plot),
     measure: token(AppTextScale.measure),
     dial: token(AppTextScale.dial),
+    person: token(AppTextScale.person),
     lost: token(AppTextScale.lost),
     proof: token(AppTextScale.proof),
     growth: token(AppTextScale.growth),

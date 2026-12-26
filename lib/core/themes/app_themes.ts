@@ -35,7 +35,7 @@ const tokens = (b: Brightness): Record<string, string> => {
     success: AppColors.success, successTint: c.successTint, successText: c.successText,
     warning: AppColors.warning, warningTint: c.warningTint, warningText: c.warningText,
     infoTint: c.infoTint, infoText: c.infoText,
-    goldDeep: AppBrand.goldDeep,
+    goldDeep: AppBrand.goldDeep, goldTint: c.goldTint,
     mapLand: m.land, mapNight: AppMapStyle.palette('dark').land, track: c.track, rail: c.rail, mapRoad: m.road, mapRoof: m.roof, mapWall: m.wall, mapWallDeep: m.wallDeep,
     sea: AppBrand.sea, land: AppBrand.land, landLine: AppBrand.landLine, tide: AppBrand.tide, sand: AppBrand.sand, onDark: AppBrand.onDark65, onDarkHigh: AppBrand.onDark90,
   };
@@ -56,7 +56,7 @@ export abstract class AppLightTheme {
     colors: {
       primary: { DEFAULT: v('primary'), ...steps('primary') },
       primaryLight: v('primaryLight'), primaryDark: v('primaryDark'),
-      gold: { DEFAULT: v('gold'), ...steps('gold') }, goldLight: v('goldLight'), goldDeep: v('goldDeep'),
+      gold: { DEFAULT: v('gold'), ...steps('gold') }, goldLight: v('goldLight'), goldDeep: v('goldDeep'), goldTint: v('goldTint'),
       background: v('background'), surface: v('surface'),
       textPrimary: v('textPrimary'), textSecondary: v('textSecondary'), textHint: v('textHint'), divider: v('divider'),
       onPrimary: v('onPrimary'), onGold: v('onGold'),

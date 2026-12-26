@@ -1,351 +1,188 @@
 "use client";
 
-import { useState, useEffect, useCallback, type ComponentType } from "react";
-import { MarketLink } from "@/components/nav/MarketLink";
-import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { toast } from "sonner";
+import { ProfileHead } from "@/components/account/ProfileHead";
+import { AddTile } from "@/components/cards/AddTile";
+import { ReviewCard } from "@/components/cards/ReviewCard";
+import { StarInput, Textarea } from "@/components/forms/fields";
+import { Grid, PageShell, Panel, PanelTitle, Section, Split } from "@/components/layout/PageShell";
+import { PageLoading, PageMissing } from "@/components/layout/PageState";
 import Link from "@/components/nav/MarketLink";
-import { api, getErrorMessage } from "@/lib/api";
+import { PropertyCard } from "@/components/properties/PropertyCard";
+import { Button } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/buttonClass";
+import { Tiles } from "@/components/ui/Choice";
+import { Dialog } from "@/components/ui/Dialog";
+import { Pagination } from "@/components/ui/Pagination";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthGate } from "@/context/AuthGate";
-import { formatPrice, formatRelativeTime } from "@/lib/utils";
-import { PropertyCard } from "@/components/properties/PropertyCard";
-import type { User, Property, PaginatedResponse } from "@/types";
-import { Button } from "@/components/ui/Button";
-import { StarRating } from "@/components/ui/StarRating";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { useStartConversation } from "@/hooks/useStartConversation";
+import { api, getErrorMessage } from "@/lib/api";
 import * as AppIcons from "@/lib/core/themes/app_icons";
-import { toast } from "sonner";
+import { useList } from "@/lib/hooks/useList";
+import { countText } from "@/lib/utils";
+import type { Property, User } from "@/types";
 
-const asIcon = (I: ComponentType<{ className?: string }>) => I;
+interface Person extends User { is_following?: boolean; /** «يردّ عادةً خلال ساعة»، ويغيب حين تقلّ محادثاته */ response_label?: string | null }
+interface Rating { id: number; rater_name: string; rater_avatar: string | null; rating: number; comment: string; created_at: string }
 
-interface PublicUser extends User {
-  is_following?: boolean;
-  // «يردّ عادةً خلال ساعة» — يحسبه الخادم من الشات ويُخفيه عند قلّة العيّنة.
-  response_label?: string | null;
-}
-interface UserRatingItem {
-  id: number;
-  rater: number;
-  rater_name: string;
-  rater_avatar: string | null;
-  rating: number;
-  comment: string;
-  created_at: string;
-}
+const LIMIT = 19;
+const REASONS = [{ value: "scam", label: "احتيال" }, { value: "harassment", label: "إساءة" }, { value: "spam", label: "إزعاج" }, { value: "inappropriate", label: "محتوى غير لائق" }, { value: "other", label: "سبب آخر" }];
 
-export default function PublicProfilePage() {
+export default function UserPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
   const { user: me } = useAuth();
   const { requireAuth } = useAuthGate();
-  const [profile, setProfile] = useState<PublicUser | null>(null);
-  const [properties, setProperties] = useState<Property[]>([]);
-  const [ratings, setRatings] = useState<UserRatingItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const chat = useStartConversation();
+  const [person, setPerson] = useState<Person | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
   const [following, setFollowing] = useState(false);
-  const [followBusy, setFollowBusy] = useState(false);
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [startingChat, setStartingChat] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const [blockBusy, setBlockBusy] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
-  const [reportReason, setReportReason] = useState("spam");
-  const [reportDetail, setReportDetail] = useState("");
-  const [reportBusy, setReportBusy] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const homes = useList<Property>("/properties/", { params: { user: id }, limit: LIMIT, quiet: true });
+  const ratings = useList<Rating>(`/social/users/${id}/ratings/`, { limit: 20, quiet: true });
 
-  const toggleBlock = async () => {
-    setBlockBusy(true);
-    try {
-      const { data } = await api.post("/social/block/", { user_id: Number(id) });
-      setBlocked(!!data.blocked);
-      toast.success(data.message ?? (data.blocked ? "تم حظر المستخدم" : "تم إلغاء الحظر"));
-    } catch (err) { toast.error(getErrorMessage(err)); }
-    finally { setBlockBusy(false); }
-  };
-
-  const submitReport = async () => {
-    setReportBusy(true);
-    try {
-      await api.post("/social/report/", { user_id: Number(id), reason: reportReason, detail: reportDetail });
-      toast.success("تم إرسال البلاغ");
-      setReportOpen(false); setReportDetail("");
-    } catch (err) { toast.error(getErrorMessage(err)); }
-    finally { setReportBusy(false); }
-  };
-
-  const isSelf = !!me && !!profile && me.id === profile.id;
-
-  const startConversation = async () => {
-    if (!requireAuth()) return;
-    setStartingChat(true);
-    try {
-      const { data } = await api.post("/chat/conversations/", { recipient_id: Number(id) });
-      router.push(`/chat/${data.id}`);
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setStartingChat(false);
-    }
-  };
-
-  const loadRatings = useCallback(() => {
-    api.get(`/social/users/${id}/ratings/`)
-      .then((r) => setRatings(r.data.results ?? r.data ?? []))
-      .catch(() => {});
+  const load = useCallback(() => {
+    api.get<Person>(`/auth/users/${id}/`).then((r) => { setPerson(r.data); setFollowing(!!r.data.is_following); setState("ready"); }).catch(() => setState("missing"));
   }, [id]);
-
+  useEffect(() => { load(); }, [load, me?.id]);
   useEffect(() => {
-    api.get<PublicUser>(`/auth/users/${id}/`)
-      .then((r) => { setProfile(r.data); setFollowing(!!r.data.is_following); })
-      .catch(() => toast.error("لم يتم العثور على المستخدم"))
-      .finally(() => setLoading(false));
+    if (me) api.get<{ results?: { blocked: number }[] }>("/social/blocked/").then((r) => setBlocked((r.data.results ?? []).some((b) => b.blocked === Number(id)))).catch(() => {});
+  }, [me, id]);
 
-    api.get<PaginatedResponse<Property>>("/properties/", { params: { user: id, offset: 0, limit: 20 } })
-      .then((r) => setProperties(r.data.results))
-      .catch(() => {});
+  if (state === "loading") return <PageLoading title="نفتح الصفحة…" />;
+  if (!person) return <PageMissing title="لا حساب هنا" text="ربما أغلقه صاحبه أو تغيّر رابطه." href="/properties" label="تصفّح العقارات" />;
 
-    loadRatings();
-  }, [id, loadRatings]);
-
-  const toggleFollow = async () => {
-    if (!requireAuth()) return;
-    setFollowBusy(true);
+  const mine = me?.id === person.id;
+  const message = () => chat.start(person.id);
+  const follow = () => requireAuth(async () => {
     try {
-      const { data } = await api.post(`/social/follow/${id}/`);
-      setFollowing(!!data.is_following);
-      setProfile((p) => p ? { ...p, followers_count: p.followers_count + (data.is_following ? 1 : -1) } : p);
-      toast.success(data.message);
+      const { data } = await api.post<{ is_following: boolean }>(`/social/follow/${id}/`);
+      setFollowing(data.is_following);
     } catch (err) { toast.error(getErrorMessage(err)); }
-    finally { setFollowBusy(false); }
-  };
-
-  const submitRating = async () => {
-    if (!requireAuth()) return;
-    setSubmitting(true);
+  });
+  const block = () => requireAuth(async () => {
     try {
-      await api.post(`/social/users/${id}/rate/`, { rating, comment });
-      toast.success("تم إرسال تقييمك");
-      setComment("");
-      setRating(5);
-      loadRatings();
-      api.get<PublicUser>(`/auth/users/${id}/`).then((r) => setProfile(r.data)).catch(() => {});
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (loading) return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-4">
-      <Skeleton className="h-40 w-full rounded-2xl" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
-    </div>
-  );
-
-  if (!profile) return (
-    <div className="text-center py-20">
-      <p className="text-muted-500 text-h3">المستخدم غير موجود</p>
-      <MarketLink href="/properties"><Button className="mt-4">العودة للعقارات</Button></MarketLink>
-    </div>
-  );
+      const { data } = await api.post<{ blocked: boolean }>("/social/block/", { user_id: person.id });
+      setBlocked(data.blocked);
+    } catch (err) { toast.error(getErrorMessage(err)); }
+  });
+  const facts = [
+    person.properties_count ? `${countText(person.properties_count, ["عقار واحد", "عقاران", "عقارات", "عقارًا"])}${person.city_name ? ` في ${person.city_name}` : ""}` : person.city_name,
+    person.response_label,
+  ].filter(Boolean).join("، ");
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-      {/* Header */}
-      <div className="bg-white rounded-2xl card-shadow p-6 mb-6">
-        <div className="flex items-start gap-4">
-          <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center overflow-hidden flex-shrink-0">
-            {profile.avatar ? (
-              <img src={profile.avatar} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <AppIcons.user className="h-10 w-10 text-primary" />
-            )}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-h3 font-bold text-ink">{profile.full_name}</h1>
-              {profile.is_verified && (
-                <span className="flex items-center gap-0.5 text-caption text-success-600 font-medium">
-                  <AppIcons.checkCircle className="h-4 w-4" /> موثّق
-                </span>
-              )}
-            </div>
-            {profile.city_name && (
-              <p className="flex items-center gap-1 text-body text-muted-500 mt-1">
-                <AppIcons.mapPoint className="h-3.5 w-3.5" /> {profile.city_name}
-              </p>
-            )}
-            {profile.response_label && (
-              <p className="flex items-center gap-1 text-body text-primary font-medium mt-1">
-                <AppIcons.chatRoundDots className="h-3.5 w-3.5" /> {profile.response_label}
-              </p>
-            )}
-            {profile.bio && <p className="text-body text-muted-600 mt-2 leading-relaxed">{profile.bio}</p>}
-          </div>
-          {!isSelf && (
-            <div className="flex flex-col gap-2 shrink-0">
-              {me && (
-                <Button onClick={toggleFollow} loading={followBusy} variant={following ? "outline" : "primary"} size="sm">
-                  {following ? <><AppIcons.userMinus className="h-4 w-4" /> إلغاء المتابعة</> : <><AppIcons.userPlus className="h-4 w-4" /> متابعة</>}
-                </Button>
-              )}
-              <Button onClick={startConversation} loading={startingChat} variant="outline" size="sm">
-                <AppIcons.chatRoundDots className="h-4 w-4" /> مراسلة
-              </Button>
-              {me && (
-                <>
-                  <Button onClick={toggleBlock} loading={blockBusy} variant="outline" size="sm">
-                    {blocked ? "إلغاء الحظر" : "حظر"}
-                  </Button>
-                  <Button onClick={() => setReportOpen(true)} variant="ghost" size="sm">
-                    بلاغ
-                  </Button>
-                </>
-              )}
-            </div>
+    <PageShell
+      head={
+        <ProfileHead name={person.full_name || "مستخدم مسكني"} avatar={person.avatar} verified={person.is_verified} note={facts || "على مسكني"}>
+          {mine ? <Link href="/profile" className={buttonClass({ variant: "white" })}>هذا حسابك، عدّله</Link> : (
+            <>
+              <Button variant="gold" onClick={message} loading={chat.starting}><AppIcons.chatRoundDots aria-hidden className="h-5 w-5" />مراسلة</Button>
+              <button type="button" aria-pressed={following} onClick={follow} className={buttonClass({ variant: "white", className: "min-w-27.5" })}>{following ? "تتابعه" : "متابعة"}</button>
+            </>
           )}
-        </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-3 mt-5 pt-5 border-t border-muted-100">
-          <div className="text-center">
-            <p className="text-h3 font-bold text-ink">{profile.properties_count}</p>
-            <p className="text-caption text-muted-500">عقار</p>
-          </div>
-          <div className="text-center">
-            <p className="text-h3 font-bold text-ink">{profile.average_rating ?? "—"}</p>
-            <p className="text-caption text-muted-500">متوسط التقييم</p>
-          </div>
-          <div className="text-center">
-            <p className="text-h3 font-bold text-ink">{profile.followers_count}</p>
-            <p className="text-caption text-muted-500">متابع</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Properties */}
-        <div className="lg:col-span-2 space-y-5">
-          <div className="bg-white rounded-2xl card-shadow p-6">
-            <h2 className="font-bold text-ink mb-4 flex items-center gap-1.5">
-              <AppIcons.buildings2 className="h-5 w-5 text-primary" /> عقارات {profile.full_name}
-            </h2>
-            {properties.length === 0 ? (
-              <EmptyState icon={asIcon(AppIcons.buildings2)} title="لا توجد عقارات" />
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {properties.map((l) => (
-                  <PropertyCard key={l.id} property={l} />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Ratings */}
-        <div className="space-y-5">
-          {/* Rate form */}
-          {!isSelf && (
-            <div className="bg-white rounded-2xl card-shadow p-5">
-              <h3 className="font-bold text-ink mb-3">قيّم هذا المستخدم</h3>
-              {me ? (
-                <>
-                  <div className="flex items-center gap-2 mb-3">
-                    <StarRating rating={rating} interactive onChange={setRating} />
-                  </div>
-                  <textarea
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    rows={3}
-                    placeholder="تعليق (اختياري)"
-                    className="w-full border border-muted-200 rounded-xl px-4 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
-                  />
-                  <Button size="sm" onClick={submitRating} loading={submitting} fullWidth className="mt-3">
-                    <AppIcons.star className="h-4 w-4" /> إرسال التقييم
-                  </Button>
-                </>
-              ) : (
-                <div className="text-center">
-                  <p className="text-body text-muted-500 mb-3">سجّل الدخول لتقييم المستخدم</p>
-                  <Button size="sm" variant="outline" fullWidth onClick={() => requireAuth()}>تسجيل الدخول</Button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Ratings list */}
-          <div className="bg-white rounded-2xl card-shadow p-5">
-            <h3 className="font-bold text-ink mb-4">التقييمات ({ratings.length})</h3>
-            {ratings.length === 0 ? (
-              <p className="text-body text-muted text-center py-4">لا توجد تقييمات بعد</p>
-            ) : (
-              <div className="space-y-4">
-                {ratings.map((r) => (
-                  <div key={r.id} className="flex gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                      {r.rater_avatar ? <img src={r.rater_avatar} className="w-full h-full object-cover" alt="" /> : <AppIcons.user className="h-4 w-4 text-primary" />}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 mb-0.5">
-                        <span className="font-semibold text-body text-ink">{r.rater_name}</span>
-                        <StarRating rating={r.rating} size="sm" />
-                      </div>
-                      {r.comment && <p className="text-body text-muted-600">{r.comment}</p>}
-                      <p className="text-caption text-muted mt-0.5">{formatRelativeTime(r.created_at)}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {reportOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => setReportOpen(false)}
-        >
-          <div
-            className="bg-white rounded-2xl w-full max-w-md p-5 space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="font-bold text-ink">الإبلاغ عن المستخدم</h3>
-            <div>
-              <label className="block text-body font-medium text-muted-700 mb-1.5">السبب</label>
-              <select
-                value={reportReason}
-                onChange={(e) => setReportReason(e.target.value)}
-                className="w-full h-11 border border-muted-200 rounded-xl px-3 text-body bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
-              >
-                <option value="spam">إزعاج/سبام</option>
-                <option value="harassment">تحرّش/إساءة</option>
-                <option value="scam">احتيال</option>
-                <option value="inappropriate">محتوى غير لائق</option>
-                <option value="other">أخرى</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-body font-medium text-muted-700 mb-1.5">تفاصيل (اختياري)</label>
-              <textarea
-                value={reportDetail}
-                onChange={(e) => setReportDetail(e.target.value)}
-                rows={3}
-                placeholder="اكتب تفاصيل إضافية..."
-                className="w-full border border-muted-200 rounded-xl px-4 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
-              />
-            </div>
-            <div className="flex gap-2">
-              <Button onClick={submitReport} loading={reportBusy} fullWidth>إرسال البلاغ</Button>
-              <Button onClick={() => setReportOpen(false)} variant="outline">إلغاء</Button>
-            </div>
-          </div>
-        </div>
+        </ProfileHead>
+      }
+    >
+      {person.bio && <p className="max-w-[46em] whitespace-pre-line text-body-lg text-textPrimary">{person.bio}</p>}
+      {!!homes.items?.length && (
+        <Section title="عقاراته">
+          <Grid cols={4}>
+            {homes.items.map((p) => <PropertyCard key={p.id} property={p} />)}
+            {!mine && <AddTile title="سؤال عن أحدها؟" text="راسله، والمحادثة تبقى في حسابك." cta="مراسلة" onClick={message} />}
+          </Grid>
+          <Pagination offset={homes.offset} limit={LIMIT} total={homes.total} onChange={homes.load} />
+        </Section>
       )}
-    </div>
+
+      {!mine && (
+        <Split className="pt-9" aside={
+          <section className="flex flex-1 flex-col justify-between gap-5 rounded-2xl bg-primary p-4.5 text-onPrimary md:rounded-3xl md:p-6.5">
+            <div>
+              <h2 className="text-h2">شيء لا يبدو صحيحًا؟</h2>
+              <p className="mt-1.5 text-body-lg text-onDark">أخبرنا إن طلب منك عربونًا قبل المعاينة، أو كانت الصور لعقار آخر.</p>
+            </div>
+            <div className="flex flex-col gap-2.5">
+              <button type="button" onClick={() => requireAuth(() => setReporting(true))} className={buttonClass({ variant: "gold", fullWidth: true })}><AppIcons.flag2 aria-hidden className="h-5 w-5" />أبلغ عنه</button>
+              <button type="button" aria-pressed={blocked} onClick={block} className={buttonClass({ fullWidth: true, className: "bg-onPrimary/[.12] hover:bg-onPrimary/20" })}><AppIcons.userBlock aria-hidden className="h-5 w-5" />{blocked ? "حظرته، ولن يراسلك" : "احظره"}</button>
+            </div>
+          </section>
+        }>
+          <RateForm id={person.id} count={ratings.total} onSent={() => { void ratings.load(0); load(); }} />
+        </Split>
+      )}
+
+      {!!ratings.items?.length && (
+        <Section title={countText(ratings.total, ["تقييم واحد", "تقييمان", "تقييمات", "تقييمًا"])}>
+          <Grid cols={2}>{ratings.items.map((r) => <ReviewCard key={r.id} name={r.rater_name} avatar={r.rater_avatar} rating={r.rating} comment={r.comment} date={r.created_at} />)}</Grid>
+          <Pagination offset={ratings.offset} limit={20} total={ratings.total} onChange={ratings.load} />
+        </Section>
+      )}
+      <ReportDialog id={person.id} open={reporting} onClose={() => setReporting(false)} />
+    </PageShell>
+  );
+}
+
+function RateForm({ id, count, onSent }: { id: number; count: number; onSent: () => void }) {
+  const { requireAuth } = useAuthGate();
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
+
+  const send = async () => {
+    setState("busy");
+    try {
+      await api.post(`/social/users/${id}/rate/`, { rating, comment: comment.trim() });
+      setState("sent");
+      onSent();
+    } catch (err) {
+      setState("idle");
+      toast.error(getErrorMessage(err));
+    }
+  };
+
+  return (
+    <Panel className="flex-1">
+      <PanelTitle note={count ? "تقييمك يساعد من يأتي بعدك." : "لا تقييمات بعد، وتقييمك يساعد من يأتي بعدك."}>هل تعاملت معه؟</PanelTitle>
+      {state === "sent" ? (
+        <p role="status" className="mt-5 flex items-center gap-2.5 text-label text-primary"><AppIcons.checkCircle weight="Bold" aria-hidden className="h-6.5 w-6.5" />وصل تقييمك، شكرًا لك.</p>
+      ) : (
+        <form onSubmit={(e) => { e.preventDefault(); if (!rating) return void toast.error("اختر عدد النجوم"); requireAuth(send); }}>
+          <StarInput value={rating} onChange={setRating} />
+          <Textarea className="mt-1" label="ماذا تقول عنه؟" placeholder="هل طابق العقار الصور؟ هل حضر في الموعد؟" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />
+          <Button type="submit" loading={state === "busy"} className="mt-3.5 min-w-45">إرسال التقييم</Button>
+        </form>
+      )}
+    </Panel>
+  );
+}
+
+/** بلاغ إلى الفريق وحده. من تعرّض لاحتيال يستطيع أن ينشر بلاغًا يحذّر غيره. */
+function ReportDialog({ id, open, onClose }: { id: number; open: boolean; onClose: () => void }) {
+  const [reason, setReason] = useState("scam");
+  const [detail, setDetail] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const send = async () => {
+    setBusy(true);
+    try {
+      await api.post("/social/report/", { user_id: id, reason, detail: detail.trim() });
+      toast.success("وصل بلاغك إلى الفريق");
+      setDetail("");
+      onClose();
+    } catch (err) { toast.error(getErrorMessage(err)); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <Dialog open={open} onClose={onClose} title="ما الذي حدث؟">
+      <Tiles label="السبب" options={REASONS} value={reason} onChange={setReason} cols={2} className="[&>:last-child]:col-span-2" />
+      <Textarea className="mt-4" label="التفاصيل" placeholder="متى، وماذا طلب منك؟" value={detail} onChange={(e) => setDetail(e.target.value)} />
+      <Button onClick={send} loading={busy} variant="gold" fullWidth className="mt-4">إرسال إلى الفريق</Button>
+      {reason === "scam" && <Link href="/reports/create" className="mt-1.5 flex min-h-tap items-center justify-center text-body font-semibold text-primary hover:underline">انشر بلاغًا يحذّر غيرك</Link>}
+    </Dialog>
   );
 }

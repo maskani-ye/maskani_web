@@ -88,6 +88,7 @@ export class AppColors {
   get errorText() { return this.isLight ? '#A3271C' : '#F5B5AE'; }
   get successTint() { return this.isLight ? '#E3F3EA' : '#143B2B'; }
   get successText() { return this.isLight ? '#1B6B47' : '#9ADBB8'; }
+  get goldTint() { return this.isLight ? '#FFF6E4' : '#2E2A17'; }
   get warningTint() { return this.isLight ? '#FFF0D3' : '#3F2F10'; }
   get warningText() { return this.isLight ? '#6B4600' : '#FACB7D'; }
   get infoTint() { return this.isLight ? '#E6F0EE' : '#17393C'; }

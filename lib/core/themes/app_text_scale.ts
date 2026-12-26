@@ -14,6 +14,7 @@ export abstract class AppTextScale {
   static readonly hero: TextStyle = { fontSize: 'clamp(40px, 5.6vw, 72px)', lineHeight: '1.08', fontWeight: AppFontWeight.bold, letterSpacing: '-0.03em' };
   static readonly display: TextStyle = { fontSize: 'clamp(34px, 4.4vw, 52px)', lineHeight: '1.14', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
   static readonly headline: TextStyle = { fontSize: 'clamp(28px, 3.1vw, 42px)', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
+  static readonly person: TextStyle = { fontSize: 'clamp(28px, 3vw, 42px)', lineHeight: '1.14', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
   static readonly heroPanel: TextStyle = { fontSize: 'clamp(30px, 3vw, 42px)', lineHeight: '1.14', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
   static readonly call: TextStyle = { fontSize: 'clamp(28px, 2.8vw, 40px)', lineHeight: '1.14', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
   static readonly h1: TextStyle = { fontSize: 'clamp(28px, 2.8vw, 36px)', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.015em' };
