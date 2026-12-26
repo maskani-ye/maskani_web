@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { BlogCard, CategoryChips, type BlogCardData } from "@/components/blog/BlogCard";
-import { BlogPagination } from "@/components/blog/BlogPagination";
+import { BlogLead } from "@/components/blog/BlogCard";
+import { BlogGrid, OtherMarkets } from "@/components/blog/BlogGrid";
+import { BlogPromo } from "@/components/blog/BlogPromo";
+import { PageShell } from "@/components/layout/PageShell";
+import { byPick, categoryOf, getArticles, inMarket, shortCategory, visitorMarket, withCityMaps, withPhotos } from "@/lib/blog";
 import { getBlogCategories, BLOG_CATEGORIES } from "@/lib/blogCategories";
 import { breadcrumbList, itemList, SITE_URL, SITE_NAME } from "@/lib/seo";
 
@@ -15,9 +17,18 @@ import { breadcrumbList, itemList, SITE_URL, SITE_NAME } from "@/lib/seo";
  */
 export const revalidate = 3600;
 
+/** سطر التصنيف تحت عنوانه. الوصف المسجّل في اللوحة يبقى لنتائج البحث. */
+const LEADS: Record<string, string> = {
+  buying: "الملكية، والدفعة، ونقل العقار: ما تحتاجه قبل أن تدفع.",
+  renting: "العقد، والحقوق، والتكاليف: ما تحتاجه قبل أن توقّع.",
+  market: "ما يحدّد السعر، ومتى تشتري، وماذا يعود عليك.",
+  city_guide: "الأحياء وطبيعة السوق، مدينة بعد مدينة.",
+  safety: "علامات الاحتيال، وكيف تتحقّق قبل أن تدفع.",
+  tips: "وحدات القياس، والمقاول، والبناء: خطوات تطبّقها بنفسك.",
+};
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.maskani.homes/api/v1";
-const PER_PAGE = 12;
+/** صورة صدر التصنيف. أدلّة المدن بشكل مدينتها. */
+const PHOTOS: Record<string, string> = { buying: "/photos/villa.webp", renting: "/photos/kitchen.webp", market: "/photos/tower.webp", safety: "/photos/tower.webp", tips: "/photos/field.webp" };
 
 export async function generateStaticParams() {
   const cats = await getBlogCategories();
@@ -31,7 +42,7 @@ export async function generateMetadata(
   const cats = await getBlogCategories();
   const cat = cats.find((c) => c.slug === slug);
   if (!cat) return {};
-  const title = `${cat.label} — مدونة مسكني`;
+  const title = `${cat.label} | مدونة مسكني`;
   return {
     title,
     description: cat.description,
@@ -44,73 +55,38 @@ export async function generateMetadata(
   };
 }
 
-async function getArticles(slug: string, offset: number): Promise<{ results: BlogCardData[]; count: number }> {
-  try {
-    const res = await fetch(`${API}/blog/?category=${slug}&limit=${PER_PAGE}&offset=${offset}`, { next: { revalidate: 600 } });
-    if (!res.ok) return { results: [], count: 0 };
-    const data = await res.json();
-    return { results: data.results ?? [], count: data.count ?? 0 };
-  } catch {
-    return { results: [], count: 0 };
-  }
-}
-
-export default async function BlogCategoryPage(
-  { params, searchParams }: {
-    params: Promise<{ slug: string }>;
-    searchParams: Promise<{ page?: string }>;
-  },
-) {
+export default async function BlogCategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const sp = await searchParams;
-  const page = Math.max(1, parseInt(sp.page || "1", 10) || 1);
-  const offset = (page - 1) * PER_PAGE;
-
-  const cats = await getBlogCategories();
-  const cat = cats.find((c) => c.slug === slug);
+  const cat = (await getBlogCategories()).find((c) => c.slug === slug);
   if (!cat) notFound();
-  const { results: articles, count } = await getArticles(slug, offset);
-  const totalPages = Math.max(1, Math.ceil(count / PER_PAGE));
+  const [market, everything] = await Promise.all([visitorMarket(), getArticles()]);
+  const all = everything.filter((a) => categoryOf(a) === slug);
+  const mine = all.filter((a) => inMarket(a, market)).sort(byPick);
+  // سوقٌ بلا مقالات في هذا التصنيف يعرض مقالات بقية الأسواق كاملة.
+  const [first, ...rest] = await withCityMaps(withPhotos(mine.length ? mine : all));
+  const name = shortCategory(slug, cat.label);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <PageShell title={name} lead={LEADS[slug] ?? cat.description} crumbs={[{ label: "المدونة", href: "/blog" }, { label: name }]}>
       <JsonLd data={breadcrumbList([
         { name: "الرئيسية", path: "/" },
         { name: "المدونة", path: "/blog" },
         { name: cat.label, path: `/blog/category/${slug}` },
       ])} />
-      {articles.length > 0 && (
-        <JsonLd data={itemList(`${cat.label} — مدونة مسكني`, articles.map((a) => `/blog/${a.slug}`))} />
-      )}
-      <Breadcrumbs items={[
-        { name: "الرئيسية", href: "/" },
-        { name: "المدونة", href: "/blog" },
-        { name: cat.label },
-      ]} />
+      {all.length > 0 && <JsonLd data={itemList(`${cat.label} | مدونة مسكني`, all.map((a) => `/blog/${a.slug}`))} />}
 
-      <header className="mb-6">
-        <h1 className="text-h1 font-extrabold text-ink">{cat.label}</h1>
-        <p className="text-muted-600 mt-2 max-w-2xl leading-relaxed">{cat.description}</p>
-      </header>
-
-      <CategoryChips active={slug} categories={cats} />
-
-      {count === 0 ? (
-        <div className="rounded-2xl border border-muted-200 bg-white py-16 text-center text-muted-500">
-          لا مقالات في هذا التصنيف بعد.
-        </div>
-      ) : (
+      {first ? (
         <>
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {articles.map((a) => <BlogCard key={a.id} a={a} />)}
-          </section>
-          <BlogPagination
-            page={page}
-            totalPages={totalPages}
-            hrefFor={(p) => (p === 1 ? `/blog/category/${slug}` : `/blog/category/${slug}?page=${p}`)}
-          />
+          <div className="grid gap-5 xl:grid-cols-lead">
+            <BlogLead a={{ ...first, photo: first.city ? first.photo : PHOTOS[slug] ?? first.photo }} label="ابدأ من هنا" className="min-h-call md:min-h-lead-sm" />
+            <BlogPromo category={slug} />
+          </div>
+          {rest.length > 0 && <BlogGrid articles={rest} />}
+          {mine.length > 0 && <OtherMarkets articles={all} except={market} />}
         </>
+      ) : (
+        <p className="py-16 text-center text-body-lg text-textSecondary">لا مقالات في هذا التصنيف بعد.</p>
       )}
-    </div>
+    </PageShell>
   );
 }

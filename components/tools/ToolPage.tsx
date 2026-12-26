@@ -5,9 +5,10 @@ import { CampaignSlot } from "@/components/campaigns/CampaignSlot";
 import { Grid, PageShell, Panel, PanelTitle, Section } from "@/components/layout/PageShell";
 import { Answer, Answers } from "@/components/tools/Answers";
 import { ToolCard } from "@/components/tools/ToolCard";
+import { articlesOfTool, shortTitle } from "@/lib/blog";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 import { breadcrumbList, SITE_URL } from "@/lib/seo";
-import { TOOL_ARTICLES, type ToolMeta } from "@/lib/toolsMeta";
+import type { ToolMeta } from "@/lib/toolsMeta";
 
 /** صفحة أداة: الحاسبة، ثم ثلاث إجابات قصيرة، ثم أدوات أخرى، ثم الشرح الكامل. */
 export function ToolPage({ tool, children }: { tool: ToolMeta; children: ReactNode }) {
@@ -55,8 +56,8 @@ export function ToolPage({ tool, children }: { tool: ToolMeta; children: ReactNo
 }
 
 /** الشرح: ما يحتاجه من يريد أن يفهم الحساب، لا أن يجريه فقط. */
-function Guide({ tool }: { tool: ToolMeta }) {
-  const articles = TOOL_ARTICLES[tool.slug] ?? [];
+async function Guide({ tool }: { tool: ToolMeta }) {
+  const articles = await articlesOfTool(tool.slug);
   const lone = tool.faq.length === 1 ? tool.faq[0] : null;
   const texts = [(tool.sections ?? []).map((s) => ({ q: s.h, a: s.p })), lone ? [] : tool.faq].filter((l) => l.length);
   return (
@@ -82,7 +83,7 @@ function Guide({ tool }: { tool: ToolMeta }) {
                 {articles.map((a) => (
                   <li key={a.slug} className="flex flex-1 border-t border-divider first:border-t-0">
                     <Link href={`/blog/${a.slug}`} className="flex min-h-16.5 flex-1 items-center justify-between gap-4 text-label text-textPrimary hover:text-primary">
-                      {a.title}<AppIcons.altArrowLeft aria-hidden className="h-4.5 w-4.5 shrink-0 text-textHint" />
+                      {shortTitle(a.title)}<AppIcons.altArrowLeft aria-hidden className="h-4.5 w-4.5 shrink-0 text-textHint" />
                     </Link>
                   </li>
                 ))}

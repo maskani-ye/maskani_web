@@ -62,12 +62,14 @@ export function Dial({ percent, className, hole, inner, children }: { percent: n
   );
 }
 
+export const ToolVisual = ({ slug }: { slug: string }) => VISUALS[slug];
+
 export function ToolCard({ slug }: { slug: string }) {
   const tool = toolBySlug(slug);
   if (!tool) return null;
   return (
     <Link href={`/tools/${slug}`} className="group flex flex-col rounded-2xl border border-divider bg-surface p-3 pb-5.5 transition-shadow hover:shadow-float md:rounded-3xl">
-      <span aria-hidden className="relative flex h-57.5 overflow-hidden rounded-panel">{VISUALS[slug]}</span>
+      <span aria-hidden className="relative flex h-57.5 overflow-hidden rounded-panel"><ToolVisual slug={slug} /></span>
       <span className="flex items-center justify-between gap-3 px-3 pt-4.5">
         <span>
           <b className="block text-h3 text-textPrimary">{tool.name}</b>

@@ -93,15 +93,18 @@ export function Section({
   linkLabel,
   children,
   className,
+  id,
 }: {
   title: ReactNode;
+  /** مرساة يقفز إليها رابط من أعلى الصفحة */
+  id?: string;
   href?: string;
   linkLabel?: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={cn("min-w-0 pt-6 first:pt-0 md:pt-9", className)}>
+    <section id={id} className={cn("min-w-0 pt-6 first:pt-0 md:pt-9", className)}>
       <div className="mb-5 flex items-center justify-between gap-4">
         <h2 className="text-h1 text-textPrimary">{title}</h2>
         {href && linkLabel && (
