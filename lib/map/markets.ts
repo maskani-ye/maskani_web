@@ -33,7 +33,7 @@ export const MARKET_SHAPES: Record<MarketCode, MarketShape> = {
       [699, 416, { ar: "الدمام", en: "Dammam" }, "left"], [352, 359, { ar: "تبوك", en: "Tabuk" }, "right"],
       [504, 644, { ar: "أبها", en: "Abha" }, "right"],
     ],
-    photo: { at: [772, 232], caption: { ar: "برج المملكة، الرياض", en: "Kingdom Centre, Riyadh" } },
+    photo: { at: [748, 232], caption: { ar: "برج المملكة، الرياض", en: "Kingdom Centre, Riyadh" } },
   },
   jo: {
     name: [338, 262],
@@ -62,6 +62,6 @@ export const MARKET_SHAPES: Record<MarketCode, MarketShape> = {
       [916, 496, { ar: "مسقط", en: "Muscat" }, "left"], [801, 676, { ar: "صلالة", en: "Salalah" }, "right"],
       [869, 475, { ar: "صحار", en: "Sohar" }, "left"],
     ],
-    photo: { at: [770, 740], caption: { ar: "قصر العلم، مسقط", en: "Al Alam Palace, Muscat" } },
+    photo: { at: [748, 740], caption: { ar: "قصر العلم، مسقط", en: "Al Alam Palace, Muscat" } },
   },
 };
