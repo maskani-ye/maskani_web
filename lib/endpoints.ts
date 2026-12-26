@@ -90,6 +90,14 @@ export const endpoints = {
     // بينما الخادم يُرجع 50 عنصرًا على المسار الصحيح.
     activity: `${ADMIN}/dashboard/activity/`,
 
+    // وكلاء الذكاء — مفاتيح خادم MCP الإداري وطلبات الموافقة (بجلسة المشرف وحدها)
+    mcpTokens: `${ADMIN}/mcp/tokens/`,
+    mcpToken: (id: Id) => `${ADMIN}/mcp/tokens/${id}/`,
+    mcpTokenSecret: (id: Id) => `${ADMIN}/mcp/tokens/${id}/secret/`,
+    mcpTokenRevoke: (id: Id) => `${ADMIN}/mcp/tokens/${id}/revoke/`,
+    mcpApprovals: `${ADMIN}/mcp/approvals/`,
+    mcpApprovalDecision: (id: Id, verdict: "approve" | "reject") => `${ADMIN}/mcp/approvals/${id}/${verdict}/`,
+
     // campaigns — إعلانات مسكني الخاصّة
     campaigns: `${ADMIN}/campaigns/`,
     campaign: (id: Id) => `${ADMIN}/campaigns/${id}/`,

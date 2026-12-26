@@ -85,6 +85,7 @@ const NAV_GROUPS = [
     items: [
       { href: "/admin/infrastructure", label: "الخدمات",          icon: ServerSquare },
       { href: "/admin/ai",             label: "الذكاء الاصطناعي", icon: Stars },
+      { href: "/admin/agents",         label: "وكلاء الذكاء",     icon: Stars },
     ],
   },
   {
