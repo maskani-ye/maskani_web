@@ -64,7 +64,7 @@ const probe = (minGap) => {
         const st = (e) => getComputedStyle(e);
         const inline = (e) => st(e).display === "inline";
         const segment = (e) => parseFloat(st(e).flexGrow) > 0;
-        const foreign = (e) => !!e.closest(".leaflet-container, .leaflet-control");
+        const foreign = (e) => !!e.closest(".maplibregl-map");
         const A = group[i], B = group[j];
         if (inline(A) && inline(B)) continue;
         if (segment(A) && segment(B)) continue;

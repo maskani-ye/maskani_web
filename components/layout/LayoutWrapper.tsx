@@ -7,7 +7,7 @@ import { SeaBand } from "./SeaBand";
 import { Footer } from "./Footer";
 import { GoogleOneTap } from "@/components/auth/GoogleOneTap";
 import { LocationGate } from "@/components/city/LocationGate";
-import { ProfileCompletionBanner } from "@/components/account/ProfileCompletionBanner";
+import { ProfileNudge } from "@/components/account/ProfileNudge";
 import { CampaignSlot } from "@/components/campaigns/CampaignSlot";
 import { CampaignSpotlight } from "@/components/campaigns/CampaignSpotlight";
 import { splitMarket } from "@/lib/markets";
@@ -39,8 +39,6 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
       <LocationGate />
       {!ownBackdrop && <SeaBand />}
       {!isLocation && <Navbar floating={isMarketHome || mapBehind} />}
-      {/* ترغيب لطيف (لا إجبار) لإكمال الهاتف/المدينة للمستخدم المسجّل غير المكتمل */}
-      <ProfileCompletionBanner />
       <main className="relative flex flex-1 flex-col">{children}</main>
       {/* إعلان «كل الصفحات» — فوق التذييل، لا في المحادثة ولا في بوّابة الموقع. */}
       {!isChatConversation && !isLocation && !mapBehind && (
@@ -51,6 +49,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
         <CampaignSpotlight pathname={pathname} country={splitMarket(pathname).market ?? country?.code} />
       )}
       {!isLocation && <Footer />}
+      {!isChatConversation && !isLocation && <ProfileNudge />}
     </div>
   );
 }

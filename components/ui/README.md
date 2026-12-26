@@ -13,7 +13,7 @@
 ## الأوّليّات (Primitives)
 `Button · Input · Select · PhoneField · MoneyInput · Badge · Card · StatCard · ChartCard ·
 EmptyState · Skeleton (+SkeletonText) · ConfirmDialog · Dialog · Drawer · DataTable ·
-StarRating · ShareButton · IconPicker`
+ShareButton · IconPicker`
 
 ## النمط الموحّد لأي صفحة قائمة
 ```tsx

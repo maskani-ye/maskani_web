@@ -9,7 +9,7 @@ import { AssistantChat } from "@/components/ai/AssistantChat";
  * القيمة». والحظر في robots يمنع جوجل من قراءة noindex نفسه.
  */
 export const metadata: Metadata = {
-  title: "مساعد مسكني — ابحث بكلامك",
+  title: "مساعد مسكني: ابحث بكلامك",
   description: "اكتب ما تبحث عنه من عقارٍ أو خدمة بكلامك، ويعرض لك مساعد مسكني ما يناسبك من الإعلانات.",
   robots: { index: false, follow: true },
   alternates: { canonical: "/assistant" },

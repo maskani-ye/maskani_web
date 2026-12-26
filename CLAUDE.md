@@ -97,7 +97,7 @@ maskani_web/
 │       ├── infrastructure/    # الخدمات (12 مزوّداً)  [البنية والخدمات]
 │       └── ai/                # الذكاء الاصطناعي     [البنية والخدمات]
 ├── components/
-│   ├── ui/                   # Button, Input, Select, Badge, Card, StarRating
+│   ├── ui/                   # Button, Input, Select, Badge, Card
 │   └── layout/               # Sidebar, Header
 ├── context/
 │   ├── AuthContext.tsx       # Auth state global
@@ -138,9 +138,6 @@ maskani_web/
 
 // Badge — variant فقط، لا color ولا size
 <Badge variant="success|warning|error|info|default">نص</Badge>
-
-// StarRating
-<StarRating value={4} interactive onChange={(v) => ...} />
 
 // Card
 <Card className="...">...</Card>

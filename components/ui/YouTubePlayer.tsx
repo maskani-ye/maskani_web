@@ -39,7 +39,7 @@ export function YouTubePlayer({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-2xl bg-black aspect-video ${className}`}
+      className={`relative w-full overflow-hidden rounded-3xl bg-primaryDark aspect-video ${className}`}
     >
       {playing ? (
         <iframe
@@ -66,7 +66,7 @@ export function YouTubePlayer({
             className="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
           />
           <span className="absolute inset-0 grid place-items-center">
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-black/60 text-white transition-transform group-hover:scale-110">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-gold text-onGold shadow-e3 transition-colors group-hover:bg-goldLight">
               <AppIcons.play className="h-7 w-7" weight="Bold" />
             </span>
           </span>

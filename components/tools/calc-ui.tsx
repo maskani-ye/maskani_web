@@ -57,7 +57,7 @@ export function CalcField({ label, hint, unit, range, value, onChange, currency,
   };
   return (
     <div className="flex min-h-24 flex-1 flex-col justify-center">
-      <div className="flex items-center justify-between gap-3.5">
+      <div className="flex items-center justify-between gap-3.5 max-mini:flex-col max-mini:items-start max-mini:gap-2">
         <label htmlFor={id} className="min-w-0">
           <b className="block text-label text-textPrimary">{label}</b>
           {hint && <span className="block text-caption text-textSecondary">{hint}</span>}

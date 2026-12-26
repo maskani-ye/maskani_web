@@ -45,7 +45,7 @@ export function SuggestDescriptionButton({
       });
       if (res.data.description) {
         onSuggest(res.data.description);
-        toast.success("تم اقتراح وصف — يمكنك تعديله");
+        toast.success("اقترحنا وصفًا، ويمكنك تعديله");
       }
     } catch (err) {
       toast.error(getErrorMessage(err));

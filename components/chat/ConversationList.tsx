@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/nav/MarketLink";
 import { PropertyMedia } from "@/components/properties/PropertyCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { buttonClass } from "@/components/ui/buttonClass";

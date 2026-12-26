@@ -163,8 +163,8 @@ export function PhoneField({
             className="flex items-center gap-1.5 border-e border-divider px-3.5 hover:bg-background transition-colors shrink-0 disabled:cursor-not-allowed"
             aria-label="اختر الدولة"
           >
-            <AppIcons.altArrowDown className="h-4 w-4 text-muted" />
-            <span className="text-body text-muted-700 dir-ltr" dir="ltr">
+            <AppIcons.altArrowDown className="h-4 w-4 text-textHint" />
+            <span className="text-body text-textPrimary dir-ltr" dir="ltr">
               {country.code}
             </span>
             <span className="text-body-lg leading-none">{country.flag}</span>
@@ -181,30 +181,31 @@ export function PhoneField({
             value={local}
             onChange={(e) => handleLocalChange(toEnglishDigits(e.target.value))}
             placeholder={placeholder}
-            className="flex-1 min-w-0 px-4 text-body text-ink placeholder-muted bg-white focus:outline-none text-left"
+            className="flex-1 min-w-0 px-4 text-body text-textPrimary placeholder:text-textHint bg-surface focus:outline-none text-left"
           />
         </div>
 
         {/* قائمة الدول */}
         {open && (
-          <div className="absolute z-50 mt-2 w-full bg-white rounded-2xl shadow-xl border border-muted-100 overflow-hidden">
-            <div className="p-2 border-b border-muted-100">
+          <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-panel border border-divider bg-surface shadow-e3">
+            <div className="border-b border-divider p-2">
               <div className="relative flex items-center">
-                <span className="absolute right-3 text-muted pointer-events-none">
+                <span className="absolute right-3 text-textHint pointer-events-none">
                   <AppIcons.magnifer className="h-4 w-4" />
                 </span>
                 <input
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="ابحث عن دولة..."
-                  className="w-full h-9 border border-muted-200 rounded-lg bg-white text-body pr-9 pl-3 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                  placeholder="ابحث عن دولة"
+                  aria-label="ابحث عن دولة"
+                  className="min-h-tap w-full rounded-xl border border-divider bg-background pl-3 pr-9 text-body focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
             </div>
             <ul className="max-h-60 overflow-y-auto py-1">
               {filtered.length === 0 ? (
-                <li className="px-4 py-3 text-body text-muted text-center">لا توجد نتائج</li>
+                <li className="px-4 py-3 text-center text-body text-textSecondary">لا توجد نتائج</li>
               ) : (
                 filtered.map((c) => {
                   const selected = c.code === country.code && c.name === country.name;
@@ -214,17 +215,17 @@ export function PhoneField({
                         type="button"
                         onClick={() => pickCountry(c)}
                         className={cn(
-                          "flex w-full items-center gap-3 px-4 py-2.5 text-body hover:bg-muted-50 transition-colors",
-                          selected && "bg-primary/5"
+                          "flex w-full items-center gap-3 min-h-tap px-4 py-2.5 text-body transition-colors hover:bg-background",
+                          selected && "bg-primary-100"
                         )}
                       >
                         <span className="text-h3 leading-none">{c.flag}</span>
-                        <span className="flex-1 text-right text-muted-700">{c.nameAr}</span>
+                        <span className="flex-1 text-start text-textPrimary">{c.nameAr}</span>
                         <span
                           dir="ltr"
                           className={cn(
                             "text-body font-semibold",
-                            selected ? "text-primary" : "text-muted"
+                            selected ? "text-primary" : "text-textSecondary"
                           )}
                         >
                           {c.code}
@@ -240,7 +241,7 @@ export function PhoneField({
       </div>
 
       {error && <p className="text-caption text-danger-500">{error}</p>}
-      {hint && !error && <p className="text-caption text-muted">{hint}</p>}
+      {hint && !error && <p className="text-caption text-textSecondary">{hint}</p>}
     </div>
   );
 }

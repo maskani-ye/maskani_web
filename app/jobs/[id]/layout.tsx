@@ -28,7 +28,7 @@ export async function generateMetadata(
   const { id } = await params;
   const j = await getJob(id);
   if (!j || j === "NOT_FOUND") return {};
-  const title = j.city_name ? `${j.title} — ${j.city_name}` : j.title || "طلب خدمة";
+  const title = j.city_name ? `${j.title}، ${j.city_name}` : j.title || "طلب خدمة";
   const description = (j.description || "").slice(0, 160) || undefined;
   return {
     title,

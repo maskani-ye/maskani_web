@@ -48,10 +48,10 @@ export async function generateMetadata(
   if (!m) return {};
   const cities = m.cities.length ? m.cities.join(" و") : "";
 
-  const title = `مسكني — عقارات ${m.nameAr}: تواصل مع صاحب العقار مباشرة`;
+  const title = `مسكني | عقارات ${m.nameAr}: تواصل مع صاحب العقار مباشرة`;
   const description =
     `شقق وأراضٍ وفلل للبيع والإيجار${cities ? ` في ${cities} وبقيّة المدن` : ` في ${m.nameAr}`}، ` +
-    `تنشرها مجاناً وتتواصل فيها مع صاحب العقار مباشرةً — بلا عمولة.`;
+    `تنشرها مجاناً وتتواصل فيها مع صاحب العقار مباشرةً، بلا عمولة.`;
 
   return {
     // ⚠️ `absolute` يتجاوز قالب التخطيط `%s | مسكني` — وإلّا صار العنوان

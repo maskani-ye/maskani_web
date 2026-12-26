@@ -1,34 +1,20 @@
 "use client";
 
 import { useEffect } from "react";
+import { PageShell } from "@/components/layout/PageShell";
+import Link from "@/components/nav/MarketLink";
 import { Button } from "@/components/ui/Button";
-import * as AppIcons from "@/lib/core/themes/app_icons";
+import { buttonClass } from "@/components/ui/buttonClass";
 
-// حدّ خطأ عام لصفحات المستخدم — يظهر عند فشل تحميل أي صفحة مع زر إعادة المحاولة
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  useEffect(() => {
-    console.error("Route error:", error);
-  }, [error]);
-
+/** صفحة لم تُحمَّل: ما حدث، وطريقان للخروج منه. */
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => { console.error("Route error:", error); }, [error]);
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center" dir="rtl">
-      <div className="w-14 h-14 rounded-2xl bg-danger-50 flex items-center justify-center mb-4">
-        <AppIcons.dangerTriangle className="h-7 w-7 text-danger-600" />
+    <PageShell title="تعذّر فتح هذه الصفحة" lead="أعد المحاولة، وإن تكرّر ذلك فاكتب لنا ما كنت تفعله.">
+      <div className="flex flex-wrap gap-3">
+        <Button size="lg" onClick={reset}>أعد المحاولة</Button>
+        <Link href="/help" className={buttonClass({ variant: "outline", size: "lg" })}>المساعدة</Link>
       </div>
-      <h2 className="text-h3 font-bold text-ink mb-1">حدث خطأ غير متوقّع</h2>
-      <p className="text-body text-muted-500 mb-6 max-w-sm">
-        تعذّر تحميل هذه الصفحة. أعد المحاولة، وإن استمرّت المشكلة تواصل مع فريق الدعم.
-      </p>
-      <Button variant="primary" onClick={() => reset()}>
-        <AppIcons.refresh className="h-4 w-4" />
-        إعادة المحاولة
-      </Button>
-    </div>
+    </PageShell>
   );
 }

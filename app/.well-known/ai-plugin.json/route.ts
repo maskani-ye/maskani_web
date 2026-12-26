@@ -14,7 +14,7 @@ export function GET() {
   return NextResponse.json(
     {
       schema_version: "v1",
-      name_for_human: "مسكني — عقارات عربية",
+      name_for_human: "مسكني، عقارات عربية",
       name_for_model: "maskani",
       description_for_human:
         "بحث في عقارات ستّة أسواق عربية: اليمن والسعودية والأردن ومصر والعراق وعُمان.",

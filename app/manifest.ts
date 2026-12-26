@@ -5,10 +5,10 @@ import { AppLightColors } from "@/lib/core/themes/app_colors";
 // الجوّال في محرّكات البحث. الألوان من هوية مسكني.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "مسكني — المنصة العقارية الاجتماعية",
+    name: "مسكني، المنصة العقارية الاجتماعية",
     short_name: "مسكني",
     description:
-      "منصة عقارية اجتماعية في ستّة أسواق عربية — بيع وإيجار العقارات، خدمات، طلبات، ومجتمع لمكافحة الاحتيال العقاري.",
+      "منصة عقارية اجتماعية في ستّة أسواق عربية: بيع وإيجار العقارات، خدمات، طلبات، ومجتمع لمكافحة الاحتيال العقاري.",
     start_url: "/",
     display: "standalone",
     background_color: AppLightColors.background,

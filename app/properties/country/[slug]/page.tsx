@@ -160,7 +160,7 @@ export async function generateMetadata(
   if (!country) return {};
   const cities = country.cities ?? [];
   const cityNames = cities.slice(0, 5).map((c) => c.name_ar).join("، ");
-  const title = `عقارات ${country.name_ar} — شقق وأراضٍ وفلل للبيع والإيجار`;
+  const title = `عقارات ${country.name_ar}: شقق وأراضٍ وفلل للبيع والإيجار`;
   const description =
     `سوق العقارات في ${country.name_ar} على مسكني: شقق وفلل وأراضٍ ومحلات للبيع والإيجار` +
     `${cityNames ? ` في ${cityNames} وبقية المدن` : ""}، مع خدمات عقارية موثوقة وتواصل مباشر ` +

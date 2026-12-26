@@ -12,7 +12,7 @@ import { CampaignSlot } from "@/components/campaigns/CampaignSlot";
 const section = createMarketSection({
   slug: "properties",
   title: (m) => `عقارات للبيع والإيجار في ${m.nameAr}`,
-  description: (m, cities) => `شقق وفلل وأراضٍ للبيع والإيجار في ${m.nameAr} — ${cities} وغيرها. تواصل مباشر مع صاحب العقار بلا عمولة.`,
+  description: (m, cities) => `شقق وفلل وأراضٍ للبيع والإيجار في ${m.nameAr}: ${cities} وغيرها. تواصل مباشر مع صاحب العقار بلا عمولة.`,
   render: (market) => (
     <>
       <PropertiesListClient />

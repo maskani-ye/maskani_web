@@ -33,7 +33,7 @@ export function ImproveTextButton({
       const res = await api.post<{ text: string }>(ep.aiImproveText, { kind, text: text.trim() });
       if (res.data.text) {
         onImprove(res.data.text);
-        toast.success("تم تحسين النصّ — يمكنك تعديله");
+        toast.success("تم تحسين النصّ، ويمكنك تعديله");
       }
     } catch (err) {
       toast.error(getErrorMessage(err));

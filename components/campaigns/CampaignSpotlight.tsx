@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   campaignClickUrl, campaignImpressionUrl, detectPlatform, fetchCampaign, type Campaign,
 } from "@/lib/campaigns";
+import { buttonClass } from "@/components/ui/buttonClass";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // النافذة المنبثقة — موضع «spotlight» يختاره المشرف من /admin/campaigns.
 //
@@ -83,41 +85,23 @@ export function CampaignSpotlight({ pathname, country }: { pathname: string; cou
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-primaryDark/45 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) setCampaign(null);
       }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={c.headline}
-        className="relative w-full max-w-sm rounded-3xl bg-ink text-white p-6 shadow-e3 text-center animate-[maskaniSheetUp_0.24s_ease-out]"
-      >
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={() => setCampaign(null)}
-          aria-label="إغلاق"
-          className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-h3 leading-none flex items-center justify-center"
-        >
-          ×
-        </button>
-        <span className="block text-micro font-semibold text-white/60">{c.label || "إعلان"}</span>
-        {c.image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.image} alt="" width={192} height={96}
-            className="mx-auto mt-4 h-24 w-auto max-w-full rounded-2xl object-contain" />
-        )}
-        <p className="mt-4 font-extrabold text-h3 leading-snug text-balance">{c.headline}</p>
-        {c.body && <p className="mt-2 text-white/75 text-body leading-relaxed">{c.body}</p>}
-        <a
-          href={campaignClickUrl(c.id)}
-          target="_blank"
-          rel="sponsored noopener"
-          onClick={() => setCampaign(null)}
-          className="mt-6 flex w-full items-center justify-center rounded-xl bg-gold text-ink font-bold px-5 py-3 hover:bg-gold/90 transition-colors"
-        >
+      <div role="dialog" aria-modal="true" aria-label={c.headline} className="relative w-full max-w-sm animate-sheet-up overflow-hidden rounded-3xl bg-primary p-6 text-onPrimary shadow-float">
+        <div className="flex min-h-tap items-center justify-between gap-3">
+          <span className="text-micro text-onDark">{c.label || "إعلان"}</span>
+          <button ref={closeRef} type="button" onClick={() => setCampaign(null)} aria-label="إغلاق" className="-me-2 inline-flex h-tap w-tap items-center justify-center rounded-full bg-onPrimary/10 transition-colors hover:bg-onPrimary/20">
+            <AppIcons.closeCircle aria-hidden className="h-6 w-6" />
+          </button>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {c.image && <img src={c.image} alt="" width={192} height={96} className="mt-4 h-24 w-auto max-w-full rounded-xl object-contain" />}
+        <p className="mt-4 text-balance text-h2">{c.headline}</p>
+        {c.body && <p className="mt-2 text-body text-onDark">{c.body}</p>}
+        <a href={campaignClickUrl(c.id)} target="_blank" rel="sponsored noopener" onClick={() => setCampaign(null)} className={buttonClass({ variant: "gold", size: "lg", fullWidth: true, className: "mt-6" })}>
           {c.cta_label || "اعرف أكثر"} ↗
         </a>
       </div>

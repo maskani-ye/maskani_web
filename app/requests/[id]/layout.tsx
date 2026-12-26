@@ -28,7 +28,7 @@ export async function generateMetadata(
   const { id } = await params;
   const r = await getRequest(id);
   if (!r || r === "NOT_FOUND") return {};
-  const title = r.city_name ? `${r.title} — ${r.city_name}` : r.title || "طلب عقاري";
+  const title = r.city_name ? `${r.title}، ${r.city_name}` : r.title || "طلب عقاري";
   const description = (r.description || "").slice(0, 160) || undefined;
   return {
     title,

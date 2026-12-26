@@ -4,7 +4,7 @@
 
 /* خطّ الواجهة IBM Plex Sans Arabic يُحمَّل مرّة واحدة عبر next/font/local
    في app/layout.tsx (لا تكرّره هنا). القواعد أدناه تخصّ عناصر تُرسم خارج
-   شجرة React (Leaflet) فلا يصلها متغيّر الخطّ. */
+   شجرة React (الخريطة) فلا يصلها متغيّر الخطّ. */
 
 * {
   box-sizing: border-box;

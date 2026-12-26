@@ -60,7 +60,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error && <p className="text-caption text-danger-500 flex items-center gap-1">{error}</p>}
-        {hint && !error && <p className="text-caption text-muted">{hint}</p>}
+        {hint && !error && <p className="text-caption text-textSecondary">{hint}</p>}
       </div>
     );
   }

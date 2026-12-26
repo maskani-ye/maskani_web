@@ -22,7 +22,7 @@ const TITLE = "مسكني: عقارات وخدمات وطلبات في ستّة 
 const DESCRIPTION =
   "منصّة عقارية اجتماعية تصلك بصاحب العقار مباشرة: عقارات للبيع والإيجار، " +
   "وطلبات تُعلن فيها ما تريد، وحاسبات وأدلّة لسوق كل بلد. " +
-  "اختر سوقك — اليمن أو السعودية أو الأردن أو مصر أو العراق أو عُمان.";
+  "اختر سوقك: اليمن أو السعودية أو الأردن أو مصر أو العراق أو عُمان.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -96,7 +96,7 @@ export default async function GlobalLanding() {
         data={{
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "مسكني — منصّة عقارية في ستّة أسواق عربية",
+          name: "مسكني، منصّة عقارية في ستّة أسواق عربية",
           url: SITE_URL,
           description: DESCRIPTION,
           inLanguage: ["ar", "en"],

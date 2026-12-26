@@ -59,10 +59,10 @@ export const metadata: Metadata = {
     // المنصّة تغطّي ستّة أسواق (٤٬٤٢٦ عقاراً، اليمن أصغرها بـ١٨٠)، وهذا
     // العنوان الافتراضيّ يظهر على كل صفحة بلا عنوان خاصّ — وعلى الجذر الذي
     // هو بوّابة الأسواق الستّة. ادّعاءُ سوقٍ واحد يضيّق الصلة ويناقض المحتوى.
-    default: "مسكني — عقارات ستّة أسواق عربية: تواصل مع صاحب العقار مباشرة",
+    default: "مسكني | عقارات ستّة أسواق عربية: تواصل مع صاحب العقار مباشرة",
     template: "%s | مسكني",
   },
-  description: "شقق وأراضٍ وفلل للبيع والإيجار في السعودية والأردن ومصر والعراق وعُمان واليمن، وأدوات وحاسبات وأدلّة للمشتري والمستأجر — مجّاناً وبلا عمولة.",
+  description: "شقق وأراضٍ وفلل للبيع والإيجار في السعودية والأردن ومصر والعراق وعُمان واليمن، وأدوات وحاسبات وأدلّة للمشتري والمستأجر، مجّاناً وبلا عمولة.",
   keywords: [
     "عقارات", "عقارات السعودية", "عقارات الأردن", "عقارات مصر",
     "عقارات العراق", "عقارات عُمان", "عقارات اليمن",
@@ -103,7 +103,7 @@ export const metadata: Metadata = {
       "_xfGOzb9mTyeNOwTepXCULBYLUmMu49lyf792BCnT-8",
   },
   openGraph: {
-    title: "مسكني | عقارات ستّة أسواق عربية — بيع وإيجار شقق وأراضٍ وخدمات",
+    title: "مسكني | عقارات ستّة أسواق عربية: بيع وإيجار شقق وأراضٍ وخدمات",
     description: "شقق وأراضٍ وفلل في السعودية والأردن ومصر والعراق وعُمان واليمن، وخدمات عقارية موثوقة.",
     siteName: "مسكني",
     locale: "ar_AR",
@@ -112,7 +112,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "مسكني | عقارات ستّة أسواق عربية — بيع وإيجار شقق وأراضٍ وخدمات",
+    title: "مسكني | عقارات ستّة أسواق عربية: بيع وإيجار شقق وأراضٍ وخدمات",
     description: "شقق وأراضٍ وفلل في السعودية والأردن ومصر والعراق وعُمان واليمن، وخدمات عقارية موثوقة.",
   },
 };
@@ -126,7 +126,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" className={`${plex.variable} ${plexLatin.variable} ${alexandria.variable}`}>
-      <body className="font-arabic antialiased bg-cream min-h-screen">
+      <body className="font-arabic antialiased bg-background min-h-screen">
         <Analytics />
         <VisitTracker />
         <AdSenseScript />
@@ -166,7 +166,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 url: "https://maskani.homes",
                 logo: "https://maskani.homes/icon.png",
                 image: "https://maskani.homes/og.webp",
-                description: "منصة عقارية اجتماعية في ستّة أسواق عربية — بيع، إيجار، خدمات، ومكافحة الاحتيال العقاري",
+                description: "منصة عقارية اجتماعية في ستّة أسواق عربية: بيع، إيجار، خدمات، ومكافحة الاحتيال العقاري",
                 // ⚠️ **`sameAs` أقوى إشارةٍ تربط اسم العلامة بكيانها عند جوجل**،
                 // وغيابها يجعل «مسكني» كلمةً عامّة تنافس عليها جهاتٌ أكبر.
                 // ولا يُدرَج إلّا رابطٌ **يستجيب فعلاً**: صفحة بلاي العامّة تردّ

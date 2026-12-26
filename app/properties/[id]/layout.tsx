@@ -61,7 +61,7 @@ function descriptionOf(l: PropertyMeta | null | undefined): string {
     l?.bathrooms != null ? `${l.bathrooms} حمّامات` : null,
     l?.area != null ? `مساحة ${l.area} م²` : null,
   ].filter(Boolean);
-  return (parts.length ? `${l?.title} — ${parts.join(" · ")}` : String(l?.title || "عقار")).slice(0, 300);
+  return (parts.length ? `${l?.title}، ${parts.join(" · ")}` : String(l?.title || "عقار")).slice(0, 300);
 }
 
 const OFFER_LABELS: Record<string, string> = {
@@ -110,7 +110,7 @@ export async function generateMetadata(
     l.city_name || "",
   ].filter(Boolean);
   const title: string =
-    l.meta_title || [l.title, ...marks].join(" — ");
+    l.meta_title || [l.title, ...marks].join("، ");
   const description: string | undefined =
     l.meta_description || (l.description || "").slice(0, 160) || undefined;
   const keywords: string | undefined = l.meta_keywords || undefined;
@@ -214,7 +214,7 @@ export default async function Layout(
     ? {
         "@context": "https://schema.org",
         "@type": "VideoObject",
-        name: `جولة مصوّرة — ${l.title}`,
+        name: `جولة مصوّرة: ${l.title}`,
         description: (l.meta_description || l.description || l.title || "").slice(0, 300),
         thumbnailUrl: [`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`],
         uploadDate: l.created_at || undefined,

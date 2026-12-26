@@ -76,7 +76,7 @@ export abstract class AppDecorationStyles {
   };
 
   // نقطة التحوّل إلى عمودين وترويسة كاملة: xl = 1100 بكسل
-  static readonly screens = { xs: '400px', sm: '561px', md: '761px', mid: '861px', lg: '1024px', xl: AppDecorationStyles.desktop, wide: '1241px', wrap: '1301px', '2xl': '1440px', '3xl': '1800px' };
+  static readonly screens = { mini: '361px', xs: '400px', sm: '561px', md: '761px', mid: '861px', lg: '1024px', xl: AppDecorationStyles.desktop, wide: '1241px', wrap: '1301px', '2xl': '1440px', '3xl': '1800px' };
 
   // أعمدة الصفوف الأفقية: تملأ العرض حين تتّسع، وتُسحب حين تضيق
   static readonly gridAutoColumns = {

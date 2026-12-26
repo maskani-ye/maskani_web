@@ -8,7 +8,7 @@ import { AppBrand } from "@/lib/core/themes/app_brand";
  *
  * توليدها من الكود يربطها بالثيم: يتغيّر اللون في مكانٍ واحد فتتبعه.
  */
-export const alt = "مسكني — منصّة عقارية في ستّة أسواق عربية";
+export const alt = "مسكني، منصّة عقارية في ستّة أسواق عربية";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

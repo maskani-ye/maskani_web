@@ -42,20 +42,20 @@ export function CampaignCard({
       rel="sponsored noopener"
       className={`group block rounded-3xl bg-primary p-5 text-onPrimary hover:shadow-float sm:p-6 transition-shadow ${className}`}
     >
-      <span className="block text-micro font-semibold text-onDark mb-2">{c.label || "إعلان"}</span>
+      <span className="block mb-2 text-micro text-onDark">{c.label || "إعلان"}</span>
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between">
         <div className="flex items-center gap-4 min-w-0">
           {c.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={c.image} alt="" width={80} height={80} loading="lazy"
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover shrink-0 bg-white/10" />
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover shrink-0 bg-onPrimary/10" />
           )}
           <div className="min-w-0">
             <p className="text-h3">{c.headline}</p>
-            {c.body && <p className="text-onDark text-body mt-1 leading-relaxed">{c.body}</p>}
+            {c.body && <p className="mt-1 text-body text-onDark">{c.body}</p>}
           </div>
         </div>
-        <span className="shrink-0 inline-flex items-center justify-center min-h-13 rounded-xl bg-gold px-5 text-body font-bold text-onGold group-hover:bg-goldLight transition-colors">
+        <span className="shrink-0 inline-flex items-center justify-center min-h-13 rounded-xl bg-gold px-5 text-label text-onGold group-hover:bg-goldLight transition-colors">
           {c.cta_label || "اعرف أكثر"} ↗
         </span>
       </div>

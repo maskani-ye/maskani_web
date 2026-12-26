@@ -26,7 +26,18 @@ import { AD_SLOTS } from "@/lib/ads";
 import { BrowseMap } from "@/components/map";
 import { useWide } from "@/lib/hooks/useWide";
 import { cityCoords, STREET_ZOOM, YEMEN_CENTER } from "@/components/map/constants";
-import type { AiFilters } from "@/components/ai/SmartSearchBar";
+
+/** ما يستخرجه الخادم من جملة البحث */
+interface AiFilters {
+  city?: number;
+  offer_type?: string;
+  rooms?: number;
+  price_min?: number;
+  price_max?: number;
+  area_min?: number;
+  area_max?: number;
+  search?: string;
+}
 
 const OFFER_TYPE_OPTS = [
   { value: "sale", label: "للبيع" },

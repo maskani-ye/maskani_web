@@ -74,7 +74,7 @@ export function AdSlot({
   return (
     <div className={`my-6 ${className}`}>
       {label && (
-        <p className="text-micro text-muted mb-1 text-center tracking-wide">إعلان</p>
+        <p className="mb-1 text-center text-micro text-textHint">إعلان</p>
       )}
       <ins
         className="adsbygoogle block"

@@ -87,6 +87,8 @@ export abstract class AppLightTheme {
     maxHeight: AppDecorationStyles.maxHeight,
     zIndex: AppDecorationStyles.zIndex,
     maxWidth: AppDecorationStyles.maxWidth,
+    keyframes: { 'sheet-up': { from: { transform: 'translateY(24px)', opacity: '0' } } },
+    animation: { 'sheet-up': 'sheet-up 0.24s ease-out' },
     boxShadow: {
       card: 'var(--sh-card)', button: 'var(--sh-button)', float: 'var(--sh-float)', panel: 'var(--sh-panel)', raised: 'var(--sh-raised)', sheet: 'var(--sh-sheet)', hair: 'var(--sh-hair)',
       sm: 'var(--sh-hair)', md: 'var(--sh-card)', lg: 'var(--sh-float)', xl: 'var(--sh-float)',

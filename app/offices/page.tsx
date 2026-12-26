@@ -77,10 +77,10 @@ export default async function OfficesPage() {
         <Panel className="flex flex-col gap-3 p-7.5 md:p-7.5">
           <PanelTitle className="mb-2" note="نصوغها ونراجعها وننشرها، وتصلك روابطها.">فتصير إعلانات</PanelTitle>
           {LISTINGS.map((l) => (
-            <div key={l.title} className="flex min-h-28 flex-1 items-center gap-4 rounded-fact bg-background p-3">
-              <img src={`/photos/${l.photo}.webp`} alt="" loading="lazy" className="min-h-22 w-32 shrink-0 self-stretch rounded-card object-cover" />
+            <div key={l.title} className="flex min-h-28 flex-1 items-center gap-4 rounded-fact bg-background p-3 max-mini:gap-3">
+              <img src={`/photos/${l.photo}.webp`} alt="" loading="lazy" className="min-h-22 w-32 shrink-0 max-mini:w-20 self-stretch rounded-card object-cover" />
               <span className="min-w-0 flex-1 text-textPrimary">
-                <b className="block text-h3">{l.price}</b>
+                <b className="block text-h3 max-mini:text-title">{l.price}</b>
                 <b className="block text-body font-semibold">{l.title}</b>
                 <span className="text-caption text-textSecondary">{l.place}</span>
               </span>

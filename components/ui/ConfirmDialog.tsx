@@ -1,8 +1,7 @@
 "use client";
 
 // ─── ConfirmDialog ──────────────────────────────────────────────────────────
-// نافذة تأكيد بنفس تصميم AppAlert في تطبيقات فلاتر (ورقة سفلية: مقبض سحب، عنوان
-// وسط، زر تأكيد بعرض كامل، وزر إلغاء نصّي أسفله).
+// سؤال قبل فعل لا يُتراجع عنه: ورقة من أسفل الشاشة على الجوّال، ونافذة في وسطها على ما هو أوسع.
 // usage: <ConfirmDialog open={o} title="حذف؟" message="لا يمكن التراجع" variant="danger" onConfirm={del} onCancel={close} />
 
 import { Button } from "./Button";
@@ -103,7 +102,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center bg-black/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-primaryDark/45 sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) requestClose();
       }}
@@ -114,48 +113,16 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-label={typeof title === "string" ? title : undefined}
         tabIndex={-1}
-        className="w-full max-w-md bg-cream rounded-t-3xl sm:rounded-3xl sm:mb-0 px-5 pb-8 pt-3 flex flex-col items-center outline-none animate-[maskaniSheetUp_0.24s_ease-out]"
+        className="w-full max-w-md animate-sheet-up rounded-t-3xl bg-surface p-5 pb-8 shadow-float outline-none sm:rounded-3xl md:p-6.5"
       >
-        {/* مقبض السحب */}
-        <span className="h-[5px] w-[75px] rounded-full bg-muted-200" />
-
-        {icon && <div className="mt-6 text-primary">{icon}</div>}
-
-        <h2 className="mt-9 text-h3 font-semibold text-ink text-center text-balance">
-          {title}
-        </h2>
-
-        {message && (
-          <p className="mt-5 text-body text-muted-500 leading-relaxed text-center">{message}</p>
-        )}
-
-        <Button
-          variant={variant === "danger" ? "danger" : "primary"}
-          onClick={onConfirm}
-          loading={loading}
-          fullWidth
-          className="mt-11"
-        >
-          {confirmLabel}
-        </Button>
-
-        <Button variant="ghost" onClick={onCancel} disabled={loading} fullWidth className="mt-1.5">
-          {cancelLabel}
-        </Button>
+        {icon && <div className="mb-4 text-primary">{icon}</div>}
+        <h2 className="text-balance text-h2 text-textPrimary">{title}</h2>
+        {message && <p className="mt-2 text-body text-textSecondary">{message}</p>}
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+          <Button variant={variant === "danger" ? "danger" : "primary"} onClick={onConfirm} loading={loading} fullWidth>{confirmLabel}</Button>
+          <Button variant="soft" onClick={onCancel} disabled={loading} fullWidth>{cancelLabel}</Button>
+        </div>
       </div>
-
-      <style jsx global>{`
-        @keyframes maskaniSheetUp {
-          from {
-            transform: translateY(24px);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
-      `}</style>
     </div>
   );
 }

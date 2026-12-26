@@ -11,7 +11,7 @@ import JobsListClient from "@/app/jobs/JobsListClient";
 const section = createMarketSection({
   slug: "jobs",
   title: (m) => `طلبات الخدمات في ${m.nameAr}`,
-  description: (m, cities) => `طلبات خدمات حقيقية في ${m.nameAr} — صيانة ونقل وتصميم في ${cities} وغيرها.`,
+  description: (m, cities) => `طلبات خدمات حقيقية في ${m.nameAr}: صيانة ونقل وتصميم في ${cities} وغيرها.`,
   render: () => <JobsListClient />,
 });
 
