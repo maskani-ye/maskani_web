@@ -108,7 +108,7 @@ export function NeighborhoodInput({
       {/* إشارةٌ صامتة أنّ الحيّ ارتبط بسجلّه — فيعرف الناشر أنّ عقاره سيظهر في
           صفحة الحيّ، وهي أقوى صفحاتنا في البحث. */}
       {linked && (
-        <span className="pointer-events-none absolute end-3 top-[2.4rem] text-micro font-bold text-success-600">
+        <span className="pointer-events-none absolute end-3 top-10 text-micro font-bold text-success-600">
           ✓ مرتبط
         </span>
       )}
@@ -116,18 +116,18 @@ export function NeighborhoodInput({
       {open && cityId && shown.length > 0 && (
         <ul
           role="listbox"
-          className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-muted-200 bg-white py-1 shadow-e3"
+          className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-divider bg-surface py-1 shadow-e3"
         >
           {shown.map((o) => (
             <li key={o.id}>
               <button
                 type="button"
                 onClick={() => pick(o)}
-                className="flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-body text-ink hover:bg-primary-50"
+                className="flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-body text-textPrimary hover:bg-primary-50"
               >
                 <span className="truncate">{o.name}</span>
                 {!!o.properties_count && (
-                  <span className="shrink-0 text-micro text-muted">
+                  <span className="shrink-0 text-micro text-textSecondary">
                     {formatNumber(o.properties_count)}
                   </span>
                 )}

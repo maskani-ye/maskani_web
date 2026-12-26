@@ -1,230 +1,127 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { MarketLink } from "@/components/nav/MarketLink";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "@/components/nav/MarketLink";
-import { api, getErrorMessage } from "@/lib/api";
-import { useAuth } from "@/context/AuthContext";
-import { useAuthGate } from "@/context/AuthGate";
-import type { City, PropertyTypeItem, Property, PropertyImage } from "@/types";
-import { Button } from "@/components/ui/Button";
-import { Skeleton } from "@/components/ui/Skeleton";
-import {
-  PropertyFormFields, emptyPropertyForm, buildPropertyPatch,
-  type PropertyFormState,
-} from "@/components/properties/PropertyFormFields";
-import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
+import { ImproveTextButton } from "@/components/ai/ImproveTextButton";
+import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
+import { Stepper, Textarea } from "@/components/forms/fields";
+import { PhotoGrid } from "@/components/forms/PhotoGrid";
+import { usePropertyTypes } from "@/components/forms/PickTiles";
+import { Grid, PageShell, Panel, PanelTitle, Split } from "@/components/layout/PageShell";
+import { PageLoading, PageMissing } from "@/components/layout/PageState";
+import type { LatLng } from "@/components/map/PinMap";
+import Link from "@/components/nav/MarketLink";
+import { PlacePanel, PropertyMore } from "@/components/properties/PropertyFields";
+import { Button } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/buttonClass";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Input } from "@/components/ui/Input";
+import { MoneyInput } from "@/components/ui/MoneyInput";
+import { Select } from "@/components/ui/Select";
+import { api, getErrorMessage } from "@/lib/api";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { useRequireUser } from "@/lib/hooks/useRequireUser";
 import { compressImage } from "@/lib/imageCompression";
+import { buildPropertyPatch, formOf, type PropertyFormState } from "@/lib/propertyForm";
+import { cn, CURRENCY_SYMBOLS } from "@/lib/utils";
+import type { Property, PropertyImage } from "@/types";
 
-// property_type يأتي متداخلاً ككائن {id,...} في الاستجابة، بينما النوع مُعلَن كسلسلة
-function ptId(pt: unknown): string {
-  if (pt && typeof pt === "object" && "id" in pt) return String((pt as { id: number }).id);
-  return pt ? String(pt) : "";
-}
-function ownerId(u: Property["user"]): number | null {
-  if (u && typeof u === "object") return (u as { id: number }).id;
-  return typeof u === "number" ? u : null;
-}
+const PRICE: Record<string, string> = { sale: "سعر البيع", rent_monthly: "السعر الشهري", rent_yearly: "السعر السنوي", rent_daily: "السعر اليومي" };
+const ownerOf = (p: Property) => { const u = p.user as unknown; return u && typeof u === "object" ? (u as { id: number }).id : u; };
 
 export default function EditPropertyPage() {
   const { id } = useParams<{ id: string }>();
-  const { user, loading: authLoading } = useAuth();
-  const { requireAuth } = useAuthGate();
+  const user = useRequireUser();
+  const [property, setProperty] = useState<Property | null | undefined>();
+  useEffect(() => { if (user) api.get<Property>(`/properties/${id}/`).then((r) => setProperty(r.data)).catch(() => setProperty(null)); }, [id, user]);
+
+  if (!user || property === undefined) return <PageLoading title="نفتح إعلانك…" />;
+  if (!property) return <PageMissing title="العقار غير موجود" text="ربما حُذف، أو تغيّر رابطه." href="/profile" label="حسابي" />;
+  if (ownerOf(property) !== user.id) return <PageMissing title="هذا العقار لغيرك" text="يعدّل الإعلان صاحبه وحده." href={`/properties/${id}`} label="شاهد العقار" />;
+  return <Editor property={property} />;
+}
+
+function Editor({ property }: { property: Property }) {
   const router = useRouter();
-  const [cities, setCities] = useState<City[]>([]);
-  const [propertyTypes, setPropertyTypes] = useState<PropertyTypeItem[]>([]);
-  const [form, setForm] = useState<PropertyFormState>(emptyPropertyForm);
-  const [propertyImages, setPropertyImages] = useState<PropertyImage[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [authorized, setAuthorized] = useState(false);
+  const url = `/properties/${property.id}`;
+  const types = usePropertyTypes();
+  const [form, setForm] = useState<PropertyFormState>(() => formOf(property));
+  const [images, setImages] = useState<PropertyImage[]>(property.images ?? []);
+  const [at, setAt] = useState<LatLng | null>(null);
+  const [busy, setBusy] = useState<"save" | "upload" | "delete" | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const set = (patch: Partial<PropertyFormState>) => { setForm((f) => ({ ...f, ...patch })); setSaved(false); };
+  const lat = Number(property.latitude), lng = Number(property.longitude);
 
-  useEffect(() => {
-    api.get("/cities/").then((r) => setCities(r.data.results ?? [])).catch(() => {});
-    api.get("/properties/property-types/").then((r) => setPropertyTypes(r.data.results ?? r.data ?? [])).catch(() => {});
-  }, []);
-
-  const loadProperty = useCallback(async () => {
-    try {
-      const { data } = await api.get<Property>(`/properties/${id}/`);
-      setForm({
-        title: data.title ?? "",
-        description: data.description ?? "",
-        property_type: ptId(data.property_type),
-        offer_type: data.offer_type ?? "sale",
-        price: data.price != null ? String(data.price) : "",
-        currency: data.currency ?? "YER",
-        area: data.area != null ? String(data.area) : "",
-        rooms: data.rooms != null ? String(data.rooms) : "",
-        bathrooms: data.bathrooms != null ? String(data.bathrooms) : "",
-        floor: data.floor != null ? String(data.floor) : "",
-        total_floors: data.total_floors != null ? String(data.total_floors) : "",
-        furnishing: data.furnishing ?? "",
-        city: data.city != null ? String(data.city) : "",
-        neighborhood: data.neighborhood ?? "",
-        neighborhood_ref: data.neighborhood_ref ? String(data.neighborhood_ref) : "",
-        address: data.address ?? "",
-        video_url: data.video_url ?? "",
-        contact_phone: data.contact_phone ?? "",
-        contact_whatsapp: data.contact_whatsapp ?? "",
-        status: data.status ?? "available",
-        has_elevator: !!data.has_elevator,
-        has_parking: !!data.has_parking,
-        has_garden: !!data.has_garden,
-        has_pool: !!data.has_pool,
-        has_security: !!data.has_security,
-        has_internet: !!data.has_internet,
-        has_ac: !!data.has_ac,
-        has_generator: !!data.has_generator,
-        has_storage: !!data.has_storage,
-        pets_allowed: !!data.pets_allowed,
-      });
-      setPropertyImages(data.images ?? []);
-      return data;
-    } catch {
-      toast.error("لم يتم العثور على العقار");
-      router.push("/properties");
-      return null;
+  const run = async (kind: NonNullable<typeof busy>, job: () => Promise<unknown>) => {
+    setBusy(kind);
+    try { await job(); } catch (err) { toast.error(getErrorMessage(err)); } finally { setBusy(null); }
+  };
+  const save = () => run("save", async () => {
+    await api.patch(`${url}/update/`, { ...buildPropertyPatch(form), ...(at && { latitude: at.lat.toFixed(6), longitude: at.lng.toFixed(6) }) });
+    setSaved(true);
+  });
+  const addImages = (files: File[]) => run("upload", async () => {
+    for (const file of files) {
+      const body = new FormData();
+      body.append("images", await compressImage(file));
+      const { data } = await api.post<PropertyImage[] | PropertyImage>(`${url}/images/add/`, body, { headers: { "Content-Type": "multipart/form-data" } });
+      setImages((p) => [...p, ...(Array.isArray(data) ? data : [data])]);
     }
-  }, [id, router]);
-
-  // انتظر انتهاء المصادقة، ثم تحقّق من الملكية
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user) { requireAuth(undefined, () => router.push("/")); return; }
-    (async () => {
-      const data = await loadProperty();
-      if (!data) return;
-      if (ownerId(data.user) !== user.id) {
-        toast.error("لا يمكنك تعديل عقار لا تملكه");
-        router.push(`/properties/${id}`);
-        return;
-      }
-      setAuthorized(true);
-      setLoading(false);
-    })();
-  }, [authLoading, user, id, loadProperty, router]);
-
-  const setField = <K extends keyof PropertyFormState>(key: K, value: PropertyFormState[K]) =>
-    setForm((p) => ({ ...p, [key]: value }));
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      await api.patch(`/properties/${id}/update/`, buildPropertyPatch(form));
-      toast.success("تم حفظ التعديلات");
-      router.push(`/properties/${id}`);
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleAddImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files?.length) return;
-    setUploading(true);
-    try {
-      for (const file of Array.from(e.target.files)) {
-        const fd = new FormData();
-        fd.append("images", await compressImage(file));
-        const { data } = await api.post<PropertyImage[]>(`/properties/${id}/images/add/`, fd, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
-        // الخادم يعيد قائمة بالصور المُنشأة (getlist('images'))
-        setPropertyImages((p) => [...p, ...(Array.isArray(data) ? data : [data])]);
-      }
-      toast.success("تمت إضافة الصور");
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setUploading(false);
-      e.target.value = "";
-    }
-  };
-
-  const handleDeleteImage = async (imgId: number) => {
-    try {
-      await api.delete(`/properties/${id}/images/${imgId}/delete/`);
-      setPropertyImages((p) => p.filter((im) => im.id !== imgId));
-      toast.success("تم حذف الصورة");
-    } catch (err) { toast.error(getErrorMessage(err)); }
-  };
-
-  const handleSetMain = async (imgId: number) => {
-    try {
-      await api.post(`/properties/${id}/images/${imgId}/set-main/`);
-      setPropertyImages((p) => p.map((im) => ({ ...im, is_main: im.id === imgId })));
-      toast.success("تم تعيين الصورة الرئيسية");
-    } catch (err) { toast.error(getErrorMessage(err)); }
-  };
-
-  if (loading || !authorized) return (
-    <div className="max-w-3xl mx-auto px-4 py-8 space-y-4">
-      <Skeleton className="h-8 w-1/2" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
-      <Skeleton className="h-40 w-full rounded-2xl" />
-    </div>
-  );
+  });
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-      <div className="flex items-center gap-2 text-body text-muted mb-6">
-        <MarketLink href="/properties" className="hover:text-primary">العقارات</MarketLink>
-        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
-        <Link href={`/properties/${id}`} className="hover:text-primary">التفاصيل</Link>
-        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
-        <span className="text-muted-700 font-medium">تعديل</span>
-      </div>
+    <PageShell title={form.title || property.title} lead={[form.address || form.neighborhood, property.city_name].filter(Boolean).join("، ")} crumbs={[{ label: "حسابي", href: "/profile" }, { label: "تعديل عقار" }]}>
+      <Split
+        aside={
+          <Panel className="flex flex-1 flex-col">
+            <PanelTitle>حالة العقار</PanelTitle>
+            <div role="group" aria-label="حالة العقار" className="mb-5 mt-4 flex flex-1 flex-col gap-2">
+              {[["available", "متاح"], ["reserved", "محجوز"], ["sold_rented", form.offer_type === "sale" ? "تم بيعه" : "تم تأجيره"]].map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={form.status === value} onClick={() => set({ status: value })}
+                  className={cn("min-h-14 flex-1 rounded-card text-body font-semibold transition-colors", form.status === value ? "bg-primary text-onPrimary" : "bg-background text-textPrimary hover:bg-primary-100")}>{label}</button>
+              ))}
+            </div>
+            <Button variant="gold" fullWidth loading={busy === "save"} onClick={save}>{saved ? "حُفظت التعديلات" : "حفظ التعديلات"}</Button>
+            <Link href={url} className={buttonClass({ variant: "soft", fullWidth: true, className: "mt-2.5" })}>كما يراه الباحثون</Link>
+            <button type="button" onClick={() => setAsking(true)} className="-mb-2 mt-2 inline-flex min-h-tap items-center gap-2 self-center text-body text-danger hover:underline"><AppIcons.trashBinTrash className="h-5 w-5" /> حذف العقار</button>
+          </Panel>
+        }
+      >
+        <Panel className="flex-1">
+          <PanelTitle>الإعلان</PanelTitle>
+          <Grid cols={2} className="mt-3.5 gap-3">
+            <Input label="عنوان الإعلان" value={form.title} onChange={(e) => set({ title: e.target.value })} />
+            <MoneyInput label={PRICE[form.offer_type] ?? "السعر"} hint={false} placeholder="السعر عند التواصل" symbol={CURRENCY_SYMBOLS[form.currency] ?? form.currency} value={form.price} onChange={(price) => set({ price })} />
+          </Grid>
+          <Textarea className="mt-4" label="الوصف" rows={5} value={form.description} onChange={(e) => set({ description: e.target.value })}
+            tools={form.description.trim().length >= 10
+              ? <ImproveTextButton kind="property" text={form.description} onImprove={(description) => set({ description })} />
+              : <SuggestDescriptionButton kind="property" title={form.title} fields={{ "المساحة": form.area, "الغرف": form.rooms }} onSuggest={(description) => set({ description })} />} />
+          <PropertyMore form={form} set={set} title="النوع والغرف والمساحة والمميزات ورقم التواصل">
+            <Select label="نوع العقار" options={types.map((t) => ({ value: t.id, label: t.name_ar }))} value={form.property_type} onChange={(e) => set({ property_type: e.target.value })} />
+            <Select label="العرض" options={[{ value: "sale", label: "للبيع" }, { value: "rent", label: "للإيجار" }]} value={form.offer_type === "sale" ? "sale" : "rent"} onChange={(e) => set({ offer_type: e.target.value === "sale" ? "sale" : "rent_monthly" })} />
+            <Stepper label="الغرف" value={Number(form.rooms) || 0} onChange={(n) => set({ rooms: n ? String(n) : "" })} />
+            <Stepper label="الحمّامات" value={Number(form.bathrooms) || 0} onChange={(n) => set({ bathrooms: n ? String(n) : "" })} />
+            <Stepper label="الدور" value={Number(form.floor) || 0} onChange={(n) => set({ floor: String(n) })} />
+            <Stepper label="أدوار المبنى" value={Number(form.total_floors) || 0} onChange={(n) => set({ total_floors: n ? String(n) : "" })} />
+          </PropertyMore>
+        </Panel>
+      </Split>
 
-      <h1 className="text-h2 font-bold text-ink mb-6">تعديل العقار</h1>
-
-      <form onSubmit={handleSave} className="bg-white rounded-3xl card-shadow p-6 space-y-5">
-        <PropertyFormFields form={form} setField={setField} cities={cities} propertyTypes={propertyTypes} />
-        <Button type="submit" fullWidth loading={saving} size="lg">حفظ التعديلات</Button>
-      </form>
-
-      {/* إدارة الصور */}
-      <div className="bg-white rounded-3xl card-shadow p-6 mt-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-ink">صور العقار</h2>
-          <label className="inline-flex items-center gap-2 text-body text-primary font-semibold cursor-pointer hover:underline">
-            <AppIcons.cloudUpload className="h-4 w-4" /> {uploading ? "جارٍ الرفع..." : "إضافة صور"}
-            <input type="file" multiple accept="image/*" onChange={handleAddImages} className="hidden" disabled={uploading} />
-          </label>
-        </div>
-
-        {propertyImages.length === 0 ? (
-          <p className="text-body text-muted text-center py-6">لا توجد صور بعد</p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {propertyImages.map((img) => (
-              <div key={img.id} className="relative rounded-xl overflow-hidden border border-muted-100 group">
-                <img src={img.image} alt="" className="w-full h-32 object-cover" />
-                {img.is_main && (
-                  <span className="absolute top-1.5 right-1.5 flex items-center gap-1 text-micro bg-primary text-white px-1.5 py-0.5 rounded-md">
-                    <AppIcons.checkCircle className="h-3 w-3" /> رئيسية
-                  </span>
-                )}
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 p-1.5 bg-gradient-to-t from-black/60 to-transparent">
-                  {!img.is_main && (
-                    <button type="button" onClick={() => handleSetMain(img.id)} className="flex items-center gap-1 text-micro text-white bg-white/20 hover:bg-white/30 px-2 py-1 rounded-md">
-                      <AppIcons.star className="h-3 w-3" /> رئيسية
-                    </button>
-                  )}
-                  <button type="button" onClick={() => handleDeleteImage(img.id)} className="mr-auto flex items-center gap-1 text-micro text-white bg-danger-500/80 hover:bg-danger-600 px-2 py-1 rounded-md">
-                    <AppIcons.trashBinTrash className="h-3 w-3" /> حذف
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      <Grid cols={2}>
+        <Panel>
+          <PanelTitle>الصور</PanelTitle>
+          <PhotoGrid busy={busy === "upload"} dropTitle="أضف صورة" max={99} cols={3} className="mt-4" tile="h-37.5" photos={images.map((i) => ({ key: i.id, src: i.image, main: i.is_main }))} onAdd={addImages}
+            onRemove={(key) => run("upload", async () => { await api.delete(`${url}/images/${key}/delete/`); setImages((p) => p.filter((i) => i.id !== key)); })}
+            onMain={(key) => run("upload", async () => { await api.post(`${url}/images/${key}/set-main/`); setImages((p) => p.map((i) => ({ ...i, is_main: i.id === key }))); })} />
+        </Panel>
+        <PlacePanel title="الموقع" cityName={form.city === String(property.city) ? property.city_name : undefined} form={form} set={set} initial={lat && lng ? { lat, lng } : null} onPick={(p) => { setAt(p); setSaved(false); }} />
+      </Grid>
+      <ConfirmDialog open={asking} title="احذف العقار" message={`يختفي «${property.title}» من مسكني، ولا يعود.`} confirmLabel="احذفه" variant="danger" loading={busy === "delete"} onCancel={() => setAsking(false)}
+        onConfirm={() => run("delete", async () => { await api.delete(`${url}/delete/`); toast.success("حُذف العقار"); router.push("/profile"); })} />
+    </PageShell>
   );
 }

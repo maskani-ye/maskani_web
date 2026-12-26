@@ -18,6 +18,7 @@ export abstract class AppMapLightColors {
   static readonly roof = '#F5F8F7';
   static readonly wall = '#CDD8D5';
   static readonly wallDeep = '#BCCAC6';
+  static readonly shade = '#282214';
   static readonly roadCase = '#C2CFCB';
   static readonly road = '#FFFFFF';
   static readonly highwayCase = '#E99A22';
@@ -49,6 +50,7 @@ export abstract class AppMapDarkColors {
   static readonly roof = '#1C4548';
   static readonly wall = '#102E30';
   static readonly wallDeep = '#0B2325';
+  static readonly shade = '#000000';
   static readonly roadCase = '#061819';
   static readonly road = '#2C5759';
   static readonly highwayCase = '#5E3D07';
@@ -150,6 +152,18 @@ export abstract class AppMapStyle {
       ['match', ['get', 'class'], ...POI_KINDS.flatMap((k) => [[...POI[k]], value(k)]), value('place')] as unknown as ExpressionSpecification;
     const poiFilter = ['all', within('class', POI_KINDS.flatMap((k) => [...POI[k]])), ['has', 'name'], ['<=', ['get', 'rank'], 40]] as unknown as ExpressionSpecification;
 
+    // البيوت بارزة نحو أعلى اليسار: ظلّ، ثم جدار من طبقات متلاصقة، ثم سطح.
+    // `fill-extrusion` يميل بالجدران عن مركز الشاشة ويقطّع حوافّها، فلا يُستعمل.
+    const lift = (dx: number, dy: number) =>
+      ['interpolate', ['linear'], ['zoom'], 15.4, ['literal', [0, 0]], 17.4, ['literal', [dx * 14, dy * 14]]] as unknown as ExpressionSpecification;
+    const house = (id: string, color: string, at: ExpressionSpecification, paint: object = {}): LayerSpecification =>
+      ({ id, type: 'fill', ...base, 'source-layer': 'building', minzoom: 15.8, paint: { 'fill-color': color, 'fill-translate': at, ...paint } } as LayerSpecification);
+    const raised = [
+      house('building-shade', c.shade, lift(0.5, 0.25), { 'fill-opacity': 0.09 }),
+      ...Array.from({ length: 10 }, (_, i) => house(`building-wall-${i}`, i < 2 ? c.wallDeep : c.wall, lift(-0.035 * i, -0.1 * i))),
+      house('building-roof', c.roof, lift(-0.35, -1), { 'fill-outline-color': c.buildingLine }),
+    ];
+
     return {
       version: 8,
       sources: { map: { type: 'vector', url: tiles } },
@@ -173,14 +187,7 @@ export abstract class AppMapStyle {
         road('highway-case', HIGHWAY, c.highwayCase, grow(5, 1, 9, 2.6, 12, 4.8, 14, 8, 15, 11.6, 16, 19, 17, 28, 18, 46), 5),
         road('highway', HIGHWAY, c.highway, grow(5, 0.6, 9, 1.6, 12, 3.2, 14, 6, 15, 9.6, 16, 17, 17, 26, 18, 43), 5),
 
-        {
-          id: 'building-raised', type: 'fill-extrusion', ...base, 'source-layer': 'building', minzoom: 15.8,
-          paint: {
-            'fill-extrusion-color': c.roof, 'fill-extrusion-opacity': 0.92, 'fill-extrusion-vertical-gradient': true,
-            'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 15.8, 0, 16.3, ['min', ['coalesce', ['get', 'render_height'], 6], 40]],
-            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-          },
-        } as LayerSpecification,
+        ...raised,
         { id: 'border', type: 'line', ...base, 'source-layer': 'boundary', filter: ['all', ['==', ['get', 'admin_level'], 2], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': c.border, 'line-width': grow(3, 0.8, 10, 2) } } as LayerSpecification,
 
         label('street-name', 'transportation_name', { filter: within('class', [...HIGHWAY, ...MAIN, 'minor']), size: 11.5, color: c.label, minzoom: 13.8, line: true }),

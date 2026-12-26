@@ -146,4 +146,4 @@ export {
 } from '@solar-icons/react';
 
 /// ما يختلف رسمه في الحزمة عن التصميم.
-export { scale, waterdrop, phone, share, galleryWide, caseMinimalistic, calendarMark, play, eye } from './app_icon_shapes';
+export { add, scale, waterdrop, phone, share, galleryWide, caseMinimalistic, calendarMark, play, eye } from './app_icon_shapes';

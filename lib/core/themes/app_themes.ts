@@ -104,7 +104,9 @@ const shadows = (b: Brightness) => {
 };
 
 /// يكتب متغيّرات الوضعين في الصفحة. الوضع الداكن يعمل حين يحمل html السمة data-theme="dark".
-export const AppTheme = plugin(({ addBase }) => {
+export const AppTheme = plugin(({ addBase, addVariant }) => {
+  // فأرة حقيقية: ما يظهر عند المرور يبقى ظاهرًا على شاشات اللمس.
+  addVariant('hoverable', '@media (hover: hover)');
   addBase({
     ':root': { ...tokens('light'), ...shadows('light'), colorScheme: 'light' },
     '[data-theme="dark"]': { ...tokens('dark'), ...shadows('dark'), colorScheme: 'dark' },

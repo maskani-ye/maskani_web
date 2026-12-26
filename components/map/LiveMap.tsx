@@ -37,6 +37,8 @@ export interface LiveMapProps {
   /** دائرة تقريبية حول الدبّوس بالمتر — حين لا يُكشف الموقع الدقيق */
   radius?: number;
   onPick?: (lat: number, lng: number) => void;
+  /** مركز الخريطة بعد أن يحرّكها الزائر بنفسه، لا بعد حركة من الصفحة */
+  onSettle?: (lat: number, lng: number) => void;
   /** يُستدعى بعد توقّف الحركة: غرب، جنوب، شرق، شمال */
   onBounds?: (bbox: string) => void;
   /** النقر على دبّوس السعر؛ الافتراضي يفتح صفحة العقار */
@@ -121,6 +123,14 @@ export default function LiveMap(props: LiveMapProps) {
     };
     let timer: ReturnType<typeof setTimeout>;
     map.on("moveend", () => { clearTimeout(timer); timer = setTimeout(emit, 350); });
+    let byHand = false;
+    map.on("movestart", (e) => { if ((e as { originalEvent?: unknown }).originalEvent) byHand = true; });
+    map.on("moveend", () => {
+      if (!byHand || map.isMoving()) return;
+      byHand = false;
+      const c = map.getCenter();
+      callbacks.current.onSettle?.(c.lat, c.lng);
+    });
     map.on("click", (e) => callbacks.current.onPick?.(e.lngLat.lat, e.lngLat.lng));
     map.on("style.load", () => { setReady(true); emit(); });
 

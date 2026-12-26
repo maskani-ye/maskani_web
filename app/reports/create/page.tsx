@@ -61,7 +61,7 @@ export default function CreateFraudReportPage() {
     if (!form.title.trim() || !form.details.trim()) return void toast.error("اكتب ما حدث باختصار، ثم تفاصيله");
     if (!form.accused_name.trim()) return void toast.error("اكتب اسم المُبلَّغ عنه كما عرّف نفسه");
     if (!sure) return void toast.error("أكّد أن ما كتبته صحيح حسب علمك");
-    if (requireAuth(() => { void send(); })) void send();
+    requireAuth(() => { void send(); });
   };
 
   return (

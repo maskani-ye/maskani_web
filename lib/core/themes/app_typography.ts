@@ -30,6 +30,8 @@ export abstract class AppTypography {
     numeral: token(AppTextScale.numeral),
     'numeral-lg': token(AppTextScale.numeralLg),
     'price-lg': token(AppTextScale.priceLg),
+    amount: token(AppTextScale.amount),
+    'price-md': token(AppTextScale.priceMd),
     price: token(AppTextScale.price),
     'price-sm': token(AppTextScale.textXl),
     'logo-sm': token(AppTextScale.logoSm),

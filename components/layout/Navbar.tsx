@@ -20,7 +20,7 @@ import { toast } from "sonner";
  * (يتنقّل بينهما شريط `RequestsTabs`)، والتعليم يتبع **القسم** لا تطابق النصّ.
  */
 const NAV_LINKS = [
-  { href: "/properties", label: "العقارات", match: ["/properties"] },
+  { href: "/properties", label: "العقارات", match: ["/properties", "/favorites"] },
   { href: "/services", label: "الخدمات", match: ["/services"] },
   { href: "/requests", label: "الطلبات", match: ["/requests", "/jobs"] },
   { href: "/reports", label: "البلاغات", match: ["/reports"] },
@@ -94,7 +94,9 @@ export function Navbar({ floating = false }: { floating?: boolean }) {
 
   // المسار يحمل بادئة سوق (`/sa/properties`) والرابط مجرّد، فتُنزع قبل المقارنة.
   const rest = splitMarket(pathname).rest || "/";
-  const isActive = (match: string[]) => match.some((m) => rest.startsWith(m));
+  // إعلاني حين أضيفه أو أعدّله من حسابي، لا من تصفّح العقارات.
+  const mine = /^\/properties\/(create|[^/]+\/edit)/.test(rest);
+  const isActive = (match: string[]) => !mine && match.some((m) => rest.startsWith(m));
   const place = [cityName, country?.name_ar].filter(Boolean).join("، ") || "اختر مدينتك";
   const locationHref = `/location?next=${encodeURIComponent(pathname)}`;
 

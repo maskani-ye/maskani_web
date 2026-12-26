@@ -68,7 +68,7 @@ export default function CreateRequestPage() {
   // ⚠️ لا بوّابة دخول عند الفتح: يملأ أوّلًا، ويُطلب الدخول عند النشر وحده.
   const submit = () => {
     if (!posting.city) return void toast.error("اختر المدينة");
-    if (requireAuth(() => { void send(); })) void send();
+    requireAuth(() => { void send(); });
   };
   const done = typeof state === "number" || state === "sent";
 

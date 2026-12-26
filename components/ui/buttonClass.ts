@@ -4,7 +4,7 @@ const variants = {
   primary: "bg-primary text-onPrimary hover:bg-primaryLight active:bg-primaryDark",
   gold: "bg-gold text-onGold hover:bg-goldLight active:bg-gold",
   secondary: "bg-gold text-onGold hover:bg-goldLight active:bg-gold",
-  soft: "bg-primary/10 text-primary hover:bg-primary-200",
+  soft: "bg-primary/[.09] text-primary hover:bg-primary-200",
   white: "bg-surface text-textPrimary hover:bg-primary-100",
   outline: "border-1.5 border-primary text-primary hover:bg-primary-50 active:bg-primary-100",
   ghost: "text-primary hover:bg-primary-50 active:bg-primary-100",

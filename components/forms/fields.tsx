@@ -3,6 +3,7 @@
 import { useId, useRef, type ComponentType, type ReactNode, type TextareaHTMLAttributes } from "react";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 import { FIELD, FIELD_LABEL } from "@/components/ui/field";
+import { InlineInput } from "@/components/ui/InlineInput";
 import { toEnglishDigits } from "@/lib/digits";
 import { CURRENCY_SYMBOLS, cn, formatNumber } from "@/lib/utils";
 
@@ -64,13 +65,16 @@ export function PhotoDrop({ title, note, Icon = AppIcons.galleryAdd, multiple, b
   );
 }
 
+/** أزرار الصورة: تظهر عند المرور عليها، وعلى شاشات اللمس دائمًا. */
+export const PHOTO_BUTTON = "absolute top-2 inline-flex h-tap w-tap items-center justify-center rounded-full bg-surface/85 text-textPrimary backdrop-blur-xl transition-opacity hoverable:opacity-0 hoverable:focus-visible:opacity-100 hoverable:group-hover:opacity-100";
+
 /** صورة مختارة أو مرفوعة، وفوقها زرّ إزالتها. */
 export function PhotoThumb({ src, alt = "", onRemove, children, className }: { src: string; alt?: string; onRemove?: () => void; children?: ReactNode; className?: string }) {
   return (
-    <div className={cn("relative overflow-hidden rounded-panel bg-divider", className)}>
+    <div className={cn("group relative overflow-hidden rounded-panel bg-divider", className)}>
       <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label="احذف الصورة" className="absolute end-2 top-2 inline-flex h-tap w-tap items-center justify-center rounded-full bg-surface/85 text-textPrimary backdrop-blur-xl hover:text-danger">
+        <button type="button" onClick={onRemove} aria-label="احذف الصورة" className={cn(PHOTO_BUTTON, "end-2 hover:text-danger")}>
           <AppIcons.trashBinTrash className="h-5 w-5" />
         </button>
       )}
@@ -92,12 +96,7 @@ export function Budget({ label, value, onChange, currency, kind }: { label: stri
   return (
     <div className="rounded-panel bg-background px-5 py-4.5">
       <p className="flex items-baseline gap-1.5">
-        {/* النصّ المخفيّ يعطي الحقل عرض ما فيه، فتبقى العملة لصيقة بالرقم */}
-        <span className="relative min-w-0 text-figure-lg text-textPrimary">
-          <span aria-hidden className="invisible whitespace-pre">{text || "قابل للتفاوض"}</span>
-          <input inputMode="numeric" aria-label={label} placeholder="قابل للتفاوض" value={text} onChange={(e) => onChange(toEnglishDigits(e.target.value).replace(/\D/g, ""))}
-            className="absolute inset-0 w-full border-0 bg-transparent p-0 text-start [font:inherit] outline-none placeholder:text-textHint" />
-        </span>
+        <InlineInput inputMode="numeric" aria-label={label} placeholder="قابل للتفاوض" value={text} onChange={(e) => onChange(toEnglishDigits(e.target.value).replace(/\D/g, ""))} className="text-figure-lg text-textPrimary" />
         {!!n && <span className="shrink-0 text-caption font-medium text-textSecondary">{CURRENCY_SYMBOLS[currency] ?? currency}</span>}
       </p>
       <input type="range" aria-label={`${label}، بالسحب`} min={max / 60} max={max} step={max / 60} value={Math.min(n, max)} onChange={(e) => onChange(e.target.value)} className="block h-11 w-full accent-primary" />
@@ -114,7 +113,7 @@ export function Stepper({ label, value, onChange, max = 30 }: { label: string; v
       <span className="flex items-center gap-0.5">
         <button type="button" aria-label={`أقل ${label}`} disabled={value <= 0} onClick={() => onChange(value - 1)} className={cn(btn, "text-figure font-normal")}>−</button>
         <output aria-label={label} className="min-w-8.5 text-center text-title text-textPrimary">{formatNumber(value)}</output>
-        <button type="button" aria-label={`أكثر ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={cn(btn, "text-figure font-normal")}>+</button>
+        <button type="button" aria-label={`أكثر ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={btn}><AppIcons.add className="h-5.5 w-5.5" /></button>
       </span>
     </div>
   );

@@ -57,7 +57,7 @@ export default function CreateJobPage() {
     if (!category) return void toast.error("اختر من تحتاج");
     if (!title.trim() || !about.trim()) return void toast.error("اكتب العنوان والتفاصيل");
     if (!posting.city) return void toast.error("اختر المدينة");
-    if (requireAuth(() => { void send(); })) void send();
+    requireAuth(() => { void send(); });
   };
 
   return (
