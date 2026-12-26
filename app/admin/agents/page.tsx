@@ -201,8 +201,8 @@ export default function AdminAgentsPage() {
           </div>
         ) : (
           <div className="bg-white rounded-2xl card-shadow overflow-x-auto">
-            {/* عرضٌ أدنى: على الجوّال يُمرَّر الجدول أفقياً بدل أن تنكسر خلاياه كلمةً كلمة. */}
-            <table className="w-full min-w-[680px] text-body whitespace-nowrap">
+            {/* بلا التفاف: على الجوّال يُمرَّر الجدول أفقياً بدل أن تنكسر خلاياه كلمةً كلمة. */}
+            <table className="w-full text-body whitespace-nowrap">
               <thead>
                 <tr className="bg-muted-50 text-muted-500 text-caption">
                   <th className="text-right py-3 px-4 font-semibold">الاسم</th>
