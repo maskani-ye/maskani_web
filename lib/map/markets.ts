@@ -33,7 +33,7 @@ export const MARKET_SHAPES: Record<MarketCode, MarketShape> = {
       [699, 416, { ar: "الدمام", en: "Dammam" }, "left"], [352, 359, { ar: "تبوك", en: "Tabuk" }, "right"],
       [504, 644, { ar: "أبها", en: "Abha" }, "right"],
     ],
-    photo: { at: [748, 232], caption: { ar: "برج المملكة، الرياض", en: "Kingdom Centre, Riyadh" } },
+    photo: { at: [128, 600], caption: { ar: "برج المملكة، الرياض", en: "Kingdom Centre, Riyadh" } },
   },
   jo: {
     name: [338, 262],
