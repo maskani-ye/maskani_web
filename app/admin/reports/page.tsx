@@ -11,11 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { toast } from "sonner";
-import {
-  ShieldWarning, Magnifer, CheckCircle, CloseCircle,
-  ClockCircle, Like, Dislike, ChatRound, User, AltArrowRight,
-  AltArrowLeft, DangerTriangle,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -93,9 +89,9 @@ export default function AdminReportsPage() {
   };
 
   const statusIcon = (s: string) => {
-    if (s === "verified") return <CheckCircle className="h-3.5 w-3.5" />;
-    if (s === "pending") return <ClockCircle className="h-3.5 w-3.5" />;
-    return <CloseCircle className="h-3.5 w-3.5" />;
+    if (s === "verified") return <AppIcons.checkCircle className="h-3.5 w-3.5" />;
+    if (s === "pending") return <AppIcons.clockCircle className="h-3.5 w-3.5" />;
+    return <AppIcons.closeCircle className="h-3.5 w-3.5" />;
   };
 
   const totalPages = Math.ceil(total / limit);
@@ -105,7 +101,7 @@ export default function AdminReportsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <PageHeader icon={<ShieldWarning />} title="إدارة بلاغات الاحتيال"
+        <PageHeader icon={<AppIcons.shieldWarning />} title="إدارة بلاغات الاحتيال"
           subtitle={`${total} بلاغ إجمالي`} />
         <div className="flex gap-2">
           {["pending", "verified", "rejected"].map((s) => (
@@ -129,7 +125,7 @@ export default function AdminReportsPage() {
               placeholder="بحث بالاسم أو العنوان..."
               value={filters.search}
               onChange={(e) => { setFilters((p) => ({ ...p, search: e.target.value })); setOffset(0); }}
-              startIcon={<Magnifer className="h-4 w-4" />}
+              startIcon={<AppIcons.magnifer className="h-4 w-4" />}
               className="flex-1 min-w-48"
             />
             <select
@@ -150,7 +146,7 @@ export default function AdminReportsPage() {
             </div>
           ) : reports.length === 0 ? (
             <div className="text-center py-20 text-muted">
-              <ShieldWarning className="h-12 w-12 mx-auto mb-3 opacity-30" />
+              <AppIcons.shieldWarning className="h-12 w-12 mx-auto mb-3 opacity-30" />
               <p>لا توجد بلاغات مطابقة</p>
             </div>
           ) : (
@@ -181,13 +177,13 @@ export default function AdminReportsPage() {
                       <p className="text-caption text-muted">{formatRelativeTime(report.created_at)}</p>
                       <div className="flex items-center gap-2 mt-1 justify-end">
                         <span className="flex items-center gap-0.5 text-caption text-success-600">
-                          <Like className="h-3 w-3" />{report.votes_credible}
+                          <AppIcons.like className="h-3 w-3" />{report.votes_credible}
                         </span>
                         <span className="flex items-center gap-0.5 text-caption text-danger-500">
-                          <Dislike className="h-3 w-3" />{report.votes_not_credible}
+                          <AppIcons.dislike className="h-3 w-3" />{report.votes_not_credible}
                         </span>
                         <span className="flex items-center gap-0.5 text-caption text-muted">
-                          <ChatRound className="h-3 w-3" />{report.comments_count}
+                          <AppIcons.chatRound className="h-3 w-3" />{report.comments_count}
                         </span>
                       </div>
                     </div>
@@ -205,7 +201,7 @@ export default function AdminReportsPage() {
                 onClick={() => setOffset((p) => Math.max(0, p - limit))}
                 disabled={offset === 0}
               >
-                <AltArrowRight className="h-4 w-4" /> السابق
+                <AppIcons.altArrowRight className="h-4 w-4" /> السابق
               </Button>
               <span className="text-body text-muted-500">صفحة {currentPage} من {totalPages}</span>
               <Button
@@ -213,7 +209,7 @@ export default function AdminReportsPage() {
                 onClick={() => setOffset((p) => p + limit)}
                 disabled={currentPage >= totalPages}
               >
-                التالي <AltArrowLeft className="h-4 w-4" />
+                التالي <AppIcons.altArrowLeft className="h-4 w-4" />
               </Button>
             </div>
           )}
@@ -283,7 +279,7 @@ export default function AdminReportsPage() {
               {/* Reporter */}
               <div className="flex items-center gap-2 bg-muted-50 rounded-xl p-3">
                 <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <User className="h-4 w-4 text-primary" />
+                  <AppIcons.user className="h-4 w-4 text-primary" />
                 </div>
                 <div>
                   <p className="text-caption text-muted">مقدّم البلاغ</p>
@@ -298,12 +294,12 @@ export default function AdminReportsPage() {
               {/* Votes */}
               <div className="flex gap-3">
                 <div className="flex-1 bg-success-50 rounded-xl p-3 text-center">
-                  <Like className="h-5 w-5 text-success-600 mx-auto mb-1" />
+                  <AppIcons.like className="h-5 w-5 text-success-600 mx-auto mb-1" />
                   <p className="text-h3 font-bold text-success-700">{selected.votes_credible}</p>
                   <p className="text-caption text-success-600">مصداقي</p>
                 </div>
                 <div className="flex-1 bg-danger-50 rounded-xl p-3 text-center">
-                  <Dislike className="h-5 w-5 text-danger-500 mx-auto mb-1" />
+                  <AppIcons.dislike className="h-5 w-5 text-danger-500 mx-auto mb-1" />
                   <p className="text-h3 font-bold text-danger-600">{selected.votes_not_credible}</p>
                   <p className="text-caption text-danger-500">غير مصداقي</p>
                 </div>
@@ -321,7 +317,7 @@ export default function AdminReportsPage() {
                     {(selected.comments ?? []).map((c) => (
                       <div key={c.id} className="flex gap-2 bg-muted-50 rounded-xl p-2">
                         <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <User className="h-3.5 w-3.5 text-primary" />
+                          <AppIcons.user className="h-3.5 w-3.5 text-primary" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-caption font-semibold text-muted-700">{c.user_name}</p>
@@ -351,7 +347,7 @@ export default function AdminReportsPage() {
                     disabled={selected.status === "verified"}
                     className="bg-success-600 hover:bg-success-700 text-white border-0"
                   >
-                    <CheckCircle className="h-4 w-4" /> توثيق
+                    <AppIcons.checkCircle className="h-4 w-4" /> توثيق
                   </Button>
                   <Button
                     size="sm"
@@ -360,7 +356,7 @@ export default function AdminReportsPage() {
                     loading={updatingStatus}
                     disabled={selected.status === "rejected"}
                   >
-                    <CloseCircle className="h-4 w-4" /> رفض
+                    <AppIcons.closeCircle className="h-4 w-4" /> رفض
                   </Button>
                 </div>
                 {selected.status !== "pending" && (
@@ -371,14 +367,14 @@ export default function AdminReportsPage() {
                     onClick={() => updateStatus("pending")}
                     loading={updatingStatus}
                   >
-                    <DangerTriangle className="h-4 w-4" /> إعادة للمراجعة
+                    <AppIcons.dangerTriangle className="h-4 w-4" /> إعادة للمراجعة
                   </Button>
                 )}
               </div>
             </div>
           ) : (
             <div className="bg-white rounded-2xl card-shadow p-8 text-center text-muted">
-              <ShieldWarning className="h-12 w-12 mx-auto mb-3 opacity-20" />
+              <AppIcons.shieldWarning className="h-12 w-12 mx-auto mb-3 opacity-20" />
               <p className="text-body">اختر بلاغاً للاطلاع على تفاصيله</p>
             </div>
           )}

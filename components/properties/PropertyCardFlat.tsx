@@ -22,7 +22,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { MapPoint, Bed, Bath, Ruler } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import type { Property } from "@/types";
 import { formatPrice, formatNumber, propertyTypeName } from "@/lib/utils";
 
@@ -93,7 +93,7 @@ export function PropertyCardFlat({ property }: { property: Property }) {
       </h3>
 
       <p className="mt-1 flex items-center gap-1.5 text-caption text-ink/70">
-        <MapPoint className="h-4 w-4 shrink-0 text-muted" />
+        <AppIcons.mapPoint className="h-4 w-4 shrink-0 text-muted" />
         <span className="truncate">{place || property.city_name}</span>
       </p>
 
@@ -101,20 +101,20 @@ export function PropertyCardFlat({ property }: { property: Property }) {
       <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-muted">
         {property.rooms != null && (
           <span className="inline-flex items-center gap-1">
-            <Bed className="h-3.5 w-3.5" /> {formatNumber(property.rooms)} غرف
+            <AppIcons.bed className="h-3.5 w-3.5" /> {formatNumber(property.rooms)} غرف
           </span>
         )}
         {property.rooms != null && property.bathrooms != null && <span aria-hidden>·</span>}
         {property.bathrooms != null && (
           <span className="inline-flex items-center gap-1">
-            <Bath className="h-3.5 w-3.5" /> {formatNumber(property.bathrooms)} حمّام
+            <AppIcons.bath className="h-3.5 w-3.5" /> {formatNumber(property.bathrooms)} حمّام
           </span>
         )}
         {property.area && (
           <>
             <span aria-hidden>·</span>
             <span className="inline-flex items-center gap-1">
-              <Ruler className="h-3.5 w-3.5" /> {formatNumber(Number(property.area))} م²
+              <AppIcons.ruler className="h-3.5 w-3.5" /> {formatNumber(Number(property.area))} م²
             </span>
           </>
         )}

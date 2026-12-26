@@ -6,6 +6,7 @@ import {
   type Campaign, type CampaignPlacement,
 } from "@/lib/campaigns";
 import { CampaignCard } from "./CampaignCard";
+import { Shell } from "@/components/layout/PageShell";
 
 /**
  * موضع إعلان — يجلب في المتصفّح ما اختاره المشرف لهذا الموضع وسوقه وجهاز الزائر،
@@ -18,6 +19,7 @@ export function CampaignSlot({
   topic,
   className,
   siteWide = false,
+  shell = false,
 }: {
   placement: CampaignPlacement;
   country?: string | null;
@@ -27,6 +29,8 @@ export function CampaignSlot({
   className?: string;
   /** موضع «كل الصفحات»: يختفي إن عرض موضعٌ آخر في الصفحة الإعلانَ نفسه */
   siteWide?: boolean;
+  /** يلفّ البطاقة بعرض المحتوى الموحّد — حين يقع الموضع خارج أيّ حاوية */
+  shell?: boolean;
 }) {
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [dup, setDup] = useState(false);
@@ -52,5 +56,6 @@ export function CampaignSlot({
   }, [campaign, siteWide]);
 
   if (!campaign || dup) return null;
-  return <CampaignCard campaign={campaign} className={className} />;
+  const card = <CampaignCard campaign={campaign} className={className} />;
+  return shell ? <Shell className="pb-10">{card}</Shell> : card;
 }

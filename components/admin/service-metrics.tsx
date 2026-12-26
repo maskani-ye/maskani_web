@@ -6,6 +6,7 @@
 // لغة العرض وتختلف المحتويات.
 
 import { Card } from "@/components/ui/Card";
+import { AppColors, AppLightColors } from "@/lib/core/themes/app_colors";
 import { Badge } from "@/components/ui/Badge";
 import { ChartCard } from "@/components/ui/ChartCard";
 import { cn, NUMERIC_LOCALE } from "@/lib/utils";
@@ -152,7 +153,7 @@ export function Series({
   subtitle,
   points,
   unit,
-  color = "#403B9B",
+  color = AppColors.chart[0],
   height = 200,
 }: {
   title: string;
@@ -180,8 +181,8 @@ export function Series({
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="#eee" vertical={false} />
-        <XAxis dataKey="x" tickFormatter={short} tick={{ fontSize: 11, fill: "#9ca3af" }} minTickGap={24} />
-        <YAxis tick={{ fontSize: 11, fill: "#9ca3af" }} width={44} />
+        <XAxis dataKey="x" tickFormatter={short} tick={{ fontSize: 11, fill: AppLightColors.textHint }} minTickGap={24} />
+        <YAxis tick={{ fontSize: 11, fill: AppLightColors.textHint }} width={44} />
         <Tooltip
           labelFormatter={(x) => String(x).replace("T", " ").slice(0, 16)}
           formatter={(v) => [`${formatNumber(Number(v))}${unit ? ` ${unit}` : ""}`, title]}

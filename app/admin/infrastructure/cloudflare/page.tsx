@@ -8,7 +8,8 @@ import {
   Gauge, Metric, MetricGrid, Note, Panel, Series, StatePill, Table, formatBytes, formatNumber,
 } from "@/components/admin/service-metrics";
 import { Badge } from "@/components/ui/Badge";
-import { Shield } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors } from "@/lib/core/themes/app_colors";
 
 interface Record_ { type: string; name: string; content: string; proxied: boolean }
 interface Day { date: string; requests: number; bytes: number; threats: number; cached: number; uniques: number | null }
@@ -24,7 +25,7 @@ interface Cf extends ServiceData {
 
 export default function CloudflarePage() {
   return (
-    <ServiceShell<Cf> serviceKey="cloudflare" icon={Shield}>
+    <ServiceShell<Cf> serviceKey="cloudflare" icon={AppIcons.shield}>
       {(d) => {
         const zones = d.zones ?? [];
         const main = zones.find((z) => z.analytics) ?? zones[0];
@@ -69,7 +70,7 @@ export default function CloudflarePage() {
                 title="النطاق الترددي اليومي"
                 points={(a?.days ?? []).map((x) => ({ date: x.date, count: x.bytes }))}
                 unit="بايت"
-                color="#0ea5e9"
+                color={AppColors.chart[2]}
               />
             </div>
 

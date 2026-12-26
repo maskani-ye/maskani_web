@@ -7,9 +7,7 @@ import { PhoneField } from "@/components/ui/PhoneField";
 import { MoneyInput } from "@/components/ui/MoneyInput";
 import { CURRENCIES } from "@/lib/utils";
 import { NeighborhoodInput } from "@/components/properties/NeighborhoodInput";
-import {
-  Layers, TagPrice, Leaf, Box, Shield, WiFiRouter, CloudBolt, Bolt, Paw,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── حالة نموذج العقار (كل الحقول النصية كسلاسل) ───────────────────────────
 export interface PropertyFormState {
@@ -59,16 +57,16 @@ export const emptyPropertyForm: PropertyFormState = {
 };
 
 export const FEATURE_TOGGLES = [
-  { key: "has_elevator", label: "مصعد", icon: Layers },
-  { key: "has_parking", label: "موقف سيارة", icon: TagPrice },
-  { key: "has_garden", label: "حديقة", icon: Leaf },
-  { key: "has_pool", label: "مسبح", icon: Box },
-  { key: "has_security", label: "أمن وحراسة", icon: Shield },
-  { key: "has_internet", label: "إنترنت", icon: WiFiRouter },
-  { key: "has_ac", label: "تكييف", icon: CloudBolt },
-  { key: "has_generator", label: "مولد كهربائي", icon: Bolt },
-  { key: "has_storage", label: "غرفة تخزين", icon: Box },
-  { key: "pets_allowed", label: "يسمح بالحيوانات", icon: Paw },
+  { key: "has_elevator", label: "مصعد", icon: AppIcons.layers },
+  { key: "has_parking", label: "موقف سيارة", icon: AppIcons.tagPrice },
+  { key: "has_garden", label: "حديقة", icon: AppIcons.leaf },
+  { key: "has_pool", label: "مسبح", icon: AppIcons.box },
+  { key: "has_security", label: "أمن وحراسة", icon: AppIcons.shield },
+  { key: "has_internet", label: "إنترنت", icon: AppIcons.wiFiRouter },
+  { key: "has_ac", label: "تكييف", icon: AppIcons.cloudBolt },
+  { key: "has_generator", label: "مولد كهربائي", icon: AppIcons.bolt },
+  { key: "has_storage", label: "غرفة تخزين", icon: AppIcons.box },
+  { key: "pets_allowed", label: "يسمح بالحيوانات", icon: AppIcons.paw },
 ] as const;
 
 const OFFER_TYPE_OPTS = [

@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { MapPoint, CloseCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 const DISMISS_KEY = "maskani_profile_banner_dismissed";
 
@@ -37,7 +37,7 @@ export function ProfileCompletionBanner() {
   return (
     <div className="bg-primary/5 border-b border-primary/10">
       <div className="max-w-6xl mx-auto flex items-center gap-3 px-4 py-2.5 text-body">
-        <MapPoint className="h-4 w-4 text-primary shrink-0" />
+        <AppIcons.mapPoint className="h-4 w-4 text-primary shrink-0" />
         <p className="text-muted-700 flex-1">
           أكمل رقم هاتفك ومدينتك ليتمكّن أصحاب العقارات من التواصل معك — اختياري.
         </p>
@@ -53,7 +53,7 @@ export function ProfileCompletionBanner() {
           aria-label="إغلاق"
           className="text-muted hover:text-muted-600 shrink-0"
         >
-          <CloseCircle className="h-4 w-4" />
+          <AppIcons.closeCircle className="h-4 w-4" />
         </button>
       </div>
     </div>

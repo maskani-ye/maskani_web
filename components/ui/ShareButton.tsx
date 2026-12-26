@@ -2,7 +2,7 @@
 
 // زر مشاركة موحّد — يستخدم واجهة المشاركة الأصلية (Web Share API) على الجوّال
 // (ورقة المشاركة الأصلية)، ويعود لنسخ الرابط + إشعار على أجهزة لا تدعمها.
-import { Share } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 
 interface ShareButtonProps {
@@ -37,7 +37,7 @@ export function ShareButton({ title, text, className }: ShareButtonProps) {
         "w-10 h-10 bg-muted-50 rounded-xl flex items-center justify-center hover:bg-primary/10 transition-colors"
       }
     >
-      <Share className="h-5 w-5 text-muted" />
+      <AppIcons.share className="h-5 w-5 text-muted" />
     </button>
   );
 }

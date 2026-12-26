@@ -7,93 +7,84 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthGate } from "@/context/AuthGate";
 import { Drawer } from "@/components/ui/Drawer";
-import {
-  GraphNewUp, UsersGroupRounded, ShieldWarning, MapPoint,
-  Buildings2, Settings, Home2, ChatRound, ChatRoundDots, Widget,
-  City, Logout2, HamburgerMenu, CloseCircle,
-  ShieldCheck, DangerTriangle, Bell,
-  Case, ChartSquare, Global, HeadphonesRound, MagniferBug, NotebookBookmark, HashtagSquare, Stars,
-  ServerSquare,
-  DocumentAdd,
-  Dollar,
-  Sale,
-} from "@solar-icons/react";
+import { LogoMark } from "@/components/brand/Logo";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // عناصر التنقّل مجمّعة حسب التخصّص/الوظيفة. الترتيب ثابت ومطابق لتطبيق الإدارة.
 const NAV_GROUPS = [
   {
     title: "نظرة عامة",
     items: [
-      { href: "/admin",           label: "لوحة التحكم", icon: GraphNewUp },
-      { href: "/admin/analytics", label: "التحليلات",   icon: ChartSquare },
-      { href: "/admin/seo",       label: "الفهرسة وSEO", icon: MagniferBug },
-      { href: "/admin/traffic",   label: "حركة النطاق",  icon: Global },
+      { href: "/admin",           label: "لوحة التحكم", icon: AppIcons.graphNewUp },
+      { href: "/admin/analytics", label: "التحليلات",   icon: AppIcons.chartSquare },
+      { href: "/admin/seo",       label: "الفهرسة وSEO", icon: AppIcons.magniferBug },
+      { href: "/admin/traffic",   label: "حركة النطاق",  icon: AppIcons.global },
     ],
   },
   {
     title: "المستخدمون",
     items: [
-      { href: "/admin/users",        label: "المستخدمون",    icon: UsersGroupRounded },
-      { href: "/admin/verification", label: "طلبات التوثيق", icon: ShieldCheck },
+      { href: "/admin/users",        label: "المستخدمون",    icon: AppIcons.usersGroupRounded },
+      { href: "/admin/verification", label: "طلبات التوثيق", icon: AppIcons.shieldCheck },
     ],
   },
   {
     title: "العقارات",
     items: [
-      { href: "/admin/properties", label: "العقارات",    icon: Buildings2 },
-      { href: "/admin/properties/import", label: "استيراد جماعي", icon: DocumentAdd },
-      { href: "/admin/requests", label: "طلبات عقارية", icon: ChatRound },
+      { href: "/admin/properties", label: "العقارات",    icon: AppIcons.buildings2 },
+      { href: "/admin/properties/import", label: "استيراد جماعي", icon: AppIcons.documentAdd },
+      { href: "/admin/requests", label: "طلبات عقارية", icon: AppIcons.chatRound },
     ],
   },
   {
     title: "الخدمات",
     items: [
-      { href: "/admin/services", label: "مزودو الخدمة", icon: Settings },
-      { href: "/admin/jobs",     label: "طلبات الخدمة", icon: Case },
+      { href: "/admin/services", label: "مزودو الخدمة", icon: AppIcons.settings },
+      { href: "/admin/jobs",     label: "طلبات الخدمة", icon: AppIcons.case },
     ],
   },
   {
     title: "التواصل",
     items: [
-      { href: "/admin/conversations", label: "المحادثات",     icon: ChatRoundDots },
-      { href: "/admin/assistant",     label: "مساعد مسكني",   icon: Stars },
-      { href: "/admin/helpdesk",      label: "مركز المساعدة", icon: HeadphonesRound },
-      { href: "/admin/broadcast",     label: "الإشعارات",     icon: Bell },
-      { href: "/admin/notification-templates", label: "قوالب الإشعارات", icon: Bell },
-      { href: "/admin/campaigns", label: "الإعلانات", icon: Sale },
+      { href: "/admin/conversations", label: "المحادثات",     icon: AppIcons.chatRoundDots },
+      { href: "/admin/assistant",     label: "مساعد مسكني",   icon: AppIcons.stars },
+      { href: "/admin/helpdesk",      label: "مركز المساعدة", icon: AppIcons.headphonesRound },
+      { href: "/admin/broadcast",     label: "الإشعارات",     icon: AppIcons.bell },
+      { href: "/admin/notification-templates", label: "قوالب الإشعارات", icon: AppIcons.bell },
+      { href: "/admin/campaigns", label: "الإعلانات", icon: AppIcons.sale },
     ],
   },
   {
     title: "الرقابة والسلامة",
     items: [
-      { href: "/admin/reports", label: "البلاغات",         icon: ShieldWarning },
-      { href: "/admin/flags",   label: "بلاغات المستخدمين", icon: DangerTriangle },
+      { href: "/admin/reports", label: "البلاغات",         icon: AppIcons.shieldWarning },
+      { href: "/admin/flags",   label: "بلاغات المستخدمين", icon: AppIcons.dangerTriangle },
     ],
   },
   {
     title: "الإعدادات والبيانات",
     items: [
-      { href: "/admin/property-types", label: "أنواع العقارات", icon: MapPoint },
-      { href: "/admin/categories", label: "أصناف الخدمات",  icon: Widget },
-      { href: "/admin/cities",     label: "المدن والدول",   icon: City },
-      { href: "/admin/currencies", label: "العملات",        icon: Dollar },
-      { href: "/admin/settings",   label: "إعدادات المنصّة", icon: Settings },
+      { href: "/admin/property-types", label: "أنواع العقارات", icon: AppIcons.mapPoint },
+      { href: "/admin/categories", label: "أصناف الخدمات",  icon: AppIcons.widget },
+      { href: "/admin/cities",     label: "المدن والدول",   icon: AppIcons.city },
+      { href: "/admin/currencies", label: "العملات",        icon: AppIcons.dollar },
+      { href: "/admin/settings",   label: "إعدادات المنصّة", icon: AppIcons.settings },
     ],
   },
   {
     title: "البنية والخدمات",
     items: [
-      { href: "/admin/infrastructure", label: "الخدمات",          icon: ServerSquare },
-      { href: "/admin/ai",             label: "الذكاء الاصطناعي", icon: Stars },
-      { href: "/admin/agents",         label: "وكلاء الذكاء",     icon: Stars },
+      { href: "/admin/infrastructure", label: "الخدمات",          icon: AppIcons.serverSquare },
+      { href: "/admin/ai",             label: "الذكاء الاصطناعي", icon: AppIcons.stars },
+      { href: "/admin/agents",         label: "وكلاء الذكاء",     icon: AppIcons.stars },
     ],
   },
   {
     // قسم ثانوي — في آخر القائمة (ليس أساسياً)
     title: "المدونة",
     items: [
-      { href: "/admin/blog",            label: "المقالات",   icon: NotebookBookmark },
-      { href: "/admin/blog/categories", label: "التصنيفات", icon: HashtagSquare },
+      { href: "/admin/blog",            label: "المقالات",   icon: AppIcons.notebookBookmark },
+      { href: "/admin/blog/categories", label: "التصنيفات", icon: AppIcons.hashtagSquare },
     ],
   },
 ];
@@ -146,9 +137,7 @@ function SidebarInner({
     <>
     {/* الشعار */}
     <div className="flex items-center gap-2 px-5 py-5 border-b border-muted-100">
-      <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-        <img src="/brand/mark.png" alt="" className="h-5 w-5 object-contain" />
-      </div>
+      <LogoMark className="h-8 w-8" />
       <div>
         <p className="font-bold text-ink text-body leading-tight">مسكني</p>
         <p className="text-caption text-muted">لوحة الإدارة</p>
@@ -203,7 +192,7 @@ function SidebarInner({
         onClick={onLogout}
         className="flex w-full items-center gap-2 px-3 py-2 rounded-xl text-body font-medium text-danger-600 hover:bg-danger-50 transition-colors"
       >
-        <Logout2 className="h-4 w-4 shrink-0" />
+        <AppIcons.logout2 className="h-4 w-4 shrink-0" />
         تسجيل الخروج
       </button>
     </div>
@@ -259,7 +248,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="p-1.5 rounded-lg text-muted-500 hover:bg-muted-100"
             aria-label="إغلاق القائمة"
           >
-            <CloseCircle className="h-5 w-5" />
+            <AppIcons.closeCircle className="h-5 w-5" />
           </button>
         </div>
         <SidebarInner pathname={pathname} activeHref={activeItem?.href} user={user}
@@ -275,7 +264,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="lg:hidden p-2 -mr-2 rounded-lg text-muted-600 hover:bg-muted-100"
             aria-label="فتح القائمة"
           >
-            <HamburgerMenu className="h-5 w-5" />
+            <AppIcons.hamburgerMenu className="h-5 w-5" />
           </button>
           <h1 className="text-body font-bold text-ink truncate">{pageTitle}</h1>
           {/* خانة يمينية للإجراءات المستقبلية */}

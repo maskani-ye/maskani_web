@@ -1,0 +1,122 @@
+export abstract class AppDecorationStyles {
+  // ─── Spacing & sizing ──────────────────────────────────────────────────────
+  static readonly padding = '16px';
+  static readonly paddingLg = '20px';
+  static readonly radius = '14px';
+  static readonly radiusLg = '16px';
+  static readonly radiusXl = '28px';
+  static readonly radiusCard = '24px';
+  static readonly radiusPill = '999px';
+  static readonly buttonHeight = '52px';
+  static readonly fieldHeight = '52px';
+  static readonly tapTarget = '44px';
+  static readonly gapSm = '8px';
+  static readonly gapMd = '12px';
+  static readonly gapLg = '20px';
+  static readonly pageWidth = '1400px';
+  static readonly desktop = '1101px';
+  static readonly headerHeight = '88px';
+  static readonly titleHeight = '216px';
+  static readonly seaHeight = '380px';
+  static readonly panelWidth = '412px';
+  static readonly heroHeight = '660px';
+
+  // ─── مسافات بأسمائها: h-header و h-sea و w-panel ───────────────────────────
+  static readonly spacing = {
+    // أنصاف السلّم: الرقم في أربعة بكسلات
+    4.5: '18px', 5.5: '22px', 6.5: '26px', 7.5: '30px', 8.5: '34px', 9.5: '38px', 11.5: '46px', 15: '60px', 17: '68px', 17.5: '70px', 18: '72px', 19: '76px', 23: '92px', 25: '100px', 27.5: '110px', 32.5: '130px', 34: '136px', 33: '132px', 35: '140px', 37.5: '150px', 42.5: '170px', 47.5: '190px', 50: '200px', 62.5: '250px', 80: '320px', 82.5: '330px', 95: '380px', 125: '500px',
+    13: AppDecorationStyles.fieldHeight,
+    tap: AppDecorationStyles.tapTarget,
+    header: AppDecorationStyles.headerHeight,
+    sea: AppDecorationStyles.seaHeight,
+    panel: AppDecorationStyles.panelWidth,
+    hero: AppDecorationStyles.heroHeight,
+    // مكان الخريطة فوق لوحة البحث في الشاشات الضيّقة
+    'hero-map': '298px',
+    'hero-top': '100px',
+    // ارتفاع الورقة فوق صدر الرئيسية
+    lift: '28px',
+  };
+
+  // ─── الأسماء كما تكتبها الشاشات: rounded-xl و rounded-2xl ──────────────────
+  static readonly borderRadius = {
+    lg: '12px',
+    xl: AppDecorationStyles.radius,
+    tile: '18px',
+    panel: '20px',
+    fact: '22px',
+    '2xl': AppDecorationStyles.radiusCard,
+    '3xl': AppDecorationStyles.radiusXl,
+    card: AppDecorationStyles.radiusLg,
+    pill: AppDecorationStyles.radiusPill,
+    glass: AppDecorationStyles.radiusXl,
+  };
+
+  static readonly maxWidth = {
+    shell: AppDecorationStyles.pageWidth,
+    'shell-wide': '1560px',
+    // العنوان يترك للسوق البارز على البحر مكانه
+    headline: 'min(700px, calc(100% - 380px))',
+    'headline-md': 'min(700px, calc(100% - 330px))',
+    search: '440px',
+    tabs: '340px',
+    // تذييل: عمود العلامة، ونموذج النجاح
+    brand: '420px',
+    done: '460px',
+    globe: '820px',
+  };
+
+  // نقطة التحوّل إلى عمودين وترويسة كاملة: xl = 1100 بكسل
+  static readonly screens = { xs: '400px', sm: '561px', md: '761px', lg: '1024px', xl: AppDecorationStyles.desktop, wrap: '1301px', '2xl': '1440px', '3xl': '1800px' };
+
+  // أعمدة الصفوف الأفقية: تملأ العرض حين تتّسع، وتُسحب حين تضيق
+  static readonly gridAutoColumns = {
+    tile: 'minmax(104px, 1fr)',
+    city: 'calc((100% - 100px) / 6)',
+    'city-md': 'calc((100% - 60px) / 4)',
+    'city-sm': '46%',
+  };
+
+  // معرض الصور: صفّان، وعلى الجوّال صورة كبيرة فوق صفوف أقصر
+  // صفحة الدولة: ثمانٍ في الصفّ وثلاث كبيرة فوقها
+  static readonly gridTemplateColumns = {
+    24: 'repeat(24, minmax(0, 1fr))',
+    cards: 'repeat(auto-fill, minmax(15rem, 1fr))',
+    'cards-sm': 'repeat(auto-fill, minmax(13rem, 1fr))',
+  };
+
+  static readonly gridTemplateRows = {
+    gallery: '240px 240px',
+    'gallery-one': '490px',
+    'gallery-two': '240px',
+    'gallery-sm': '240px 120px 120px',
+    'gallery-four': '180px 180px',
+  };
+
+  static readonly height = {
+    photo: '230px',
+    'photo-md': '224px',
+    city: '190px',
+    panorama: '440px',
+    'hood-map': 'clamp(260px, 31vw, 440px)',
+    map: 'calc(100dvh - 40px)',
+  };
+
+  static readonly maxHeight = {
+    menu: 'calc(100dvh - 24px)',
+  };
+
+  static readonly zIndex = { 60: '60' };
+
+  static readonly minHeight = {
+    button: AppDecorationStyles.buttonHeight,
+    field: AppDecorationStyles.fieldHeight,
+    tap: AppDecorationStyles.tapTarget,
+    title: AppDecorationStyles.titleHeight,
+    hero: AppDecorationStyles.heroHeight,
+    call: '420px',
+    'call-sm': '460px',
+    service: '300px',
+    'service-lg': '360px',
+  };
+}

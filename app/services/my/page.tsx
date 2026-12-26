@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
 import { ImproveTextButton } from "@/components/ai/ImproveTextButton";
-import { AddCircle, TrashBinTrash, PenNewSquare, CloseCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { compressImage } from "@/lib/imageCompression";
 import { toEnglishDigits } from "@/lib/digits";
 
@@ -209,7 +209,7 @@ export default function MyServicesPage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-h3 font-bold text-ink">خدماتي</h1>
         {!showForm && (
-          <Button onClick={openCreate}><AddCircle className="h-4 w-4" /> أضف خدمة</Button>
+          <Button onClick={openCreate}><AppIcons.addCircle className="h-4 w-4" /> أضف خدمة</Button>
         )}
       </div>
 
@@ -223,10 +223,10 @@ export default function MyServicesPage() {
                 <p className="text-caption text-muted-500 mt-0.5">{catName(s)}</p>
               </Link>
               <button onClick={() => openEdit(s)} className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center text-muted-500 hover:text-primary" title="تعديل">
-                <PenNewSquare className="h-4 w-4" />
+                <AppIcons.penNewSquare className="h-4 w-4" />
               </button>
               <button onClick={() => remove(s)} disabled={deletingId === s.id} className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-danger-50 flex items-center justify-center text-muted-500 hover:text-danger-600 disabled:opacity-50" title="حذف">
-                <TrashBinTrash className="h-4 w-4" />
+                <AppIcons.trashBinTrash className="h-4 w-4" />
               </button>
             </div>
           ))}
@@ -240,7 +240,7 @@ export default function MyServicesPage() {
             <h2 className="font-bold text-ink">{editing ? "تعديل الخدمة" : "خدمة جديدة"}</h2>
             {services.length > 0 && (
               <button onClick={() => { setShowForm(false); setEditing(null); }} className="text-muted hover:text-muted-600">
-                <CloseCircle className="h-5 w-5" />
+                <AppIcons.closeCircle className="h-5 w-5" />
               </button>
             )}
           </div>

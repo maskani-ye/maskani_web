@@ -6,7 +6,8 @@ import { ServiceShell, type ServiceData } from "@/components/admin/ServiceShell"
 import {
   Gauge, Metric, MetricGrid, Note, Panel, Series, Table, formatNumber,
 } from "@/components/admin/service-metrics";
-import { MagniferBug } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors } from "@/lib/core/themes/app_colors";
 
 interface Query { query?: string; page?: string; clicks: number; impressions: number; ctr?: number; position?: number }
 interface Gsc extends ServiceData {
@@ -24,7 +25,7 @@ interface Gsc extends ServiceData {
 
 export default function GscPage() {
   return (
-    <ServiceShell<Gsc> serviceKey="gsc" icon={MagniferBug}>
+    <ServiceShell<Gsc> serviceKey="gsc" icon={AppIcons.magniferBug}>
       {(d) => {
         const cov = d.coverage ?? {};
         const indexedPct = cov.inspected ? ((cov.indexed ?? 0) / cov.inspected) * 100 : null;
@@ -65,7 +66,7 @@ export default function GscPage() {
                 title="مرّات الظهور اليومية"
                 points={(d.trend ?? []).map((x) => ({ date: x.date, count: x.impressions }))}
                 unit="ظهور"
-                color="#0ea5e9"
+                color={AppColors.chart[2]}
               />
             </div>
 

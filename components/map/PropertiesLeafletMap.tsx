@@ -13,7 +13,7 @@ import MarkerClusterGroup from "react-leaflet-cluster";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { formatPrice, offerTypeLabels, propertyTypeName } from "@/lib/utils";
-import { Buildings2, MapPoint } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { priceIcon } from "./leafletSetup";
 import { DEFAULT_ZOOM, type MapProperty, type MapResponse } from "./constants";
 
@@ -198,7 +198,7 @@ export default function PropertiesLeafletMap({ center, zoom = DEFAULT_ZOOM, filt
                       <img src={m.main_image} alt="" className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
-                        <Buildings2 className="h-8 w-8 text-muted-200" />
+                        <AppIcons.buildings2 className="h-8 w-8 text-muted-200" />
                       </div>
                     )}
                   </div>
@@ -219,7 +219,7 @@ export default function PropertiesLeafletMap({ center, zoom = DEFAULT_ZOOM, filt
                       </span>
                     </div>
                     <span className="mt-2 flex items-center gap-1 text-micro font-semibold text-primary">
-                      <MapPoint className="h-3.5 w-3.5" /> عرض التفاصيل
+                      <AppIcons.mapPoint className="h-3.5 w-3.5" /> عرض التفاصيل
                     </span>
                   </div>
                 </Link>

@@ -8,7 +8,7 @@ import {
   Gauge, Metric, MetricGrid, Note, Panel, Series, Table, formatNumber,
 } from "@/components/admin/service-metrics";
 import { Badge } from "@/components/ui/Badge";
-import { Bell } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface Firebase extends ServiceData {
   credentials_present: boolean;
@@ -25,7 +25,7 @@ interface Firebase extends ServiceData {
 
 export default function FirebasePage() {
   return (
-    <ServiceShell<Firebase> serviceKey="firebase" icon={Bell}>
+    <ServiceShell<Firebase> serviceKey="firebase" icon={AppIcons.bell}>
       {(d) => (
         <>
           <MetricGrid>

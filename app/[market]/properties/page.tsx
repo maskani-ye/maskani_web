@@ -16,9 +16,7 @@ const section = createMarketSection({
   render: (market) => (
     <>
       <PropertiesListClient />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
-        <CampaignSlot placement="properties_list" country={market} />
-      </div>
+      <CampaignSlot placement="properties_list" country={market} shell />
     </>
   ),
 });

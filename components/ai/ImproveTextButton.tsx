@@ -6,7 +6,7 @@ import { useState } from "react";
 import { api, getErrorMessage } from "@/lib/api";
 import { endpoints as ep } from "@/lib/endpoints";
 import { toast } from "sonner";
-import { Stars, Refresh } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 type Kind = "property" | "service" | "request" | "job";
 
@@ -52,7 +52,7 @@ export function ImproveTextButton({
         "inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-primary/10 text-primary px-3 py-1.5 text-caption font-semibold hover:bg-primary/20 transition-colors disabled:opacity-60"
       }
     >
-      {loading ? <Refresh className="h-3.5 w-3.5 animate-spin" /> : <Stars className="h-3.5 w-3.5" />}
+      {loading ? <AppIcons.refresh className="h-3.5 w-3.5 animate-spin" /> : <AppIcons.stars className="h-3.5 w-3.5" />}
       {loading ? "جارٍ التحسين…" : "تحسين النصّ"}
     </button>
   );

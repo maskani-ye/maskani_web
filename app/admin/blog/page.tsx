@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Dialog } from "@/components/ui/Dialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { NotebookBookmark, AddCircle, TrashBinMinimalistic, Pen, Eye, HashtagSquare, CheckCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import { compressImage } from "@/lib/imageCompression";
 
@@ -193,13 +193,13 @@ export default function AdminBlogPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <PageHeader icon={<NotebookBookmark />} title="المدونة" subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} مقال`}
+      <PageHeader icon={<AppIcons.notebookBookmark />} title="المدونة" subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} مقال`}
         actions={
           <div className="flex gap-2">
             <Link href="/admin/blog/categories">
-              <Button variant="outline"><HashtagSquare className="h-4 w-4" /> التصنيفات</Button>
+              <Button variant="outline"><AppIcons.hashtagSquare className="h-4 w-4" /> التصنيفات</Button>
             </Link>
-            <Button onClick={openNew}><AddCircle className="h-4 w-4" /> مقال جديد</Button>
+            <Button onClick={openNew}><AppIcons.addCircle className="h-4 w-4" /> مقال جديد</Button>
           </div>
         } />
 
@@ -216,7 +216,7 @@ export default function AdminBlogPage() {
           </div>
         ) : items.length === 0 ? (
           <div className="py-16 text-center text-muted">
-            <NotebookBookmark className="h-12 w-12 mx-auto mb-3 opacity-30" />
+            <AppIcons.notebookBookmark className="h-12 w-12 mx-auto mb-3 opacity-30" />
             <p>لا مقالات بعد — أنشئ أول مقال</p>
           </div>
         ) : (
@@ -234,7 +234,7 @@ export default function AdminBlogPage() {
                   </div>
                   <div className="flex items-center gap-3 text-caption text-muted mt-1 flex-wrap">
                     <span>{a.category_display}</span>
-                    <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {a.views_count}</span>
+                    <span className="flex items-center gap-1"><AppIcons.eye className="h-3.5 w-3.5" /> {a.views_count}</span>
                     <span dir="ltr" className="truncate">/blog/{a.slug}</span>
                   </div>
                 </div>
@@ -242,13 +242,13 @@ export default function AdminBlogPage() {
                   <button onClick={() => toggleReviewed(a)}
                           title={a.is_reviewed ? "إلغاء المراجعة" : "قرأته كاملاً — تمّت المراجعة"}
                           className={`w-9 h-9 rounded-lg flex items-center justify-center ${a.is_reviewed ? "bg-success-50 hover:bg-success-100" : "bg-muted-50 hover:bg-primary/10"}`}>
-                    <CheckCircle className={`h-4 w-4 ${a.is_reviewed ? "text-success-600" : "text-muted-500"}`} />
+                    <AppIcons.checkCircle className={`h-4 w-4 ${a.is_reviewed ? "text-success-600" : "text-muted-500"}`} />
                   </button>
                   <button onClick={() => openEdit(a)} title="تعديل" className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center">
-                    <Pen className="h-4 w-4 text-muted-500" />
+                    <AppIcons.pen className="h-4 w-4 text-muted-500" />
                   </button>
                   <button onClick={() => setDeleteTarget(a)} title="حذف" className="w-9 h-9 rounded-lg bg-danger-50 hover:bg-danger-100 flex items-center justify-center">
-                    <TrashBinMinimalistic className="h-4 w-4 text-danger-500" />
+                    <AppIcons.trashBinMinimalistic className="h-4 w-4 text-danger-500" />
                   </button>
                 </div>
               </div>
@@ -278,7 +278,7 @@ export default function AdminBlogPage() {
           {/* توليد بالذكاء الاصطناعي */}
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
             <label className="text-caption font-semibold text-primary flex items-center gap-1.5 mb-2">
-              <HashtagSquare className="h-4 w-4" /> توليد مقال بالذكاء الاصطناعي (من فكرة)
+              <AppIcons.hashtagSquare className="h-4 w-4" /> توليد مقال بالذكاء الاصطناعي (من فكرة)
             </label>
             <div className="flex items-stretch gap-2">
               <input value={genTopic} onChange={(e) => setGenTopic(e.target.value)}
@@ -328,7 +328,7 @@ export default function AdminBlogPage() {
         </div>
       </Dialog>
 
-      <ConfirmDialog open={!!deleteTarget} icon={<TrashBinMinimalistic className="h-6 w-6 text-danger-500" />}
+      <ConfirmDialog open={!!deleteTarget} icon={<AppIcons.trashBinMinimalistic className="h-6 w-6 text-danger-500" />}
         title="حذف المقال؟" message={deleteTarget ? `«${deleteTarget.title}» — لا يمكن التراجع.` : ""}
         variant="danger" confirmLabel="حذف" loading={busy}
         onConfirm={confirmDelete} onCancel={() => setDeleteTarget(null)} />

@@ -15,7 +15,7 @@ import { CampaignCard } from "@/components/campaigns/CampaignCard";
 import { MARKETS, MARKET_NAMES } from "@/lib/markets";
 import { compressImage } from "@/lib/imageCompression";
 import { toast } from "sonner";
-import { Sale, AddCircle, CloseCircle, TrashBinTrash } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // إعلانات مسكني الخاصّة — بانرات لأيّ معلن (OxFile أو غيره)، تظهر في المواضع
 // المختارة من الموقع والتطبيق. الظهور يُعدّ حين يُرى الإعلان، والنقرة تمرّ بالخادم.
@@ -228,10 +228,10 @@ export default function AdminCampaignsPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex items-center justify-between mb-6 gap-3">
-        <PageHeader icon={<Sale />} title="الإعلانات"
+        <PageHeader icon={<AppIcons.sale />} title="الإعلانات"
           subtitle={`${fmt(total)} إعلان — تظهر في الموقع والتطبيق حسب الموضع والسوق`} />
         <Button onClick={openAdd}>
-          <AddCircle className="h-4 w-4" />
+          <AppIcons.addCircle className="h-4 w-4" />
           إعلان جديد
         </Button>
       </div>
@@ -242,7 +242,7 @@ export default function AdminCampaignsPage() {
         </div>
       ) : items.length === 0 ? (
         <div className="text-center py-16 text-muted">
-          <Sale className="h-12 w-12 mx-auto mb-3 opacity-30" />
+          <AppIcons.sale className="h-12 w-12 mx-auto mb-3 opacity-30" />
           <p>لا توجد إعلانات بعد</p>
         </div>
       ) : (
@@ -428,7 +428,7 @@ export default function AdminCampaignsPage() {
           </p>
           <div className="flex gap-3">
             <Button variant="danger" fullWidth loading={deleting} onClick={confirmDelete}>
-              <TrashBinTrash className="h-4 w-4" /> حذف
+              <AppIcons.trashBinTrash className="h-4 w-4" /> حذف
             </Button>
             <Button variant="outline" fullWidth onClick={() => setDeleteTarget(null)}>إلغاء</Button>
           </div>
@@ -456,7 +456,7 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-bold text-ink text-h3">{title}</h2>
           <button onClick={onClose} className="text-muted hover:text-muted-600">
-            <CloseCircle className="h-5 w-5" />
+            <AppIcons.closeCircle className="h-5 w-5" />
           </button>
         </div>
         {children}

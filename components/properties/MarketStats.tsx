@@ -1,4 +1,6 @@
-import { formatPrice, formatNumber, CURRENCY_LABELS } from "@/lib/utils";
+import type { ReactNode } from "react";
+import { cn, formatPrice, formatNumber, CURRENCY_LABELS } from "@/lib/utils";
+import { Panel, PanelTitle, Section } from "@/components/layout/PageShell";
 import { fetchRetry } from "@/lib/fetchRetry";
 
 // ─── MarketStats ────────────────────────────────────────────────────────────
@@ -73,11 +75,34 @@ function count(n: number, plural: string, accusative: string): string {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-muted-200 bg-white p-4">
-      <div className="text-caption text-muted-500">{label}</div>
-      <div className="text-h3 font-bold text-ink mt-1">{value}</div>
-      {hint && <div className="text-micro text-muted-500 mt-1">{hint}</div>}
-    </div>
+    <Panel as="div" className="md:p-6">
+      <p className="text-caption text-textSecondary">{label}</p>
+      <p className="mt-1 text-h2 text-textPrimary">{value}</p>
+      {hint && <p className="mt-1 text-caption text-textHint">{hint}</p>}
+    </Panel>
+  );
+}
+
+const NONE = <span aria-label="بيانات غير كافية" className="text-textHint">–</span>;
+
+function Table({ title, head, rows, note }: { title: string; head: string[]; rows: { key: string; cells: ReactNode[] }[]; note?: string }) {
+  return (
+    <Panel className="min-w-0">
+      <PanelTitle>{title}</PanelTitle>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full text-body">
+          <thead><tr>{head.map((h) => <th key={h} className="whitespace-nowrap py-2.5 pe-4 text-start text-caption font-medium text-textHint">{h}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key} className="border-t border-divider">
+                {r.cells.map((c, i) => <td key={i} className={i ? "whitespace-nowrap py-3.5 pe-4 text-textSecondary" : "py-3.5 pe-4 font-semibold text-textPrimary"}>{c}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {note && <p className="mt-3 text-caption text-textHint">{note}</p>}
+    </Panel>
   );
 }
 
@@ -97,147 +122,60 @@ export function MarketStats({
   const rent = data.rent;
   const maxBucket = Math.max(1, ...data.price_buckets.map((b) => b.count));
 
-  return (
-    <section className="mt-10" aria-labelledby="market-stats">
-      <h2 id="market-stats" className="text-h3 sm:text-h2 font-bold text-ink">
-        مؤشّرات أسعار {placeName}
-      </h2>
-      <p className="text-muted-600 mt-2 leading-relaxed max-w-3xl">
-        محسوبةٌ من {count(data.count, "عقارات معروضة", "عقاراً معروضاً")} في {placeName} على مسكني. نعرض{" "}
-        <strong>الوسيط</strong> لا المتوسّط — عقارٌ واحد بسعرٍ استثنائيّ يرفع
-        المتوسّط ويضلّل، والوسيط لا يتأثّر به. القيم بـ{CURRENCY_LABELS[cur] ?? cur}.
-      </p>
+  const stats = [
+    sale?.median_per_sqm_usd != null && { label: "سعر المتر للبيع", value: money(sale.median_per_sqm_usd), hint: `من ${count(sale.sample_per_sqm, "عقارات", "عقارًا")}` },
+    sale && { label: "سعر العقار للبيع", value: money(sale.median_usd), hint: `أغلبها بين ${money(sale.p25_usd)} و${money(sale.p75_usd)}` },
+    rent?.median_usd != null && { label: "الإيجار", value: money(rent.median_usd), hint: `من ${count(rent.count, "عروض", "عرضًا")}` },
+    data.vs_city && cityName && { label: `مقارنة بـ${cityName}`, value: `${data.vs_city.diff_pct > 0 ? "أغلى" : "أرخص"} ${formatNumber(Math.abs(data.vs_city.diff_pct))}%`, hint: `سعر المتر في المدينة ${money(data.vs_city.city_median_per_sqm_usd)}` },
+  ].filter((x): x is { label: string; value: string; hint: string } => !!x);
+  const priced = data.types.filter((t) => t.median_sale_usd != null || t.median_rent_usd != null || t.median_per_sqm_usd != null).length;
+  const hoods = data.neighborhood_table ?? [];
+  const wide = data.price_buckets.length > 0 && priced > 1;
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
-        {sale?.median_per_sqm_usd != null && (
-          <Stat
-            label="وسيط سعر المتر (بيع)"
-            value={money(sale.median_per_sqm_usd)}
-            hint={`من ${count(sale.sample_per_sqm, "عقارات", "عقاراً")}`}
-          />
-        )}
-        {sale && (
-          <Stat
-            label="وسيط سعر العقار (بيع)"
-            value={money(sale.median_usd)}
-            hint={`النطاق الأوسط ${money(sale.p25_usd)} – ${money(sale.p75_usd)}`}
-          />
-        )}
-        {rent?.median_usd != null && (
-          <Stat label="وسيط الإيجار" value={money(rent.median_usd)} hint={`من ${count(rent.count, "عروض", "عرضاً")}`} />
-        )}
-        {data.vs_city && cityName && (
-          <Stat
-            label={`مقارنةً بـ${cityName}`}
-            value={`${data.vs_city.diff_pct > 0 ? "أغلى" : "أرخص"} ${formatNumber(Math.abs(data.vs_city.diff_pct))}٪`}
-            hint={`وسيط المتر في المدينة ${money(data.vs_city.city_median_per_sqm_usd)}`}
+  return (
+    <Section title={`أسعار ${placeName}`}>
+      <p className="-mt-2 mb-5 max-w-globe text-body text-textSecondary">
+        محسوبة من {count(data.count, "عقارات معروضة", "عقارًا معروضًا")} على مسكني، بالوسيط لا المتوسط، فلا يرفعها عقار واحد بسعر استثنائي. القيم بـ{CURRENCY_LABELS[cur] ?? cur}.
+      </p>
+      <div className="flex flex-col gap-5">
+        <div className={cn("grid gap-3 md:gap-5", stats.length === 4 ? "sm:grid-cols-2 xl:grid-cols-4" : stats.length === 3 ? "md:grid-cols-3" : stats.length === 2 && "sm:grid-cols-2")}>
+          {stats.map((x) => <Stat key={x.label} {...x} />)}
+        </div>
+        <div className={cn("grid gap-5", wide && "xl:grid-cols-2")}>
+          {data.price_buckets.length > 0 && (
+            <Panel className="flex min-w-0 flex-col">
+              <PanelTitle>كم عقارًا في كل سعر؟</PanelTitle>
+              <ul className="mt-5 flex flex-1 flex-col justify-between gap-4">
+                {data.price_buckets.map((b, i) => (
+                  <li key={i}>
+                    <span className="mb-1.5 flex justify-between gap-3 text-body text-textPrimary">
+                      <span>{b.from != null && b.to != null ? `${formatPrice(b.from, cur)} إلى ${formatPrice(b.to, cur)}` : `${money(b.from_usd)} إلى ${money(b.to_usd)}`}</span>
+                      <b>{formatNumber(b.count)}</b>
+                    </span>
+                    <progress className="bar" max={maxBucket} value={b.count} />
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+          {priced > 1 && (
+            <Table
+              title="السعر حسب نوع العقار" head={["النوع", "المعروض", "البيع", "الإيجار", "سعر المتر"]}
+              note="الشرطة: المعروض أقل من أن يُحسب منه سعر."
+              rows={data.types.filter((t) => t.median_sale_usd != null || t.median_rent_usd != null || t.median_per_sqm_usd != null).map((t) => ({ key: t.name, cells: [t.name, formatNumber(t.count), ...[t.median_sale_usd, t.median_rent_usd, t.median_per_sqm_usd].map((v) => (v != null ? money(v) : NONE))] }))}
+            />
+          )}
+        </div>
+        {hoods.length >= 2 && (
+          <Table
+            title={`أحياء ${placeName} بسعر المتر`} head={["الحي", "سعر المتر", "سعر العقار", "المعروض"]}
+            note="لا ندرج حيًّا معروضه أقل من ثلاثة عقارات، فالعيّنة الأصغر لا يوثق بوسيطها."
+            rows={hoods.map((h) => ({ key: h.slug, cells: [
+              <a key="a" href={`/properties/neighborhood/${encodeURIComponent(h.slug)}`} className="hover:text-primary">{h.name}</a>,
+              h.median_per_sqm_usd != null ? money(h.median_per_sqm_usd) : NONE, money(h.median_usd), formatNumber(h.count)] }))}
           />
         )}
       </div>
-
-      {data.price_buckets.length > 0 && (
-        <div className="mt-6 rounded-2xl border border-muted-200 bg-white p-5">
-          <h3 className="text-body-lg font-semibold text-ink">توزيع أسعار البيع</h3>
-          <ul className="mt-4 space-y-2">
-            {data.price_buckets.map((b, i) => (
-              <li key={i} className="flex items-center gap-3">
-                <span className="text-caption text-muted-600 w-40 shrink-0">
-                  {b.from != null && b.to != null
-                    ? `${formatPrice(b.from, cur)} – ${formatPrice(b.to, cur)}`
-                    : `${money(b.from_usd)} – ${money(b.to_usd)}`}
-                </span>
-                <span className="flex-1 h-2.5 rounded-full bg-muted-100 overflow-hidden">
-                  <span
-                    className="block h-full rounded-full bg-primary"
-                    style={{ width: `${(b.count / maxBucket) * 100}%` }}
-                  />
-                </span>
-                <span className="text-caption text-muted-600 w-12 text-left shrink-0">
-                  {formatNumber(b.count)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* ⚠️ **«٣٤ شقة» لا تُجيب سؤال القارئ: بكم الشقّة هنا؟** فالعدد وحده كان
-          سطراً يُقرأ ولا يُفيد. الجدول يضمّ وسيط البيع والإيجار وسعر المتر لكل
-          نوع — والخانة تبقى فارغة حين تقلّ عيّنتها، لا تُملأ بتقدير. */}
-      {data.types.length > 1 && (
-        <div className="mt-6 rounded-2xl border border-muted-200 bg-white p-5 overflow-x-auto">
-          <h3 className="text-body-lg font-semibold text-ink">
-            الأسعار حسب نوع العقار في {placeName}
-          </h3>
-          <table className="w-full mt-4 text-body">
-            <thead>
-              <tr className="text-caption text-muted-500 text-right">
-                <th className="font-medium py-2">النوع</th>
-                <th className="font-medium py-2">المعروض</th>
-                <th className="font-medium py-2">وسيط البيع</th>
-                <th className="font-medium py-2">وسيط الإيجار</th>
-                <th className="font-medium py-2">سعر المتر</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-muted-50">
-              {data.types.map((t) => (
-                <tr key={t.name}>
-                  <td className="py-2.5 font-semibold text-ink">{t.name}</td>
-                  <td className="py-2.5 text-muted-600">{formatNumber(t.count)}</td>
-                  <td className="py-2.5 text-muted-600">
-                    {t.median_sale_usd != null ? money(t.median_sale_usd) : "—"}
-                  </td>
-                  <td className="py-2.5 text-muted-600">
-                    {t.median_rent_usd != null ? money(t.median_rent_usd) : "—"}
-                  </td>
-                  <td className="py-2.5 text-muted-600">
-                    {t.median_per_sqm_usd != null ? money(t.median_per_sqm_usd) : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* ⚠️ **أنفع ما تملكه صفحة المدينة.** الباحث لا يسأل «كم وسيط الرياض؟»
-          بل «أيّ حيٍّ في متناولي؟» — والترتيب نفسه جوابٌ لا يوجد في أيّ إعلان. */}
-      {(data.neighborhood_table?.length ?? 0) >= 2 && (
-        <div className="mt-6 rounded-2xl border border-muted-200 bg-white p-5 overflow-x-auto">
-          <h3 className="text-body-lg font-semibold text-ink">
-            أحياء {placeName} مرتّبةً بسعر المتر
-          </h3>
-          <table className="w-full mt-4 text-body">
-            <thead>
-              <tr className="text-caption text-muted-500 text-right">
-                <th className="font-medium py-2">الحيّ</th>
-                <th className="font-medium py-2">سعر المتر</th>
-                <th className="font-medium py-2">وسيط سعر العقار</th>
-                <th className="font-medium py-2">المعروض</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-muted-50">
-              {data.neighborhood_table!.map((h) => (
-                <tr key={h.slug}>
-                  <td className="py-2.5 font-semibold text-ink">
-                    <a href={`/properties/neighborhood/${encodeURIComponent(h.slug)}`}
-                       className="hover:text-primary">{h.name}</a>
-                  </td>
-                  <td className="py-2.5 text-muted-600">
-                    {h.median_per_sqm_usd != null ? money(h.median_per_sqm_usd) : "—"}
-                  </td>
-                  <td className="py-2.5 text-muted-600">{money(h.median_usd)}</td>
-                  <td className="py-2.5 text-muted-600">{formatNumber(h.count)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="text-micro text-muted mt-3">
-            الأحياء التي يقلّ معروضها عن ثلاثة عقارات لا تُدرَج — عيّنةٌ أصغر
-            لا يُشتقّ منها وسيطٌ يُوثَق به.
-          </p>
-        </div>
-      )}
-    </section>
+    </Section>
   );
 }

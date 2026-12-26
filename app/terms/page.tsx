@@ -38,16 +38,16 @@ export default async function TermsPage() {
 
         {doc ? (
           <div
-            className="legal-body space-y-3 leading-relaxed text-[#1A1A1A]/90"
+            className="legal-body space-y-3 leading-relaxed text-textPrimary"
             dangerouslySetInnerHTML={{ __html: doc.body }}
           />
         ) : (
-          <p className="text-[#1A1A1A]/70">
+          <p className="text-textSecondary">
             تعذّر تحميل شروط الاستخدام حالياً. يُرجى المحاولة لاحقاً.
           </p>
         )}
 
-        <p className="mt-10 border-t border-black/10 pt-6 text-body text-[#1A1A1A]/60">
+        <p className="mt-10 border-t border-divider pt-6 text-body text-textHint">
           © {new Date().getFullYear()} مسكني — جميع الحقوق محفوظة.
         </p>
     </LegalPage>

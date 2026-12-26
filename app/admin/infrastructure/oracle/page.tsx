@@ -7,7 +7,8 @@ import { ServiceShell, type ServiceData } from "@/components/admin/ServiceShell"
 import {
   Gauge, Metric, MetricGrid, Note, Panel, Series, StatePill, Table, formatBytes, formatNumber, timeAgo,
 } from "@/components/admin/service-metrics";
-import { Database } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors } from "@/lib/core/themes/app_colors";
 
 interface Instance {
   name: string; state: string; shape: string;
@@ -31,7 +32,7 @@ interface Oracle extends ServiceData {
 
 export default function OraclePage() {
   return (
-    <ServiceShell<Oracle> serviceKey="oracle" icon={Database}>
+    <ServiceShell<Oracle> serviceKey="oracle" icon={AppIcons.database}>
       {(d) => {
         const m = d.metrics ?? {};
         const db = d.database ?? {};
@@ -76,9 +77,9 @@ export default function OraclePage() {
 
             <div className="grid lg:grid-cols-2 gap-4">
               <Series title="المعالج — 24 ساعة" points={m.cpu?.points} unit="%" />
-              <Series title="الذاكرة — 24 ساعة" points={m.memory?.points} unit="%" color="#FFC107" />
-              <Series title="الشبكة الواردة" points={m.network_in?.points} unit="بايت" color="#0ea5e9" />
-              <Series title="الشبكة الصادرة" points={m.network_out?.points} unit="بايت" color="#10b981" />
+              <Series title="الذاكرة — 24 ساعة" points={m.memory?.points} unit="%" color={AppColors.chart[1]} />
+              <Series title="الشبكة الواردة" points={m.network_in?.points} unit="بايت" color={AppColors.chart[2]} />
+              <Series title="الشبكة الصادرة" points={m.network_out?.points} unit="بايت" color={AppColors.chart[0]} />
             </div>
 
             <Panel title="المثيلات">

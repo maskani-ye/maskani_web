@@ -71,7 +71,7 @@ export function CurrencySelect({ value, onChange }: { value: Currency; onChange:
   );
 }
 
-/** بطاقة النتيجة الرئيسية (بنفسجية). */
+/** بطاقة النتيجة الرئيسية (لون العلامة). */
 export function ResultCard({ label, value, sub }: { label: string; value: string; sub?: ReactNode }) {
   return (
     <div className="rounded-2xl bg-gradient-to-br from-primary to-primary-700 text-white p-5 text-center">

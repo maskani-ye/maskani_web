@@ -1,4 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/nav/MarketLink";
+import { Panel, PanelTitle } from "@/components/layout/PageShell";
+import { countText } from "@/lib/utils";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "https://api.maskani.homes/api/v1";
 
@@ -48,27 +50,15 @@ export default async function CityNeighborhoods({
   const shown = [...withStock, ...rest].slice(0, 40);
 
   return (
-    <section aria-labelledby="city-neighborhoods" className="mt-10">
-      <h2 id="city-neighborhoods" className="text-h3 font-bold text-ink mb-1">
-        أحياء {cityName}
-      </h2>
-      <p className="text-body text-muted-500 mb-3">
-        اختر حيّك لعرض عقاراته وحدها — {all.length} حيّاً في {cityName}
-      </p>
-      <div className="flex flex-wrap gap-1.5">
+    <Panel>
+      <PanelTitle note={`${countText(all.length, ["حيّ واحد", "حيّان", "أحياء", "حيًّا"])}. اختر حيّك لترى عقاراته وحدها.`}>أحياء {cityName}</PanelTitle>
+      <div className="mt-5 flex flex-wrap gap-2">
         {shown.map((n) => (
-          <Link
-            key={n.id}
-            href={listHref(n.id)}
-            className="text-body rounded-xl border border-muted-200 bg-white px-3 py-1.5 text-muted-700 hover:border-primary hover:text-primary transition-colors"
-          >
-            {n.name}
-            {n.properties_count ? (
-              <span className="text-muted text-caption"> ({n.properties_count})</span>
-            ) : null}
+          <Link key={n.id} href={listHref(n.id)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-background px-4 text-body font-semibold text-textPrimary transition-colors hover:bg-primary-200">
+            {n.name}{n.properties_count ? <span className="text-caption text-primaryLight">{n.properties_count}</span> : null}
           </Link>
         ))}
       </div>
-    </section>
+    </Panel>
   );
 }

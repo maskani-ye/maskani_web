@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Refresh, AltArrowRight } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import type { ComponentType, ReactNode } from "react";
 
@@ -77,7 +77,7 @@ export function ServiceShell<T extends ServiceData>({
         href="/admin/infrastructure"
         className="text-body text-muted-500 flex items-center gap-1 mb-4 hover:text-primary"
       >
-        <AltArrowRight className="h-4 w-4" /> كل الخدمات
+        <AppIcons.altArrowRight className="h-4 w-4" /> كل الخدمات
       </Link>
 
       <div className="flex items-center justify-between gap-3 mb-6">
@@ -89,7 +89,7 @@ export function ServiceShell<T extends ServiceData>({
         <div className="flex items-center gap-2 shrink-0">
           {data?.cached && <Badge variant="default">مخزَّن مؤقتًا</Badge>}
           <Button variant="outline" onClick={() => load(true)} loading={refreshing}>
-            <Refresh className="h-4 w-4" /> تحديث
+            <AppIcons.refresh className="h-4 w-4" /> تحديث
           </Button>
         </div>
       </div>

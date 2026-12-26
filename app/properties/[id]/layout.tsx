@@ -3,7 +3,6 @@ import { jsonLdHtml } from "@/lib/jsonLd";
 
 import { NUMERIC_LOCALE } from "@/lib/utils";
 import { notFound } from "next/navigation";
-import SimilarProperties from "@/components/properties/SimilarProperties";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "https://api.maskani.homes/api/v1";
 const BASE = "https://maskani.homes";
@@ -248,8 +247,6 @@ export default async function Layout(
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumb) }} />
       )}
       {children}
-      {/* روابط داخلية خادمية للصفحات العميقة — تُحسّن اكتشاف/فهرسة العقارات. */}
-      <SimilarProperties id={id} />
     </>
   );
 }

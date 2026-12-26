@@ -9,7 +9,7 @@ import { useAuthGate } from "@/context/AuthGate";
 import type { PaginatedResponse } from "@/types";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { toast } from "sonner";
-import { Magnifer, Bell, TrashBinTrash, AltArrowLeft } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface SavedSearch {
   id: number;
@@ -88,7 +88,7 @@ export default function SavedSearchesPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6">
       <div className="mb-6">
-        <PageHeader icon={<Magnifer />} title="عمليات البحث المحفوظة"
+        <PageHeader icon={<AppIcons.magnifer />} title="عمليات البحث المحفوظة"
           subtitle="نبّهك عند وصول عقارات جديدة تطابق بحثك" />
       </div>
 
@@ -100,7 +100,7 @@ export default function SavedSearchesPage() {
         </div>
       ) : items.length === 0 ? (
         <div className="text-center py-16">
-          <Magnifer className="h-14 w-14 text-muted-200 mx-auto mb-4" />
+          <AppIcons.magnifer className="h-14 w-14 text-muted-200 mx-auto mb-4" />
           <p className="text-muted-500 mb-1">لا عمليات بحث محفوظة</p>
           <p className="text-body text-muted">
             احفظ فلاتر البحث من صفحة العقارات لتصلك تنبيهات بالعقارات الجديدة المطابقة.
@@ -118,7 +118,7 @@ export default function SavedSearchesPage() {
                 className="flex-1 flex items-center gap-3 text-right min-w-0"
               >
                 <span className="h-11 w-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                  <Magnifer className="h-5 w-5 text-primary" />
+                  <AppIcons.magnifer className="h-5 w-5 text-primary" />
                 </span>
                 <span className="min-w-0">
                   <span className="block font-semibold text-ink truncate">
@@ -127,18 +127,18 @@ export default function SavedSearchesPage() {
                   <span className="block text-body text-muted-500 truncate">{summarize(it.filters)}</span>
                   {it.notify && (
                     <span className="inline-flex items-center gap-1 text-caption text-primary mt-1">
-                      <Bell className="h-3 w-3" /> التنبيهات مُفعّلة
+                      <AppIcons.bell className="h-3 w-3" /> التنبيهات مُفعّلة
                     </span>
                   )}
                 </span>
-                <AltArrowLeft className="h-4 w-4 text-muted-200 shrink-0" />
+                <AppIcons.altArrowLeft className="h-4 w-4 text-muted-200 shrink-0" />
               </button>
               <button
                 onClick={() => remove(it.id)}
                 className="p-2 text-danger-500 hover:bg-danger-50 rounded-lg transition-colors shrink-0"
                 aria-label="حذف"
               >
-                <TrashBinTrash className="h-5 w-5" />
+                <AppIcons.trashBinTrash className="h-5 w-5" />
               </button>
             </li>
           ))}

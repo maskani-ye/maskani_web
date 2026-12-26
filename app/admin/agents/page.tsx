@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CloseCircle, Copy, ShieldCheck, Stars } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { api, getErrorMessage } from "@/lib/api";
 import { endpoints as ep } from "@/lib/endpoints";
 import { useAuth } from "@/context/AuthContext";
@@ -151,7 +151,7 @@ export default function AdminAgentsPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
       <PageHeader
-        icon={<Stars />}
+        icon={<AppIcons.stars />}
         title="وكلاء الذكاء"
         subtitle="مفتاح لكل وكيل يدير المنصّة بأمرك. ينفّذ مباشرة، والحذف والعمليات الجماعية بموافقتك هنا."
         actions={<Button onClick={() => setCreating(true)}>مفتاح لوكيل جديد</Button>}
@@ -436,7 +436,7 @@ function SetupModal({ entry, onClose }: { entry: { key: McpKey; token: string };
                 </pre>
                 <button onClick={() => copy(step.code!)} aria-label="نسخ"
                   className="shrink-0 p-2 rounded-lg border border-muted-200 text-primary hover:bg-muted-50">
-                  <Copy className="h-5 w-5" />
+                  <AppIcons.copy className="h-5 w-5" />
                 </button>
               </div>
             )}
@@ -444,7 +444,7 @@ function SetupModal({ entry, onClose }: { entry: { key: McpKey; token: string };
         ))}
       </ol>
       <p className="flex items-start gap-2 text-caption text-muted-500 bg-muted-50 rounded-lg p-3 mt-5">
-        <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
+        <AppIcons.shieldCheck className="h-5 w-5 shrink-0 text-primary" />
         هذا المفتاح لهذا الوكيل وحده. من يحمله يدير المنصّة، فلا تضعه في رابط ولا ترسله لأحد. تجده هنا متى
         احتجته، وتبطله أو تحذفه بضغطة.
       </p>
@@ -462,7 +462,7 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
         <div className="flex items-center justify-between mb-5 gap-3">
           <h2 className="font-bold text-ink text-h3">{title}</h2>
           <button onClick={onClose} className="text-muted hover:text-muted-600" aria-label="إغلاق">
-            <CloseCircle className="h-5 w-5" />
+            <AppIcons.closeCircle className="h-5 w-5" />
           </button>
         </div>
         {children}

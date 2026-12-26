@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AltArrowDown, Magnifer } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toEnglishDigits } from "@/lib/digits";
 
 // ─── نموذج الدولة (منقول من تطبيق Flutter) ──────────────────────────────────
@@ -140,7 +140,7 @@ export function PhoneField({
   return (
     <div className="flex flex-col gap-1.5 w-full" ref={wrapRef}>
       {label && (
-        <label htmlFor={fieldId} className="text-body font-semibold text-muted-700">
+        <label htmlFor={fieldId} className="text-caption font-semibold text-textPrimary">
           {label}
           {required && <span className="text-danger-500 mr-1">*</span>}
         </label>
@@ -149,9 +149,9 @@ export function PhoneField({
       <div className="relative">
         <div
           className={cn(
-            "flex items-stretch h-11 border rounded-xl bg-white overflow-hidden",
-            "transition-all duration-200 focus-within:ring-2 focus-within:ring-primary/30 focus-within:border-primary",
-            error ? "border-danger-500" : "border-muted-200",
+            "flex items-stretch min-h-13 rounded-xl border bg-surface overflow-hidden",
+            "transition-all duration-200 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary",
+            error ? "border-danger-500" : "border-divider",
             disabled && "opacity-60"
           )}
         >
@@ -160,10 +160,10 @@ export function PhoneField({
             type="button"
             disabled={disabled}
             onClick={() => setOpen((o) => !o)}
-            className="flex items-center gap-1.5 px-3 border-l border-muted-200 bg-muted-50 hover:bg-muted-100 transition-colors shrink-0 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 border-e border-divider px-3.5 hover:bg-background transition-colors shrink-0 disabled:cursor-not-allowed"
             aria-label="اختر الدولة"
           >
-            <AltArrowDown className="h-4 w-4 text-muted" />
+            <AppIcons.altArrowDown className="h-4 w-4 text-muted" />
             <span className="text-body text-muted-700 dir-ltr" dir="ltr">
               {country.code}
             </span>
@@ -191,7 +191,7 @@ export function PhoneField({
             <div className="p-2 border-b border-muted-100">
               <div className="relative flex items-center">
                 <span className="absolute right-3 text-muted pointer-events-none">
-                  <Magnifer className="h-4 w-4" />
+                  <AppIcons.magnifer className="h-4 w-4" />
                 </span>
                 <input
                   autoFocus

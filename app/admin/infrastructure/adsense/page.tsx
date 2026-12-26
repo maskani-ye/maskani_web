@@ -6,7 +6,8 @@ import { ServiceShell, type ServiceData } from "@/components/admin/ServiceShell"
 import {
   Metric, MetricGrid, Note, Panel, Series, StatePill, Table, formatNumber,
 } from "@/components/admin/service-metrics";
-import { Wallet } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors } from "@/lib/core/themes/app_colors";
 
 interface Totals {
   estimated_earnings?: number;
@@ -43,7 +44,7 @@ function money(v: number | undefined, currency: string) {
 
 export default function AdSensePage() {
   return (
-    <ServiceShell<AdSense> serviceKey="adsense" icon={Wallet}>
+    <ServiceShell<AdSense> serviceKey="adsense" icon={AppIcons.wallet}>
       {(d) => {
         const cur = d.currency || "USD";
         const notReady = (d.sites ?? []).filter((s) => s.state !== "READY");
@@ -95,7 +96,7 @@ export default function AdSensePage() {
                 title="مشاهدات الصفحات يوميًا"
                 points={(d.daily ?? []).map((x) => ({ date: x.date, count: x.page_views }))}
                 unit="مشاهدة"
-                color="#0ea5e9"
+                color={AppColors.chart[2]}
               />
             </div>
 

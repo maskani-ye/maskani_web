@@ -30,32 +30,32 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col gap-1.5 w-full">
         {label && (
-          <label htmlFor={inputId} className="text-body font-semibold text-muted-700">
+          <label htmlFor={inputId} className="text-caption font-semibold text-textPrimary">
             {label}
-            {props.required && <span className="text-danger-500 mr-1">*</span>}
+            {props.required && <span className="ms-1 text-danger">*</span>}
           </label>
         )}
         <div className="relative flex items-center">
           {startIcon && (
-            <span className="absolute right-3 text-muted pointer-events-none">{startIcon}</span>
+            <span className="pointer-events-none absolute start-4 text-textPrimary">{startIcon}</span>
           )}
           <input
             ref={ref}
             id={inputId}
             className={cn(
-              "w-full h-11 border rounded-xl bg-white text-ink placeholder-muted",
+              "w-full min-h-13 rounded-xl border bg-surface text-textPrimary placeholder:text-textHint",
               "transition-all duration-200 text-body",
-              "focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary",
-              startIcon ? "pr-10 pl-4" : "px-4",
-              endIcon ? "pl-10" : "",
-              error ? "border-danger-500 focus:ring-danger-200 focus:border-danger-500" : "border-muted-200",
+              "focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary",
+              startIcon ? "pe-4 ps-12" : "px-4",
+              endIcon ? "pe-12" : "",
+              error ? "border-danger-500 focus:ring-danger-200 focus:border-danger-500" : "border-divider",
               className
             )}
             {...props}
             onChange={onChange}
           />
           {endIcon && (
-            <span className="absolute left-3 text-muted">{endIcon}</span>
+            <span className="absolute end-4 text-textHint">{endIcon}</span>
           )}
         </div>
         {error && <p className="text-caption text-danger-500 flex items-center gap-1">{error}</p>}

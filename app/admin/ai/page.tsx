@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Dialog } from "@/components/ui/Dialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Stars, AddCircle, TrashBinMinimalistic, Pen, Refresh, ChartSquare, CheckCircle, ServerSquare, Play, Gift, DangerTriangle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 
 interface AIKey {
@@ -278,14 +278,14 @@ export default function AdminAIPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <PageHeader icon={<Stars />} title="الذكاء الاصطناعي" subtitle="إدارة المزوّدين والمفاتيح وتفاصيل الاستخدام"
-        actions={<Button onClick={openNew}><AddCircle className="h-4 w-4" /> مفتاح جديد</Button>} />
+      <PageHeader icon={<AppIcons.stars />} title="الذكاء الاصطناعي" subtitle="إدارة المزوّدين والمفاتيح وتفاصيل الاستخدام"
+        actions={<Button onClick={openNew}><AppIcons.addCircle className="h-4 w-4" /> مفتاح جديد</Button>} />
 
       {/* ── المفتاح النشط الآن — بارز جداً ── */}
       {activeKey ? (
         <div className="rounded-2xl border-2 border-primary bg-primary/5 p-5">
           <div className="flex items-center gap-2 text-primary font-bold mb-2">
-            <CheckCircle className="h-5 w-5" /> المفتاح المُستخدَم الآن
+            <AppIcons.checkCircle className="h-5 w-5" /> المفتاح المُستخدَم الآن
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-h3 font-extrabold text-ink">{activeKey.name}</span>
@@ -303,7 +303,7 @@ export default function AdminAIPage() {
       {/* ── اختبار النموذج النشط ── */}
       <div className="bg-white rounded-2xl shadow-e2 p-5">
         <h2 className="font-bold text-ink flex items-center gap-2 mb-1">
-          <Play className="h-5 w-5 text-primary" /> اختبار النموذج النشط
+          <AppIcons.play className="h-5 w-5 text-primary" /> اختبار النموذج النشط
         </h2>
         <p className="text-caption text-muted mb-4">
           نداء حقيقي بالمفتاح النشط — يكشف المفتاح الميّت أو معرّف النموذج المتقاعد
@@ -314,7 +314,7 @@ export default function AdminAIPage() {
             placeholder="اكتب سؤالاً للنموذج (اختياري)" className="flex-1"
             onKeyDown={(e) => { if (e.key === "Enter" && !testing) runTest(); }} />
           <Button onClick={runTest} loading={testing} disabled={!activeKey}>
-            <Play className="h-4 w-4" /> شغّل الاختبار
+            <AppIcons.play className="h-4 w-4" /> شغّل الاختبار
           </Button>
         </div>
 
@@ -322,8 +322,8 @@ export default function AdminAIPage() {
           <div className={`mt-4 rounded-xl border p-4 ${testResult.ok ? "border-success-200 bg-success-50/60" : "border-danger-200 bg-danger-50/60"}`}>
             <div className="flex items-center gap-2 flex-wrap text-body font-bold mb-2">
               {testResult.ok
-                ? <><CheckCircle className="h-4 w-4 text-success-600" /><span className="text-success-700">النموذج يعمل</span></>
-                : <><DangerTriangle className="h-4 w-4 text-danger-500" /><span className="text-danger-600">فشل الاختبار</span></>}
+                ? <><AppIcons.checkCircle className="h-4 w-4 text-success-600" /><span className="text-success-700">النموذج يعمل</span></>
+                : <><AppIcons.dangerTriangle className="h-4 w-4 text-danger-500" /><span className="text-danger-600">فشل الاختبار</span></>}
               {testResult.model && <span dir="ltr" className="font-mono text-caption bg-white px-1.5 py-0.5 rounded border">{testResult.model}</span>}
               {typeof testResult.elapsed_ms === "number" &&
                 <span className="text-caption font-normal text-muted">{fmt(Math.round(testResult.elapsed_ms))} م.ث</span>}
@@ -341,9 +341,9 @@ export default function AdminAIPage() {
       {local && (
         <div className="bg-white rounded-2xl shadow-e2 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-bold text-ink flex items-center gap-2"><ChartSquare className="h-5 w-5 text-primary" /> إحصاء طلبات المنصّة</h2>
+            <h2 className="font-bold text-ink flex items-center gap-2"><AppIcons.chartSquare className="h-5 w-5 text-primary" /> إحصاء طلبات المنصّة</h2>
             <button onClick={fetchLocal} disabled={localLoading} title="تحديث" className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center">
-              <Refresh className={`h-4 w-4 text-muted ${localLoading ? "animate-spin" : ""}`} />
+              <AppIcons.refresh className={`h-4 w-4 text-muted ${localLoading ? "animate-spin" : ""}`} />
             </button>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -392,13 +392,13 @@ export default function AdminAIPage() {
           </div>
           <button onClick={checkAll} disabled={checking === "all"}
             className="shrink-0 text-caption font-bold px-3 h-9 rounded-lg bg-primary text-white hover:bg-primary/90 flex items-center gap-1 disabled:opacity-60">
-            <Refresh className={`h-4 w-4 ${checking === "all" ? "animate-spin" : ""}`} /> افحص الكل
+            <AppIcons.refresh className={`h-4 w-4 ${checking === "all" ? "animate-spin" : ""}`} /> افحص الكل
           </button>
         </div>
         {loading ? (
           <div className="divide-y divide-muted-100">{[0, 1].map((i) => <div key={i} className="h-16 bg-muted-50 animate-pulse m-3 rounded-xl" />)}</div>
         ) : keys.length === 0 ? (
-          <div className="py-16 text-center text-muted"><Stars className="h-12 w-12 mx-auto mb-3 opacity-30" /><p>لا مفاتيح بعد — أضِف أول مفتاح</p></div>
+          <div className="py-16 text-center text-muted"><AppIcons.stars className="h-12 w-12 mx-auto mb-3 opacity-30" /><p>لا مفاتيح بعد — أضِف أول مفتاح</p></div>
         ) : (
           <div className="p-3 space-y-2">
             {keys.map((key) => (
@@ -407,7 +407,7 @@ export default function AdminAIPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-bold text-ink text-body">{key.name}</h3>
                     {key.is_active
-                      ? <span className="inline-flex items-center gap-1 text-caption font-bold text-white bg-primary px-2 py-0.5 rounded-full"><CheckCircle className="h-3.5 w-3.5" /> نشط الآن</span>
+                      ? <span className="inline-flex items-center gap-1 text-caption font-bold text-white bg-primary px-2 py-0.5 rounded-full"><AppIcons.checkCircle className="h-3.5 w-3.5" /> نشط الآن</span>
                       : <span className="text-caption text-muted bg-muted-100 px-2 py-0.5 rounded-full">غير نشط</span>}
                     <Badge variant="info">{provName(key.provider)}</Badge>
                     <KeyStatus k={key} />
@@ -426,16 +426,16 @@ export default function AdminAIPage() {
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button onClick={() => checkKey(key)} disabled={checking === key.id} title="افحص الآن"
                     className="text-caption font-bold px-3 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 text-ink flex items-center gap-1 disabled:opacity-50">
-                    <Refresh className={`h-4 w-4 ${checking === key.id ? "animate-spin" : ""}`} /> افحص
+                    <AppIcons.refresh className={`h-4 w-4 ${checking === key.id ? "animate-spin" : ""}`} /> افحص
                   </button>
                   {!key.is_active && key.status === "ok" && (
                     <button onClick={() => setActive(key)} className="text-caption font-bold px-3 h-9 rounded-lg bg-primary text-white hover:bg-primary/90 flex items-center gap-1">
-                      <CheckCircle className="h-4 w-4" /> تفعيل
+                      <AppIcons.checkCircle className="h-4 w-4" /> تفعيل
                     </button>
                   )}
-                  <button onClick={() => openStats(key)} title="الإحصائيات" className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center"><ChartSquare className="h-4 w-4 text-muted" /></button>
-                  <button onClick={() => openEdit(key)} title="تعديل" className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center"><Pen className="h-4 w-4 text-muted" /></button>
-                  <button onClick={() => setDeleteTarget(key)} title="حذف" className="w-9 h-9 rounded-lg bg-danger-50 hover:bg-danger-100 flex items-center justify-center"><TrashBinMinimalistic className="h-4 w-4 text-danger-500" /></button>
+                  <button onClick={() => openStats(key)} title="الإحصائيات" className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center"><AppIcons.chartSquare className="h-4 w-4 text-muted" /></button>
+                  <button onClick={() => openEdit(key)} title="تعديل" className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center"><AppIcons.pen className="h-4 w-4 text-muted" /></button>
+                  <button onClick={() => setDeleteTarget(key)} title="حذف" className="w-9 h-9 rounded-lg bg-danger-50 hover:bg-danger-100 flex items-center justify-center"><AppIcons.trashBinMinimalistic className="h-4 w-4 text-danger-500" /></button>
                 </div>
               </div>
             ))}
@@ -446,8 +446,8 @@ export default function AdminAIPage() {
       {/* ── المزوّدون ── */}
       <div className="bg-white rounded-2xl shadow-e2 overflow-hidden">
         <div className="px-5 py-3 border-b border-muted-100 flex items-center justify-between">
-          <h2 className="font-bold text-ink flex items-center gap-2"><ServerSquare className="h-5 w-5 text-primary" /> المزوّدون</h2>
-          <Button size="sm" variant="outline" onClick={openNewProv}><AddCircle className="h-4 w-4" /> مزوّد جديد</Button>
+          <h2 className="font-bold text-ink flex items-center gap-2"><AppIcons.serverSquare className="h-5 w-5 text-primary" /> المزوّدون</h2>
+          <Button size="sm" variant="outline" onClick={openNewProv}><AppIcons.addCircle className="h-4 w-4" /> مزوّد جديد</Button>
         </div>
         {providers.length === 0 ? (
           <div className="py-10 text-center text-muted text-body">لا مزوّدون بعد</div>
@@ -465,8 +465,8 @@ export default function AdminAIPage() {
                   <p dir="ltr" className="text-caption text-muted mt-1 truncate text-left">{p.base_url || "عنوان API الافتراضي (OpenRouter)"}</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button onClick={() => openEditProv(p)} title="تعديل" className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center"><Pen className="h-4 w-4 text-muted" /></button>
-                  <button onClick={() => setProvDelete(p)} title="حذف" className="w-9 h-9 rounded-lg bg-danger-50 hover:bg-danger-100 flex items-center justify-center"><TrashBinMinimalistic className="h-4 w-4 text-danger-500" /></button>
+                  <button onClick={() => openEditProv(p)} title="تعديل" className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center"><AppIcons.pen className="h-4 w-4 text-muted" /></button>
+                  <button onClick={() => setProvDelete(p)} title="حذف" className="w-9 h-9 rounded-lg bg-danger-50 hover:bg-danger-100 flex items-center justify-center"><AppIcons.trashBinMinimalistic className="h-4 w-4 text-danger-500" /></button>
                 </div>
               </div>
             ))}
@@ -538,7 +538,7 @@ export default function AdminAIPage() {
       {/* إحصائيات مفتاح */}
       <Dialog open={!!statsKey} onClose={() => setStatsKey(null)} title={statsKey ? `إحصائيات: ${statsKey.name}` : ""}>
         {statsLoading ? (
-          <div className="py-8 text-center text-muted"><Refresh className="h-6 w-6 mx-auto animate-spin" /><p className="mt-2 text-body">جارٍ الجلب…</p></div>
+          <div className="py-8 text-center text-muted"><AppIcons.refresh className="h-6 w-6 mx-auto animate-spin" /><p className="mt-2 text-body">جارٍ الجلب…</p></div>
         ) : !statsData ? null : !statsData.ok ? (
           <p className="text-body text-danger-500 py-4 text-center">تعذّر الجلب: {statsData.error}</p>
         ) : (
@@ -554,7 +554,7 @@ export default function AdminAIPage() {
               <div className="flex justify-between"><span>إجمالي الاستهلاك</span><span dir="ltr" className="tabular-nums">{money(statsData.credits?.total_usage)}</span></div>
               <div className="flex justify-between"><span>الطبقة المجانية</span><span>{statsData.key?.is_free_tier ? "نعم" : "لا"}</span></div>
             </div>
-            <Button variant="outline" fullWidth onClick={() => statsKey && openStats(statsKey)}><Refresh className="h-4 w-4" /> تحديث</Button>
+            <Button variant="outline" fullWidth onClick={() => statsKey && openStats(statsKey)}><AppIcons.refresh className="h-4 w-4" /> تحديث</Button>
           </div>
         )}
       </Dialog>
@@ -564,7 +564,7 @@ export default function AdminAIPage() {
         <div className="bg-white rounded-2xl shadow-e2 overflow-hidden">
           <div className="px-5 py-3 border-b border-muted-100">
             <h2 className="font-bold text-ink flex items-center gap-2">
-              <Gift className="h-5 w-5 text-primary" /> مزوّدون بحصّة مجانية
+              <AppIcons.gift className="h-5 w-5 text-primary" /> مزوّدون بحصّة مجانية
             </h2>
             <p className="text-caption text-muted mt-1">
               الحصص إرشادية وتتغيّر — راجع صفحة المزوّد قبل الاعتماد عليها. أضِف المفتاح من «مفتاح جديد» بنفس المعرّف.
@@ -595,12 +595,12 @@ export default function AdminAIPage() {
         </div>
       )}
 
-      <ConfirmDialog open={!!deleteTarget} icon={<TrashBinMinimalistic className="h-6 w-6 text-danger-500" />}
+      <ConfirmDialog open={!!deleteTarget} icon={<AppIcons.trashBinMinimalistic className="h-6 w-6 text-danger-500" />}
         title="حذف المفتاح؟"
         message={deleteTarget ? `«${deleteTarget.name}»${deleteTarget.is_active ? " — هذا المفتاح النشط! ستحتاج تفعيل مفتاح آخر." : " — لا يمكن التراجع."}` : ""}
         variant="danger" confirmLabel="حذف" loading={busy} onConfirm={confirmDelete} onCancel={() => setDeleteTarget(null)} />
 
-      <ConfirmDialog open={!!provDelete} icon={<TrashBinMinimalistic className="h-6 w-6 text-danger-500" />}
+      <ConfirmDialog open={!!provDelete} icon={<AppIcons.trashBinMinimalistic className="h-6 w-6 text-danger-500" />}
         title="حذف المزوّد؟"
         message={provDelete ? `«${provDelete.name}»${provDelete.keys_count > 0 ? ` — يملك ${provDelete.keys_count} مفتاحاً، لن يُحذف حتى تنقلها.` : " — لا يمكن التراجع."}` : ""}
         variant="danger" confirmLabel="حذف" loading={busy} onConfirm={confirmDeleteProv} onCancel={() => setProvDelete(null)} />
@@ -632,7 +632,7 @@ function ModelPicker({ label, value, onChange, models, loading, onLoad }: {
         <label className="text-caption font-semibold text-ink">{label}</label>
         <button type="button" onClick={onLoad} disabled={loading}
           className="text-caption font-bold text-primary hover:underline disabled:opacity-50 flex items-center gap-1">
-          <Refresh className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          <AppIcons.refresh className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           {list.length ? "تحديث القائمة" : "اجلب النماذج المتاحة"}
         </button>
       </div>

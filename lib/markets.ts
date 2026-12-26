@@ -30,6 +30,29 @@ export const MARKET_NAMES: Record<MarketCode, string> = {
   om: "عُمان",
 };
 
+/** معرّف صفحة الدولة كما في القاعدة: `/properties/country/yemen` */
+export const COUNTRY_SLUG: Record<MarketCode, string> = { ye: "yemen", sa: "saudi-arabia", jo: "jordan", eg: "egypt", iq: "iraq", om: "oman" };
+
+/** مدن رئيسية السوق حين يكون ترتيبها مختاراً. بقية الأسواق بترتيب اللوحة. */
+const HOME_CITIES: Partial<Record<MarketCode, string[]>> = {
+  ye: ["Sanaa", "Aden", "Taiz", "Hadramout", "Marib", "Socotra"],
+};
+
+/** ترتيب أشكال المدن في صفحة الدولة. */
+const COUNTRY_CITIES: Partial<Record<MarketCode, string[]>> = {
+  ye: ["Ibb", "Taiz", "Sanaa", "Aden", "Al Hudaydah", "Hadramout", "Marib", "Socotra", "Dhamar", "Hajjah", "Saada", "Amran", "Al Mahwit", "Lahij", "Abyan", "Shabwah", "Al Mahrah", "Al Dhale'e", "Raymah"],
+};
+
+export function countryCities<T extends { name_en?: string | null; properties_count?: number }>(cities: T[], market: string): T[] {
+  return homeCities(cities, market, Infinity, COUNTRY_CITIES).sort((a, b) => (b.properties_count ?? 0) - (a.properties_count ?? 0));
+}
+
+export function homeCities<T extends { name_en?: string | null }>(cities: T[], market: string, take = 6, order = HOME_CITIES): T[] {
+  const first = order[market.toLowerCase() as MarketCode] ?? [];
+  const rank = (c: T) => first.indexOf(c.name_en ?? "") + 1 || first.length + 1;
+  return [...cities].sort((a, b) => rank(a) - rank(b)).slice(0, take);
+}
+
 export function isMarket(code: string | undefined | null): code is MarketCode {
   return !!code && (MARKETS as readonly string[]).includes(code.toLowerCase());
 }

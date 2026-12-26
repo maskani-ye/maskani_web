@@ -12,13 +12,12 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, PieChart, Pie, Cell,
   LineChart, Line, CartesianGrid, Legend,
 } from "recharts";
-import {
-  ChartSquare, Global, Eye, UsersGroupRounded, DangerTriangle, Refresh, Routing,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors, AppLightColors } from "@/lib/core/themes/app_colors";
 import { toast } from "sonner";
 
-const COLORS = ["#403B9B", "#FFC107", "#EF4444", "#3B82F6", "#8B5CF6", "#10B981", "#F59E0B"];
-const axisTick = { fontSize: 11, fill: "#9ca3af" };
+const COLORS = [...AppColors.chart];
+const axisTick = { fontSize: 11, fill: AppLightColors.textHint };
 const tooltipStyle = { borderRadius: 12, border: "1px solid #eee", fontSize: 12 };
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -160,11 +159,11 @@ export default function AnalyticsPage() {
   const cityData = (data?.by_city ?? []).map((b) => ({ name: b.key || "غير معروف", value: b.count }));
 
   const kpis = [
-    { label: "إجمالي الزيارات", value: data?.totals.visits ?? 0, icon: Eye, color: "text-primary", delta: data?.comparison?.visits_delta ?? null },
-    { label: "زوّار مختلفون", value: data?.totals.visitors ?? 0, icon: UsersGroupRounded, color: "text-info-600", delta: data?.comparison?.visitors_delta ?? null },
-    { label: "زيارات بشرية", value: data?.totals.humans ?? 0, icon: Global, color: "text-success-600", delta: null as Delta },
-    { label: "زواحف (بوتات)", value: data?.totals.bots ?? 0, icon: DangerTriangle, color: "text-gold", delta: null as Delta },
-    { label: "مستخدمون مسجّلون", value: data?.totals.registered ?? 0, icon: ChartSquare, color: "text-primary-600", delta: data?.comparison?.events_delta ?? null },
+    { label: "إجمالي الزيارات", value: data?.totals.visits ?? 0, icon: AppIcons.eye, color: "text-primary", delta: data?.comparison?.visits_delta ?? null },
+    { label: "زوّار مختلفون", value: data?.totals.visitors ?? 0, icon: AppIcons.usersGroupRounded, color: "text-info-600", delta: data?.comparison?.visitors_delta ?? null },
+    { label: "زيارات بشرية", value: data?.totals.humans ?? 0, icon: AppIcons.global, color: "text-success-600", delta: null as Delta },
+    { label: "زواحف (بوتات)", value: data?.totals.bots ?? 0, icon: AppIcons.dangerTriangle, color: "text-gold", delta: null as Delta },
+    { label: "مستخدمون مسجّلون", value: data?.totals.registered ?? 0, icon: AppIcons.chartSquare, color: "text-primary-600", delta: data?.comparison?.events_delta ?? null },
   ];
 
   const exportCsv = async () => {
@@ -185,7 +184,7 @@ export default function AnalyticsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       {/* Header + filters */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <PageHeader icon={<ChartSquare />} title="التحليلات والزيارات"
+        <PageHeader icon={<AppIcons.chartSquare />} title="التحليلات والزيارات"
           subtitle={data ? `${data.range.from} → ${data.range.to}` : "قراءة واضحة لحركة المنصّة"} />
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex rounded-xl border border-muted-200 bg-white p-1 flex-wrap">
@@ -250,7 +249,7 @@ export default function AnalyticsPage() {
             className="h-9 w-9 rounded-xl border border-muted-200 bg-white flex items-center justify-center text-muted-500 hover:text-primary"
             title="تحديث"
           >
-            <Refresh className="h-4 w-4" />
+            <AppIcons.refresh className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -317,46 +316,46 @@ export default function AnalyticsPage() {
       <div className="mb-6">
         <ChartCard
           title="الزيارات اليومية — بشر مقابل زواحف"
-          icon={Eye}
+          icon={AppIcons.eye}
           height={240}
           empty={!loading && dailyData.length === 0}
         >
           <LineChart data={dailyData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke={AppLightColors.divider} />
             <XAxis dataKey="name" tick={axisTick} />
             <YAxis tick={axisTick} allowDecimals={false} />
             <Tooltip contentStyle={tooltipStyle} />
             <Legend />
-            <Line type="monotone" name="بشر" dataKey="humans" stroke="#403B9B" strokeWidth={2} dot={false} />
-            <Line type="monotone" name="زواحف" dataKey="bots" stroke="#FFC107" strokeWidth={2} dot={false} />
+            <Line type="monotone" name="بشر" dataKey="humans" stroke={AppColors.chart[0]} strokeWidth={2} dot={false} />
+            <Line type="monotone" name="زواحف" dataKey="bots" stroke={AppColors.chart[1]} strokeWidth={2} dot={false} />
           </LineChart>
         </ChartCard>
       </div>
 
       {/* Row: ساعات الذروة + أعلى المدن */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <ChartCard title="نشاط اليوم بالساعة (ساعات الذروة)" icon={Eye} height={200} empty={!loading && hourData.every((h) => h.value === 0)}>
+        <ChartCard title="نشاط اليوم بالساعة (ساعات الذروة)" icon={AppIcons.eye} height={200} empty={!loading && hourData.every((h) => h.value === 0)}>
           <BarChart data={hourData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke={AppLightColors.divider} />
             <XAxis dataKey="name" tick={axisTick} interval={2} />
             <YAxis tick={axisTick} allowDecimals={false} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey="value" fill="#403B9B" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="value" fill={AppColors.chart[0]} radius={[4, 4, 0, 0]} />
           </BarChart>
         </ChartCard>
-        <ChartCard title="أعلى المدن" icon={Global} height={200} empty={!loading && cityData.length === 0}>
+        <ChartCard title="أعلى المدن" icon={AppIcons.global} height={200} empty={!loading && cityData.length === 0}>
           <BarChart data={cityData} layout="vertical">
             <XAxis type="number" tick={axisTick} allowDecimals={false} />
             <YAxis type="category" dataKey="name" tick={axisTick} width={72} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey="value" fill="#FFC107" radius={[0, 4, 4, 0]} />
+            <Bar dataKey="value" fill={AppColors.chart[1]} radius={[0, 4, 4, 0]} />
           </BarChart>
         </ChartCard>
       </div>
 
       {/* Row: source / platform / device */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <ChartCard title="مصادر الزيارات" icon={Routing} height={200} empty={!loading && sourceData.length === 0}>
+        <ChartCard title="مصادر الزيارات" icon={AppIcons.routing} height={200} empty={!loading && sourceData.length === 0}>
           <PieChart>
             <Pie
               data={sourceData} cx="50%" cy="50%" outerRadius={72} dataKey="value"
@@ -369,7 +368,7 @@ export default function AnalyticsPage() {
           </PieChart>
         </ChartCard>
 
-        <ChartCard title="حسب المنصّة" icon={ChartSquare} height={200} empty={!loading && platformData.length === 0}>
+        <ChartCard title="حسب المنصّة" icon={AppIcons.chartSquare} height={200} empty={!loading && platformData.length === 0}>
           <PieChart>
             <Pie data={platformData} cx="50%" cy="50%" innerRadius={40} outerRadius={72} dataKey="value"
               label={({ name }: { name?: string }) => name ?? ""}>
@@ -379,12 +378,12 @@ export default function AnalyticsPage() {
           </PieChart>
         </ChartCard>
 
-        <ChartCard title="حسب الجهاز" icon={UsersGroupRounded} height={200} empty={!loading && deviceData.length === 0}>
+        <ChartCard title="حسب الجهاز" icon={AppIcons.usersGroupRounded} height={200} empty={!loading && deviceData.length === 0}>
           <BarChart data={deviceData} barSize={30}>
             <XAxis dataKey="name" tick={axisTick} />
             <YAxis tick={axisTick} allowDecimals={false} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey="value" fill="#3B82F6" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="value" fill={AppColors.chart[2]} radius={[6, 6, 0, 0]} />
           </BarChart>
         </ChartCard>
       </div>
@@ -394,7 +393,7 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <ChartCard
           title="أعلى المحافظات"
-          icon={Global}
+          icon={AppIcons.global}
           height={220}
           empty={!loading && regionData.length === 0}
           subtitle={`تغطية ${regionCoveragePct}% من الزيارات (من المدينة المختارة/الملف)`}
@@ -403,13 +402,13 @@ export default function AnalyticsPage() {
             <XAxis type="number" tick={axisTick} allowDecimals={false} />
             <YAxis type="category" dataKey="name" tick={axisTick} width={70} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey="value" fill="#403B9B" radius={[0, 6, 6, 0]} />
+            <Bar dataKey="value" fill={AppColors.chart[0]} radius={[0, 6, 6, 0]} />
           </BarChart>
         </ChartCard>
 
         <ChartCard
           title="أعلى الدول (تقريبي — IP)"
-          icon={Global}
+          icon={AppIcons.global}
           height={220}
           empty={!loading && countryData.length === 0}
           subtitle="حسب عنوان IP — تقريبي (قد يُخطئ توطين مستخدمي اليمن)"
@@ -418,31 +417,31 @@ export default function AnalyticsPage() {
             <XAxis type="number" tick={axisTick} allowDecimals={false} />
             <YAxis type="category" dataKey="name" tick={axisTick} width={70} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey="value" fill="#9CA3AF" radius={[0, 6, 6, 0]} />
+            <Bar dataKey="value" fill={AppLightColors.textHint} radius={[0, 6, 6, 0]} />
           </BarChart>
         </ChartCard>
 
-        <_ListCard title="أكثر الصفحات زيارةً" icon={Routing} items={data?.top_paths ?? []} loading={loading} />
+        <_ListCard title="أكثر الصفحات زيارةً" icon={AppIcons.routing} items={data?.top_paths ?? []} loading={loading} />
       </div>
 
       {/* Row: crawlers on its own */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-        <_ListCard title="زواحف محرّكات البحث" icon={DangerTriangle} items={data?.crawlers ?? []} loading={loading} emptyText="لا زواحف بعد" />
-        <_ListCard title="أعلى المدن (تقريبي — IP)" icon={Global} items={data?.by_city ?? []} loading={loading} emptyText="لا بيانات بعد" />
+        <_ListCard title="زواحف محرّكات البحث" icon={AppIcons.dangerTriangle} items={data?.crawlers ?? []} loading={loading} emptyText="لا زواحف بعد" />
+        <_ListCard title="أعلى المدن (تقريبي — IP)" icon={AppIcons.global} items={data?.by_city ?? []} loading={loading} emptyText="لا بيانات بعد" />
       </div>
 
       {/* Row: conversion events + engaged entities + campaigns (UTM) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
         <_ListCard
           title="أحداث التحويل"
-          icon={ChartSquare}
+          icon={AppIcons.chartSquare}
           loading={loading}
           emptyText="لا أحداث بعد"
           items={(data?.by_event ?? []).map((b) => ({ key: label(EVENT_LABELS, b.key), count: b.count }))}
         />
         <_ListCard
           title="أكثر الكيانات تفاعلاً"
-          icon={Eye}
+          icon={AppIcons.eye}
           loading={loading}
           emptyText="لا تفاعل بعد"
           items={(data?.top_targets ?? []).map((t) => ({
@@ -452,7 +451,7 @@ export default function AnalyticsPage() {
         />
         <_ListCard
           title="حملات التسويق (UTM)"
-          icon={Routing}
+          icon={AppIcons.routing}
           loading={loading}
           emptyText="لا حملات موسومة"
           items={data?.by_utm_source ?? []}
@@ -501,7 +500,7 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 mt-6">
         <_ListCard
           title="قُمع التحويل (جلسات)"
-          icon={Routing}
+          icon={AppIcons.routing}
           loading={loading}
           emptyText="لا بيانات قُمع بعد"
           items={funnel.map((s) => ({

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { api, getErrorMessage } from "@/lib/api";
 import { endpoints as ep } from "@/lib/endpoints";
 import { toast } from "sonner";
-import { Stars, Refresh } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 export function HelpAssistant() {
   const [question, setQuestion] = useState("");
@@ -29,7 +29,7 @@ export function HelpAssistant() {
   return (
     <div className="bg-white rounded-2xl card-shadow p-4 mb-4">
       <h2 className="font-bold text-ink flex items-center gap-1.5 mb-2 text-body">
-        <Stars className="h-4 w-4 text-primary" /> مساعد ذكي — إجابة فورية
+        <AppIcons.stars className="h-4 w-4 text-primary" /> مساعد ذكي — إجابة فورية
       </h2>
       <div className="flex items-stretch gap-2">
         <input
@@ -45,7 +45,7 @@ export function HelpAssistant() {
           disabled={loading}
           className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-white px-4 text-body font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60 shrink-0"
         >
-          {loading ? <Refresh className="h-4 w-4 animate-spin" /> : <Stars className="h-4 w-4" />}
+          {loading ? <AppIcons.refresh className="h-4 w-4 animate-spin" /> : <AppIcons.stars className="h-4 w-4" />}
           اسأل
         </button>
       </div>

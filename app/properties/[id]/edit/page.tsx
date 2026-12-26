@@ -14,7 +14,7 @@ import {
   PropertyFormFields, emptyPropertyForm, buildPropertyPatch,
   type PropertyFormState,
 } from "@/components/properties/PropertyFormFields";
-import { CloudUpload, TrashBinTrash, CheckCircle, Star, AltArrowRight } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import { compressImage } from "@/lib/imageCompression";
 
@@ -175,9 +175,9 @@ export default function EditPropertyPage() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex items-center gap-2 text-body text-muted mb-6">
         <MarketLink href="/properties" className="hover:text-primary">العقارات</MarketLink>
-        <AltArrowRight className="h-3.5 w-3.5" />
+        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
         <Link href={`/properties/${id}`} className="hover:text-primary">التفاصيل</Link>
-        <AltArrowRight className="h-3.5 w-3.5" />
+        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
         <span className="text-muted-700 font-medium">تعديل</span>
       </div>
 
@@ -193,7 +193,7 @@ export default function EditPropertyPage() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-ink">صور العقار</h2>
           <label className="inline-flex items-center gap-2 text-body text-primary font-semibold cursor-pointer hover:underline">
-            <CloudUpload className="h-4 w-4" /> {uploading ? "جارٍ الرفع..." : "إضافة صور"}
+            <AppIcons.cloudUpload className="h-4 w-4" /> {uploading ? "جارٍ الرفع..." : "إضافة صور"}
             <input type="file" multiple accept="image/*" onChange={handleAddImages} className="hidden" disabled={uploading} />
           </label>
         </div>
@@ -207,17 +207,17 @@ export default function EditPropertyPage() {
                 <img src={img.image} alt="" className="w-full h-32 object-cover" />
                 {img.is_main && (
                   <span className="absolute top-1.5 right-1.5 flex items-center gap-1 text-micro bg-primary text-white px-1.5 py-0.5 rounded-md">
-                    <CheckCircle className="h-3 w-3" /> رئيسية
+                    <AppIcons.checkCircle className="h-3 w-3" /> رئيسية
                   </span>
                 )}
                 <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 p-1.5 bg-gradient-to-t from-black/60 to-transparent">
                   {!img.is_main && (
                     <button type="button" onClick={() => handleSetMain(img.id)} className="flex items-center gap-1 text-micro text-white bg-white/20 hover:bg-white/30 px-2 py-1 rounded-md">
-                      <Star className="h-3 w-3" /> رئيسية
+                      <AppIcons.star className="h-3 w-3" /> رئيسية
                     </button>
                   )}
                   <button type="button" onClick={() => handleDeleteImage(img.id)} className="mr-auto flex items-center gap-1 text-micro text-white bg-danger-500/80 hover:bg-danger-600 px-2 py-1 rounded-md">
-                    <TrashBinTrash className="h-3 w-3" /> حذف
+                    <AppIcons.trashBinTrash className="h-3 w-3" /> حذف
                   </button>
                 </div>
               </div>

@@ -19,7 +19,6 @@ const EXEMPT: Record<string, string> = {
   "lib/appDownload.ts": "ثوابت روابط التنزيل",
   "lib/endpoints.ts": "خريطة مسارات الـAPI — ثوابت",
   "lib/neighborhoods.ts": "ثابت عتبة واحد",
-  "lib/theme.ts": "رموز الألوان — ثوابت",
   "lib/toolsMeta.ts": "بيانات الأدوات الوصفية — ثوابت",
   "lib/firebase.ts": "تهيئة Firebase SDK — غلاف بلا منطق",
   "lib/imageCompression.ts": "غلاف لمكتبة ضغط تعمل على Canvas المتصفّح",

@@ -14,9 +14,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { toast } from "sonner";
-import {
-  ShieldCheck, CheckCircle, CloseCircle, Eye, Document,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -162,7 +160,7 @@ export default function AdminVerificationPage() {
 
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <PageHeader icon={<ShieldCheck />} title="طلبات التوثيق"
+        <PageHeader icon={<AppIcons.shieldCheck />} title="طلبات التوثيق"
           subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} طلب`} />
       </div>
 
@@ -192,7 +190,7 @@ export default function AdminVerificationPage() {
             </div>
           ) : items.length === 0 ? (
             <EmptyState
-              icon={asIcon(ShieldCheck)}
+              icon={asIcon(AppIcons.shieldCheck)}
               title="لا توجد طلبات توثيق"
               message="لم يتم العثور على طلبات مطابقة للفلتر الحالي."
             />
@@ -243,7 +241,7 @@ export default function AdminVerificationPage() {
                         onClick={(e) => { e.stopPropagation(); setSelected(it); }}
                         className="p-1.5 rounded-lg hover:bg-muted-100 text-muted hover:text-primary transition-colors"
                       >
-                        <Eye className="h-4 w-4" />
+                        <AppIcons.eye className="h-4 w-4" />
                       </button>
                     </td>
                   </tr>
@@ -322,7 +320,7 @@ export default function AdminVerificationPage() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 mb-4 text-body font-semibold text-primary bg-primary/5 rounded-xl px-3 py-2.5 hover:bg-primary/10 transition-colors"
               >
-                <Document className="h-4 w-4 shrink-0" />
+                <AppIcons.document className="h-4 w-4 shrink-0" />
                 عرض المستند المرفق
               </a>
             )}
@@ -347,14 +345,14 @@ export default function AdminVerificationPage() {
                 variant="primary" fullWidth size="sm"
                 disabled={selected.status === "approved"}
               >
-                <CheckCircle className="h-4 w-4" /> قبول وتوثيق
+                <AppIcons.checkCircle className="h-4 w-4" /> قبول وتوثيق
               </Button>
               <Button
                 onClick={() => { setRejectTarget(selected); setRejectNote(selected.review_note || ""); }}
                 variant="danger" fullWidth size="sm"
                 disabled={selected.status === "rejected"}
               >
-                <CloseCircle className="h-4 w-4" /> رفض الطلب
+                <AppIcons.closeCircle className="h-4 w-4" /> رفض الطلب
               </Button>
             </div>
 

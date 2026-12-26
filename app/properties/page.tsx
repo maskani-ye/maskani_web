@@ -49,9 +49,7 @@ export default function PropertiesPage() {
       <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-8 text-center text-muted">جارِ التحميل…</div>}>
         <PropertiesListClient />
       </Suspense>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
-        <CampaignSlot placement="properties_list" country="YE" />
-      </div>
+      <CampaignSlot placement="properties_list" country="YE" shell />
       <LatestProperties />
     </>
   );

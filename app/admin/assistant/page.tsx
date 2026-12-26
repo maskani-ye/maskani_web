@@ -25,7 +25,7 @@ import {
   ChatPanelHeader, ChatScroll, ChatScrollSkeleton,
 } from "@/components/admin/chat/ChatWorkspace";
 import { toast } from "sonner";
-import { Stars, Magnifer, AltArrowLeft, AltArrowRight, User } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 const LIMIT = 20;
 
@@ -141,7 +141,7 @@ export default function AdminAssistantPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader icon={<Stars />} title="مساعد مسكني"
+      <PageHeader icon={<AppIcons.stars />} title="مساعد مسكني"
         subtitle="ما يطلبه الزوّار بكلامهم، وما فهمه المساعد، وما عرضه لهم" />
 
       {stats && (
@@ -169,13 +169,13 @@ export default function AdminAssistantPage() {
         <form className="flex gap-2 flex-1 min-w-[220px]"
           onSubmit={(e) => { e.preventDefault(); setQuery(search.trim()); setOffset(0); }}>
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث في نصّ الرسائل…" />
-          <Button type="submit" variant="outline" size="icon" aria-label="بحث"><Magnifer className="h-4 w-4" /></Button>
+          <Button type="submit" variant="outline" size="icon" aria-label="بحث"><AppIcons.magnifer className="h-4 w-4" /></Button>
         </form>
       </div>
 
       <ChatWorkspace>
         <div className="space-y-3">
-          <ChatListCard loading={loading} isEmpty={!rows.length} emptyIcon={<Stars />}
+          <ChatListCard loading={loading} isEmpty={!rows.length} emptyIcon={<AppIcons.stars />}
             emptyText={emptyOnly ? "لا محادثات انتهت بلا نتيجة" : "لا محادثات بعد"}>
             {rows.map((c) => (
               <ChatListRow key={c.id} active={active?.id === c.id} onClick={() => open(c.id)}>
@@ -195,22 +195,22 @@ export default function AdminAssistantPage() {
           {total > LIMIT && (
             <div className="flex items-center justify-between">
               <Button variant="ghost" size="sm" disabled={offset === 0}
-                onClick={() => setOffset(Math.max(0, offset - LIMIT))}><AltArrowRight className="h-4 w-4" /> السابق</Button>
+                onClick={() => setOffset(Math.max(0, offset - LIMIT))}><AppIcons.altArrowRight className="h-4 w-4" /> السابق</Button>
               <span className="text-caption text-muted">{n(offset + 1)}–{n(Math.min(offset + LIMIT, total))} من {n(total)}</span>
               <Button variant="ghost" size="sm" disabled={offset + LIMIT >= total}
-                onClick={() => setOffset(offset + LIMIT)}>التالي <AltArrowLeft className="h-4 w-4" /></Button>
+                onClick={() => setOffset(offset + LIMIT)}>التالي <AppIcons.altArrowLeft className="h-4 w-4" /></Button>
             </div>
           )}
         </div>
 
         <ChatPanel>
           {!active && !loadingDetail ? (
-            <ChatPanelEmpty icon={<Stars />} text="اختر محادثة لعرضها" />
+            <ChatPanelEmpty icon={<AppIcons.stars />} text="اختر محادثة لعرضها" />
           ) : (
             <>
               {active && (
                 <ChatPanelHeader
-                  title={<span className="inline-flex items-center gap-1.5"><User className="h-4 w-4" />{active.user_name || "زائر"}</span>}
+                  title={<span className="inline-flex items-center gap-1.5"><AppIcons.user className="h-4 w-4" />{active.user_name || "زائر"}</span>}
                   meta={<>
                     <Badge variant="gray">{active.country_code}</Badge>
                     <Badge variant="info">{active.platform === "app" ? "التطبيق" : "الويب"}</Badge>

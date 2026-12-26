@@ -9,10 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import {
-  ShieldWarning, Magnifer, Like, Dislike, ChatRound,
-  AddCircle, DangerTriangle, CheckCircle, ClockCircle,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthGate } from "@/context/AuthGate";
@@ -63,9 +60,9 @@ export default function FraudReportsPage() {
   };
 
   const statusIcon = (s: string) => {
-    if (s === "verified") return <CheckCircle className="h-4 w-4 text-danger-600" />;
-    if (s === "pending") return <ClockCircle className="h-4 w-4 text-warning-600" />;
-    return <DangerTriangle className="h-4 w-4 text-muted" />;
+    if (s === "verified") return <AppIcons.checkCircle className="h-4 w-4 text-danger-600" />;
+    if (s === "pending") return <AppIcons.clockCircle className="h-4 w-4 text-warning-600" />;
+    return <AppIcons.dangerTriangle className="h-4 w-4 text-muted" />;
   };
 
   return (
@@ -74,18 +71,18 @@ export default function FraudReportsPage() {
       <Breadcrumbs items={[{ name: "الرئيسية", href: "/" }, { name: sectionLabel("reports") }]} />
       {/* Header */}
       <div className="mb-6">
-        <PageHeader as="h2" icon={<ShieldWarning />} title="مجتمع الشكاوى"
+        <PageHeader as="h2" icon={<AppIcons.shieldWarning />} title="مجتمع الشكاوى"
           subtitle={`${total} بلاغ | الشفافية تحمي الجميع`}
           actions={
             <Button onClick={() => requireAuth(() => router.push("/reports/create"))}>
-              <AddCircle className="h-4 w-4" /> رفع بلاغ
+              <AppIcons.addCircle className="h-4 w-4" /> رفع بلاغ
             </Button>
           } />
       </div>
 
       {/* Warning Banner */}
       <div className="bg-warning-50 border border-warning-200 rounded-2xl p-4 mb-6 flex items-start gap-3">
-        <DangerTriangle className="h-5 w-5 text-warning-600 flex-shrink-0 mt-0.5" />
+        <AppIcons.dangerTriangle className="h-5 w-5 text-warning-600 flex-shrink-0 mt-0.5" />
         <p className="text-body text-warning-700">
           البلاغات المنشورة هنا لأغراض تحذيرية وقائية. يُرجى الالتزام بالمصداقية والدقة عند رفع أي بلاغ.
         </p>
@@ -97,7 +94,7 @@ export default function FraudReportsPage() {
           placeholder="بحث..."
           value={filters.search}
           onChange={(e) => setFilters((p) => ({ ...p, search: e.target.value }))}
-          startIcon={<Magnifer className="h-4 w-4" />}
+          startIcon={<AppIcons.magnifer className="h-4 w-4" />}
           className="col-span-2 md:col-span-1"
         />
         <Select
@@ -141,7 +138,7 @@ export default function FraudReportsPage() {
         </div>
       ) : reports.length === 0 ? (
         <div className="text-center py-20">
-          <ShieldWarning className="h-16 w-16 text-muted-200 mx-auto mb-4" />
+          <AppIcons.shieldWarning className="h-16 w-16 text-muted-200 mx-auto mb-4" />
           <p className="text-muted-500 text-h3">لا توجد بلاغات مطابقة</p>
         </div>
       ) : (
@@ -185,18 +182,18 @@ export default function FraudReportsPage() {
                     onClick={(e) => handleVote(report.id, true, e)}
                     className="flex items-center gap-1.5 text-body text-success-600 hover:bg-success-50 px-3 py-1.5 rounded-lg transition-colors"
                   >
-                    <Like className="h-4 w-4" />
+                    <AppIcons.like className="h-4 w-4" />
                     <span>مصداقي ({report.votes_credible})</span>
                   </button>
                   <button
                     onClick={(e) => handleVote(report.id, false, e)}
                     className="flex items-center gap-1.5 text-body text-danger-500 hover:bg-danger-50 px-3 py-1.5 rounded-lg transition-colors"
                   >
-                    <Dislike className="h-4 w-4" />
+                    <AppIcons.dislike className="h-4 w-4" />
                     <span>غير مصداقي ({report.votes_not_credible})</span>
                   </button>
                   <div className="flex items-center gap-1 text-body text-muted mr-auto">
-                    <ChatRound className="h-4 w-4" />
+                    <AppIcons.chatRound className="h-4 w-4" />
                     <span>{report.comments_count} تعليق</span>
                   </div>
                   <div className="text-body font-bold text-muted-600">

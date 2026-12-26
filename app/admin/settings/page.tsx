@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Settings, Phone, DangerTriangle, Smartphone, Bell, BellOff } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 
 interface AlertType {
@@ -76,7 +76,7 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-5">
-      <PageHeader icon={<Settings />} title="إعدادات المنصّة"
+      <PageHeader icon={<AppIcons.settings />} title="إعدادات المنصّة"
         subtitle="حقول عامّة يقرأها الموقع والتطبيقات" />
 
       {/* ── إشعارات الإدارة ──
@@ -92,7 +92,7 @@ export default function AdminSettingsPage() {
       {/* ── التواصل ── */}
       <section className="bg-white rounded-2xl ring-1 ring-ink/[0.06] p-5 space-y-4">
         <h2 className="text-h3 text-ink flex items-center gap-2">
-          <Phone className="h-5 w-5 text-primary" /> رقم التواصل العام
+          <AppIcons.phone className="h-5 w-5 text-primary" /> رقم التواصل العام
         </h2>
         <p className="text-caption text-muted leading-relaxed">
           يظهر كزرّ واتساب في صفحة المكاتب العقارية <code dir="ltr">/offices</code>.
@@ -108,7 +108,7 @@ export default function AdminSettingsPage() {
       {/* ── التطبيقات ── */}
       <section className="bg-white rounded-2xl ring-1 ring-ink/[0.06] p-5 space-y-4">
         <h2 className="text-h3 text-ink flex items-center gap-2">
-          <Smartphone className="h-5 w-5 text-primary" /> إصدار التطبيق
+          <AppIcons.smartphone className="h-5 w-5 text-primary" /> إصدار التطبيق
         </h2>
         <div className="grid sm:grid-cols-2 gap-3">
           <Input label="أحدث إصدار" value={cfg.latest_version} dir="ltr"
@@ -129,7 +129,7 @@ export default function AdminSettingsPage() {
       {/* ── الصيانة ── */}
       <section className={`rounded-2xl p-5 space-y-4 ring-1 ${cfg.maintenance_mode ? "bg-warning-50 ring-warning-200" : "bg-white ring-ink/[0.06]"}`}>
         <h2 className="text-h3 text-ink flex items-center gap-2">
-          <DangerTriangle className="h-5 w-5 text-warning-600" /> وضع الصيانة
+          <AppIcons.dangerTriangle className="h-5 w-5 text-warning-600" /> وضع الصيانة
         </h2>
         <p className="text-caption text-muted leading-relaxed">
           تفعيله يُغلق المنصّة أمام **كل** المستخدمين ويعرض رسالة انتظار. لا
@@ -148,7 +148,7 @@ export default function AdminSettingsPage() {
 
       <ConfirmDialog
         open={confirmMaintenance}
-        icon={<DangerTriangle className="h-6 w-6 text-danger-500" />}
+        icon={<AppIcons.dangerTriangle className="h-6 w-6 text-danger-500" />}
         title="إغلاق المنصّة للصيانة؟"
         message="سيُمنع كل المستخدمين من الدخول حتى تُنهي الوضع بنفسك."
         variant="danger" confirmLabel="أغلق المنصّة" loading={saving}
@@ -185,7 +185,7 @@ function AdminAlertsSection({
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="flex items-center gap-2 text-body font-bold text-ink">
-            <Bell className="h-4 w-4 text-primary" />
+            <AppIcons.bell className="h-4 w-4 text-primary" />
             إشعارات الإدارة
           </h2>
           <p className="text-caption text-muted mt-1">
@@ -214,7 +214,7 @@ function AdminAlertsSection({
                 }`}
               >
                 <span className={`mt-0.5 shrink-0 ${t.enabled ? "text-primary" : "text-muted"}`}>
-                  {t.enabled ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
+                  {t.enabled ? <AppIcons.bell className="h-4 w-4" /> : <AppIcons.bellOff className="h-4 w-4" />}
                 </span>
                 <span className="min-w-0">
                   <span className="block text-body font-medium text-ink">{t.label}</span>

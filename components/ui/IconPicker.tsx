@@ -5,7 +5,7 @@
 // مفاتيح ICON_KEYS مع بحث. اختيار خلية يستدعي onChange ويغلق النافذة.
 
 import { useState, useMemo, useEffect } from "react";
-import { CloseCircle, Magnifer } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { ServiceIcon, ICON_KEYS } from "@/lib/serviceIcons";
 import { cn } from "@/lib/utils";
 
@@ -80,14 +80,14 @@ export function IconPicker({ value, onChange, label = "الأيقونة" }: Icon
                 onClick={() => setOpen(false)}
                 className="text-muted hover:text-muted-600"
               >
-                <CloseCircle className="h-5 w-5" />
+                <AppIcons.closeCircle className="h-5 w-5" />
               </button>
             </div>
 
             {/* البحث */}
             <div className="relative flex items-center mb-4">
               <span className="absolute right-3 text-muted pointer-events-none">
-                <Magnifer className="h-4 w-4" />
+                <AppIcons.magnifer className="h-4 w-4" />
               </span>
               <input
                 autoFocus

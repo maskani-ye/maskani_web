@@ -16,10 +16,7 @@ import { MoneyInput } from "@/components/ui/MoneyInput";
 import {
   emptyPropertyForm, buildPropertyFormData, type PropertyFormState,
 } from "@/components/properties/PropertyFormFields";
-import {
-  Tuning4, AltArrowDown, AltArrowUp, MapPoint, City as CityIcon,
-  CheckCircle, CloseCircle, GalleryAdd, Phone, Copy,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
 import { ImproveTextButton } from "@/components/ai/ImproveTextButton";
@@ -246,7 +243,7 @@ export default function CreatePropertyPage() {
           onClick={() => trackVisitEvent("publish_whatsapp_click")}
           className="flex items-center gap-3 rounded-2xl border border-success-200 bg-success-50 px-4 py-3 mb-4 text-body text-ink hover:bg-success-100 transition-colors"
         >
-          <Phone className="h-5 w-5 text-success-600 shrink-0" />
+          <AppIcons.phone className="h-5 w-5 text-success-600 shrink-0" />
           <span className="flex-1">
             <strong>لا وقت للنموذج؟</strong> أرسل تفاصيل عقارك وصوره على واتساب وننشره لك.
           </span>
@@ -309,7 +306,7 @@ function Stepper({ step }: { step: number }) {
                   done || active ? "bg-primary border-primary text-white" : "bg-white border-muted-200 text-muted"
                 }`}
               >
-                {done ? <CheckCircle weight="Bold" className="h-4 w-4" /> : i + 1}
+                {done ? <AppIcons.checkCircle weight="Bold" className="h-4 w-4" /> : i + 1}
               </div>
               <span className={`text-micro mt-1.5 ${active ? "text-primary font-semibold" : "text-muted-500"}`}>
                 {title}
@@ -428,9 +425,9 @@ function StepBasics({
           onClick={() => setDetailsOpen(!detailsOpen)}
           className="w-full flex items-center gap-2.5 px-3.5 py-3.5"
         >
-          <Tuning4 className="h-5 w-5 text-muted" />
+          <AppIcons.tuning4 className="h-5 w-5 text-muted" />
           <span className="flex-1 text-start text-body font-semibold text-muted-700">تفاصيل إضافية (اختياري)</span>
-          {detailsOpen ? <AltArrowUp className="h-4 w-4 text-muted" /> : <AltArrowDown className="h-4 w-4 text-muted" />}
+          {detailsOpen ? <AppIcons.altArrowUp className="h-4 w-4 text-muted" /> : <AppIcons.altArrowDown className="h-4 w-4 text-muted" />}
         </button>
         {detailsOpen && (
           <div className="px-3.5 pb-4 border-t border-muted-100 pt-3">
@@ -507,7 +504,7 @@ function StepBasics({
                     }`}
                   >
                     <span className={`w-4 h-4 rounded border flex items-center justify-center ${active ? "bg-primary border-primary" : "border-muted-200"}`}>
-                      {active && <CheckCircle weight="Bold" className="h-3 w-3 text-white" />}
+                      {active && <AppIcons.checkCircle weight="Bold" className="h-3 w-3 text-white" />}
                     </span>
                     {label}
                   </button>
@@ -536,7 +533,7 @@ function StepLocation({
     <div>
       <SectionLabel text="المدينة" required />
       <div className="relative">
-        <CityIcon className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted pointer-events-none" />
+        <AppIcons.city className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted pointer-events-none" />
         <select
           className={`${inputCls} appearance-none pr-11 ${form.city ? "text-ink" : "text-muted"}`}
           value={form.city}
@@ -547,7 +544,7 @@ function StepLocation({
             <option key={c.id} value={c.id}>{c.name_ar}</option>
           ))}
         </select>
-        <AltArrowDown className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
+        <AppIcons.altArrowDown className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
       </div>
 
       {/* ⚠️ **كان حقلاً نصّياً حرّاً لا يربط الحيّ بسجلّه.** فالناشر يكتب
@@ -592,7 +589,7 @@ function StepLocation({
       </div>
       {loc ? (
         <div className="flex items-center gap-1.5 mt-2 text-caption">
-          <MapPoint weight="Bold" className="h-4 w-4 text-primary" />
+          <AppIcons.mapPoint weight="Bold" className="h-4 w-4 text-primary" />
           <span className="text-muted-500">
             تم تحديد الموقع ({loc.lat.toFixed(5)}, {loc.lng.toFixed(5)})
           </span>
@@ -633,7 +630,7 @@ function StepMedia({
         onClick={() => setField("contact_phone", user.phone)}
         className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1.5 rounded-full bg-primary/10 text-primary text-caption font-semibold"
       >
-        <Phone className="h-3.5 w-3.5" /> استخدم رقمي
+        <AppIcons.phone className="h-3.5 w-3.5" /> استخدم رقمي
       </button>
       )}
 
@@ -645,7 +642,7 @@ function StepMedia({
         onClick={() => setField("contact_whatsapp", form.contact_phone)}
         className="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1.5 rounded-full bg-primary/10 text-primary text-caption font-semibold"
       >
-        <Copy className="h-3.5 w-3.5" /> نفس رقم التواصل
+        <AppIcons.copy className="h-3.5 w-3.5" /> نفس رقم التواصل
       </button>
 
       <div className="h-6" />
@@ -667,13 +664,13 @@ function StepMedia({
               onClick={() => setImages((p) => p.filter((_, j) => j !== i))}
               className="absolute top-1 left-1 w-5 h-5 bg-danger-500 rounded-full flex items-center justify-center"
             >
-              <CloseCircle className="h-3.5 w-3.5 text-white" />
+              <AppIcons.closeCircle className="h-3.5 w-3.5 text-white" />
             </button>
           </div>
         ))}
         {images.length < 10 && (
           <label className="w-20 h-20 border-2 border-muted-200 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-primary/40 bg-muted-50">
-            <GalleryAdd className="h-5 w-5 text-muted" />
+            <AppIcons.galleryAdd className="h-5 w-5 text-muted" />
             <span className="text-micro text-muted">إضافة</span>
             <input type="file" multiple accept="image/*" onChange={onImages} className="hidden" />
           </label>

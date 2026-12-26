@@ -6,7 +6,7 @@ import { ServiceShell, type ServiceData } from "@/components/admin/ServiceShell"
 import {
   Metric, MetricGrid, Note, Panel, Table, formatNumber, timeAgo,
 } from "@/components/admin/service-metrics";
-import { Database } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface Project {
   project: string; id: string; region: string; pg: number;
@@ -23,7 +23,7 @@ interface Neon extends ServiceData {
 
 export default function NeonPage() {
   return (
-    <ServiceShell<Neon> serviceKey="neon" icon={Database}>
+    <ServiceShell<Neon> serviceKey="neon" icon={AppIcons.database}>
       {(d) => {
         const newest = (d.projects ?? [])
           .slice()

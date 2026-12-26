@@ -14,10 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import {
-  Like, Dislike, ChatRound, User, Phone, MapPoint,
-  AltArrowRight, DangerTriangle, Link as LinkIcon,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 
 const asIcon = (I: ComponentType<{ className?: string }>) => I;
@@ -93,13 +90,13 @@ export default function ReportDetailClient({ id, initialReport }: { id: string; 
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-body text-muted mb-6">
         <Link href="/reports" className="hover:text-primary">مجتمع الشكاوى</Link>
-        <AltArrowRight className="h-3.5 w-3.5" />
+        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
         <span className="text-muted-700 font-medium line-clamp-1">{report.title}</span>
       </div>
 
       {/* Warning banner */}
       <div className="bg-warning-50 border border-warning-200 rounded-2xl p-4 mb-6 flex items-start gap-3">
-        <DangerTriangle className="h-5 w-5 text-warning-600 flex-shrink-0 mt-0.5" />
+        <AppIcons.dangerTriangle className="h-5 w-5 text-warning-600 flex-shrink-0 mt-0.5" />
         <p className="text-body text-warning-700">
           هذا بلاغ تحذيري من المجتمع. تحقّق دائماً بنفسك قبل اتخاذ أي قرار.
         </p>
@@ -116,7 +113,7 @@ export default function ReportDetailClient({ id, initialReport }: { id: string; 
           <span className="text-caption bg-muted-100 text-muted-600 px-2.5 py-1 rounded-full">
             {fraudTypeLabels[report.fraud_type]}
           </span>
-          {report.city_name && <span className="text-caption text-muted flex items-center gap-1"><MapPoint className="h-3.5 w-3.5" />{report.city_name}</span>}
+          {report.city_name && <span className="text-caption text-muted flex items-center gap-1"><AppIcons.mapPoint className="h-3.5 w-3.5" />{report.city_name}</span>}
         </div>
 
         <h1 className="text-h2 font-bold text-ink mb-3">{report.title}</h1>
@@ -127,12 +124,12 @@ export default function ReportDetailClient({ id, initialReport }: { id: string; 
           <p className="text-ink font-bold">{report.accused_name}</p>
           {report.accused_phone && (
             <a href={`tel:${report.accused_phone}`} className="flex items-center gap-1 text-body text-muted-600 mt-1" dir="ltr">
-              <Phone className="h-3.5 w-3.5" /> {report.accused_phone}
+              <AppIcons.phone className="h-3.5 w-3.5" /> {report.accused_phone}
             </a>
           )}
           {report.accused_profile_link && (
             <a href={report.accused_profile_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-body text-primary mt-1 hover:underline break-all">
-              <LinkIcon className="h-3.5 w-3.5 flex-shrink-0" /> {report.accused_profile_link}
+              <AppIcons.link className="h-3.5 w-3.5 flex-shrink-0" /> {report.accused_profile_link}
             </a>
           )}
         </div>
@@ -173,7 +170,7 @@ export default function ReportDetailClient({ id, initialReport }: { id: string; 
               myVote === true ? "bg-success-600 text-white border-success-600" : "text-success-600 border-success-200 hover:bg-success-50"
             }`}
           >
-            <Like className="h-4 w-4" /> مصداقي ({report.votes_credible})
+            <AppIcons.like className="h-4 w-4" /> مصداقي ({report.votes_credible})
           </button>
           <button
             onClick={() => handleVote(myVote === false ? null : false)}
@@ -181,7 +178,7 @@ export default function ReportDetailClient({ id, initialReport }: { id: string; 
               myVote === false ? "bg-danger-500 text-white border-danger-500" : "text-danger-500 border-danger-200 hover:bg-danger-50"
             }`}
           >
-            <Dislike className="h-4 w-4" /> غير مصداقي ({report.votes_not_credible})
+            <AppIcons.dislike className="h-4 w-4" /> غير مصداقي ({report.votes_not_credible})
           </button>
         </div>
       </div>
@@ -189,7 +186,7 @@ export default function ReportDetailClient({ id, initialReport }: { id: string; 
       {/* Comments */}
       <div className="bg-white rounded-2xl card-shadow p-6 mt-6">
         <h2 className="font-bold text-ink mb-4 flex items-center gap-1.5">
-          <ChatRound className="h-5 w-5 text-primary" /> التعليقات ({comments.length})
+          <AppIcons.chatRound className="h-5 w-5 text-primary" /> التعليقات ({comments.length})
         </h2>
 
         {user ? (
@@ -210,13 +207,13 @@ export default function ReportDetailClient({ id, initialReport }: { id: string; 
         )}
 
         {comments.length === 0 ? (
-          <EmptyState icon={asIcon(ChatRound)} title="لا توجد تعليقات بعد" />
+          <EmptyState icon={asIcon(AppIcons.chatRound)} title="لا توجد تعليقات بعد" />
         ) : (
           <div className="space-y-4">
             {comments.map((c) => (
               <div key={c.id} className="flex gap-3">
                 <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                  {c.user_avatar ? <img src={c.user_avatar} className="w-full h-full object-cover" alt="" /> : <User className="h-4 w-4 text-primary" />}
+                  {c.user_avatar ? <img src={c.user_avatar} className="w-full h-full object-cover" alt="" /> : <AppIcons.user className="h-4 w-4 text-primary" />}
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-1">

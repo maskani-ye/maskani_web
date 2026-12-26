@@ -15,10 +15,7 @@ import { StarRating } from "@/components/ui/StarRating";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import {
-  Settings, User, CheckCircle, MapPoint, Phone, ChatSquare, ChatRoundDots,
-  Star, AltArrowRight, Case, Gallery,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { waHref } from "@/lib/whatsapp";
 import { toast } from "sonner";
 import { YouTubePlayer } from "@/components/ui/YouTubePlayer";
@@ -126,9 +123,9 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-body text-muted mb-6">
         <Link href="/" className="hover:text-primary">الرئيسية</Link>
-        <AltArrowRight className="h-3.5 w-3.5" />
+        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
         <MarketLink href="/services" className="hover:text-primary">الخدمات</MarketLink>
-        <AltArrowRight className="h-3.5 w-3.5" />
+        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
         <span className="text-muted-700 font-medium line-clamp-1">{provider.title}</span>
         <ShareButton title={provider.title} text={`خدمة على مسكني: ${provider.title}`} className="mr-auto w-9 h-9 bg-muted-50 rounded-lg flex items-center justify-center hover:bg-primary/10 transition-colors" />
       </div>
@@ -143,7 +140,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
                 {provider.user_avatar ? (
                   <img src={provider.user_avatar} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <Settings className="h-8 w-8 text-primary" />
+                  <AppIcons.settings className="h-8 w-8 text-primary" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
@@ -153,7 +150,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
                     {categoryName(provider.category)}
                   </span>
                   <span className="text-caption text-muted-500 flex items-center gap-1">
-                    <Case className="h-3.5 w-3.5" /> {provider.experience_years} سنة خبرة
+                    <AppIcons.case className="h-3.5 w-3.5" /> {provider.experience_years} سنة خبرة
                   </span>
                 </div>
                 <div className="flex items-center gap-2 mt-2">
@@ -172,9 +169,9 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
             {provider.user_name && (
               <Link href={typeof provider.user === "number" ? `/users/${provider.user}` : `/users/${(provider.user as { id: number }).id}`}>
                 <div className="flex items-center gap-2 mt-4 pt-4 border-t border-muted-100 text-body text-muted-600 hover:text-primary transition-colors">
-                  <User className="h-4 w-4" />
+                  <AppIcons.user className="h-4 w-4" />
                   <span className="font-medium">{provider.user_name}</span>
-                  {provider.user_verified && <CheckCircle className="h-3.5 w-3.5 text-primary" />}
+                  {provider.user_verified && <AppIcons.checkCircle className="h-3.5 w-3.5 text-primary" />}
                 </div>
               </Link>
             )}
@@ -187,7 +184,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
               <p className="text-muted-600 text-body leading-relaxed whitespace-pre-line">{provider.description}</p>
               {provider.cities_names && provider.cities_names.length > 0 && (
                 <div className="flex items-center gap-1.5 mt-4 text-body text-muted-500">
-                  <MapPoint className="h-4 w-4 text-primary" />
+                  <AppIcons.mapPoint className="h-4 w-4 text-primary" />
                   <span>{provider.cities_names.join("، ")}</span>
                 </div>
               )}
@@ -206,7 +203,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
           {provider.portfolio && provider.portfolio.length > 0 && (
             <div className="bg-white rounded-2xl card-shadow p-6">
               <h2 className="font-bold text-ink mb-3 flex items-center gap-1.5">
-                <Gallery className="h-5 w-5 text-primary" /> معرض الأعمال
+                <AppIcons.gallery className="h-5 w-5 text-primary" /> معرض الأعمال
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {provider.portfolio.map((item) => (
@@ -239,7 +236,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
                     className="w-full border border-muted-200 rounded-xl px-4 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none bg-white"
                   />
                   <Button size="sm" onClick={submitReview} loading={submitting} className="mt-3">
-                    <Star className="h-4 w-4" /> إرسال التقييم
+                    <AppIcons.star className="h-4 w-4" /> إرسال التقييم
                   </Button>
                 </>
               ) : (
@@ -251,13 +248,13 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
             </div>
 
             {reviews.length === 0 ? (
-              <EmptyState icon={asIcon(Star)} title="لا توجد تقييمات بعد" message="كن أول من يقيّم هذه الخدمة" />
+              <EmptyState icon={asIcon(AppIcons.star)} title="لا توجد تقييمات بعد" message="كن أول من يقيّم هذه الخدمة" />
             ) : (
               <div className="space-y-4">
                 {reviews.map((rev) => (
                   <div key={rev.id} className="flex gap-3">
                     <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                      {rev.reviewer_avatar ? <img src={rev.reviewer_avatar} className="w-full h-full object-cover" alt="" /> : <User className="h-4 w-4 text-primary" />}
+                      {rev.reviewer_avatar ? <img src={rev.reviewer_avatar} className="w-full h-full object-cover" alt="" /> : <AppIcons.user className="h-4 w-4 text-primary" />}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
@@ -280,7 +277,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
             <h3 className="font-bold text-ink">تواصل مع مزوّد الخدمة</h3>
             {!isSelf && providerUserId != null && (
               <Button fullWidth variant="primary" onClick={startConversation} loading={startingChat}>
-                <ChatRoundDots className="h-4 w-4" /> مراسلة
+                <AppIcons.chatRoundDots className="h-4 w-4" /> مراسلة
               </Button>
             )}
             {provider.contact_phone && (
@@ -289,7 +286,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
                 onClick={() => trackVisitEvent("call_click", { targetType: "service", targetId: id })}
               >
                 <Button fullWidth variant="primary">
-                  <Phone className="h-4 w-4" /> اتصال
+                  <AppIcons.phone className="h-4 w-4" /> اتصال
                 </Button>
               </a>
             )}
@@ -301,7 +298,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
                 onClick={() => trackVisitEvent("whatsapp_click", { targetType: "service", targetId: id })}
               >
                 <Button fullWidth variant="outline" className="border-success-500 text-success-600 hover:bg-success-50">
-                  <ChatSquare className="h-4 w-4" /> واتساب
+                  <AppIcons.chatSquare className="h-4 w-4" /> واتساب
                 </Button>
               </a>
             )}

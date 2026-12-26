@@ -12,10 +12,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ServiceIcon } from "@/lib/serviceIcons";
 import { toast } from "sonner";
-import {
-  Buildings2, Magnifer, CloseCircle, Eye,
-  CheckCircle, DangerCircle, TrashBinTrash,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -180,14 +177,14 @@ export default function AdminPropertiesPage() {
 
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <PageHeader icon={<Buildings2 />} title="إدارة العقارات"
+        <PageHeader icon={<AppIcons.buildings2 />} title="إدارة العقارات"
           subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} عقار`} />
       </div>
 
       {/* Filters */}
       <div className="bg-white rounded-2xl card-shadow p-4 mb-6 flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
-          <Magnifer className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+          <AppIcons.magnifer className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -196,7 +193,7 @@ export default function AdminPropertiesPage() {
           />
           {search && (
             <button onClick={() => setSearch("")} className="absolute left-3 top-1/2 -translate-y-1/2">
-              <CloseCircle className="h-4 w-4 text-muted" />
+              <AppIcons.closeCircle className="h-4 w-4 text-muted" />
             </button>
           )}
         </div>
@@ -264,7 +261,7 @@ export default function AdminPropertiesPage() {
             </div>
           ) : properties.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-muted">
-              <Buildings2 className="h-10 w-10 mb-3 opacity-30" />
+              <AppIcons.buildings2 className="h-10 w-10 mb-3 opacity-30" />
               <p className="text-body">لا توجد عقارات</p>
             </div>
           ) : (
@@ -291,7 +288,7 @@ export default function AdminPropertiesPage() {
                         <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 bg-muted-100">
                           {l.main_image
                             ? <img src={l.main_image} className="w-full h-full object-cover" alt="" />
-                            : <div className="w-full h-full flex items-center justify-center"><Buildings2 className="h-4 w-4 text-muted-200" /></div>}
+                            : <div className="w-full h-full flex items-center justify-center"><AppIcons.buildings2 className="h-4 w-4 text-muted-200" /></div>}
                         </div>
                         <div>
                           <p className="font-medium text-ink leading-tight line-clamp-1">{l.title}</p>
@@ -332,8 +329,8 @@ export default function AdminPropertiesPage() {
                     </td>
                     <td className="px-4 py-3 hidden sm:table-cell">
                       {l.is_active
-                        ? <span className="flex items-center gap-1 text-caption text-success-600 font-medium"><CheckCircle className="h-3.5 w-3.5" />نشط</span>
-                        : <span className="flex items-center gap-1 text-caption text-danger-500 font-medium"><DangerCircle className="h-3.5 w-3.5" />موقوف</span>}
+                        ? <span className="flex items-center gap-1 text-caption text-success-600 font-medium"><AppIcons.checkCircle className="h-3.5 w-3.5" />نشط</span>
+                        : <span className="flex items-center gap-1 text-caption text-danger-500 font-medium"><AppIcons.dangerCircle className="h-3.5 w-3.5" />موقوف</span>}
                     </td>
                     <td className="px-4 py-3">
                       {/* النقر على الصفّ يفتح المعاينة الجانبية السريعة،
@@ -344,7 +341,7 @@ export default function AdminPropertiesPage() {
                         title="فتح صفحة العقار"
                         className="inline-flex p-1.5 rounded-lg hover:bg-muted-100 text-muted hover:text-primary transition-colors"
                       >
-                        <Eye className="h-4 w-4" />
+                        <AppIcons.eye className="h-4 w-4" />
                       </Link>
                     </td>
                   </tr>
@@ -374,7 +371,7 @@ export default function AdminPropertiesPage() {
             <div className="w-full h-36 rounded-xl overflow-hidden bg-muted-100 mb-4">
               {selected.main_image
                 ? <img src={selected.main_image} className="w-full h-full object-cover" alt="" />
-                : <div className="w-full h-full flex items-center justify-center"><Buildings2 className="h-8 w-8 text-muted-200" /></div>}
+                : <div className="w-full h-full flex items-center justify-center"><AppIcons.buildings2 className="h-8 w-8 text-muted-200" /></div>}
             </div>
 
             {/* Info */}
@@ -422,11 +419,11 @@ export default function AdminPropertiesPage() {
             <div className="space-y-2">
               <Button onClick={() => toggleActive(selected)} variant="outline" fullWidth size="sm">
                 {selected.is_active
-                  ? <><DangerCircle className="h-4 w-4" /> إيقاف العقار</>
-                  : <><CheckCircle className="h-4 w-4" /> تفعيل العقار</>}
+                  ? <><AppIcons.dangerCircle className="h-4 w-4" /> إيقاف العقار</>
+                  : <><AppIcons.checkCircle className="h-4 w-4" /> تفعيل العقار</>}
               </Button>
               <Button onClick={() => setDeleteTarget(selected)} variant="danger" fullWidth size="sm">
-                <TrashBinTrash className="h-4 w-4" /> حذف نهائي
+                <AppIcons.trashBinTrash className="h-4 w-4" /> حذف نهائي
               </Button>
             </div>
 

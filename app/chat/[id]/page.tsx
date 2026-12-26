@@ -24,7 +24,7 @@ import { MessageAttachments } from "@/components/chat/MessageAttachments";
 import { VoiceRecorder } from "@/components/chat/VoiceRecorder";
 import { ChatSuggestions } from "@/components/ai/ChatSuggestions";
 import { toast } from "sonner";
-import { ChatRoundDots, User as UserIcon, AltArrowRight, Buildings2, Paperclip, Plain, CheckRead } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 const MESSAGES_LIMIT = 50;
 // نستعمل REST كسقوط آمن فقط عندما لا يكون السوكِت متصلاً (بدلاً من الاستطلاع الدائم).
@@ -430,7 +430,7 @@ export default function ChatThreadPage() {
       {/* Header */}
       <div className="bg-white rounded-2xl card-shadow p-4 mb-4 flex items-center gap-3 shrink-0">
         <Link href="/chat" className="p-1.5 rounded-lg hover:bg-muted-100 transition-colors" aria-label="رجوع">
-          <AltArrowRight className="h-5 w-5 text-muted-500" />
+          <AppIcons.altArrowRight className="h-5 w-5 text-muted-500" />
         </Link>
         {other ? (
           <Link href={`/users/${other.id}`} className="flex items-center gap-3 flex-1 min-w-0">
@@ -438,7 +438,7 @@ export default function ChatThreadPage() {
               {other.avatar ? (
                 <img src={other.avatar} alt="" className="w-full h-full object-cover" />
               ) : (
-                <UserIcon className="h-5 w-5 text-primary" />
+                <AppIcons.user className="h-5 w-5 text-primary" />
               )}
             </div>
             <div className="min-w-0">
@@ -447,7 +447,7 @@ export default function ChatThreadPage() {
                 <span className="text-caption text-primary animate-pulse">يكتب الآن…</span>
               ) : conversation?.property != null ? (
                 <span className="flex items-center gap-1 text-caption text-primary">
-                  <Buildings2 className="h-3.5 w-3.5" /> بخصوص عقار
+                  <AppIcons.buildings2 className="h-3.5 w-3.5" /> بخصوص عقار
                 </span>
               ) : null}
             </div>
@@ -460,7 +460,7 @@ export default function ChatThreadPage() {
         {conversation?.property != null && (
           <Link href={`/properties/${conversation.property}`}>
             <Button variant="outline" size="sm">
-              <Buildings2 className="h-4 w-4" /> العقار
+              <AppIcons.buildings2 className="h-4 w-4" /> العقار
             </Button>
           </Link>
         )}
@@ -475,7 +475,7 @@ export default function ChatThreadPage() {
             ))}
           </div>
         ) : messages.length === 0 ? (
-          <EmptyState icon={asIcon(ChatRoundDots)} title="لا توجد رسائل بعد" message="اكتب أول رسالة أدناه" />
+          <EmptyState icon={asIcon(AppIcons.chatRoundDots)} title="لا توجد رسائل بعد" message="اكتب أول رسالة أدناه" />
         ) : (
           messages.map((m) => {
             const mine = m.sender === user?.id;
@@ -504,7 +504,7 @@ export default function ChatThreadPage() {
                     <span className="text-micro">{formatRelativeTime(m.created_at)}</span>
                     {m.is_edited && !m.is_deleted && <span className="text-micro">· معدّلة</span>}
                     {mine && !m.is_deleted && m.id > 0 && (
-                      <CheckRead className={`h-3.5 w-3.5 ${m.is_read ? "text-white" : "text-white/50"}`} />
+                      <AppIcons.checkRead className={`h-3.5 w-3.5 ${m.is_read ? "text-white" : "text-white/50"}`} />
                     )}
                   </div>
                 </div>
@@ -544,7 +544,7 @@ export default function ChatThreadPage() {
               aria-label="إرفاق ملف"
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-primary transition-colors hover:bg-primary-50"
             >
-              <Paperclip className="h-5 w-5" />
+              <AppIcons.paperclip className="h-5 w-5" />
             </button>
             <textarea
               value={body}
@@ -563,7 +563,7 @@ export default function ChatThreadPage() {
         <VoiceRecorder onSend={handleVoiceSend} onRecordingChange={setIsRecording} />
         {!isRecording && (
           <Button size="icon" onClick={sendMessage} loading={sending} disabled={!body.trim()} aria-label="إرسال">
-            {!sending && <Plain className="h-5 w-5" />}
+            {!sending && <AppIcons.plain className="h-5 w-5" />}
           </Button>
         )}
       </div>

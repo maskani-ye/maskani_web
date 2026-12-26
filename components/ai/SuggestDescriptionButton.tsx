@@ -12,7 +12,7 @@ import { useState } from "react";
 import { api, getErrorMessage } from "@/lib/api";
 import { endpoints as ep } from "@/lib/endpoints";
 import { toast } from "sonner";
-import { MagicStick, Refresh } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 type Kind = "property" | "service" | "request" | "job";
 
@@ -65,9 +65,9 @@ export function SuggestDescriptionButton({
       }
     >
       {loading ? (
-        <Refresh className="h-3.5 w-3.5 animate-spin" />
+        <AppIcons.refresh className="h-3.5 w-3.5 animate-spin" />
       ) : (
-        <MagicStick className="h-3.5 w-3.5" />
+        <AppIcons.magicStick className="h-3.5 w-3.5" />
       )}
       {loading ? "جارٍ الاقتراح…" : "اقتراح وصف بالذكاء الاصطناعي"}
     </button>

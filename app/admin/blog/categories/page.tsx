@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Dialog } from "@/components/ui/Dialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { HashtagSquare, AddCircle, TrashBinMinimalistic, Pen, AltArrowRight } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 
 interface Category {
@@ -104,12 +104,12 @@ export default function AdminBlogCategoriesPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-1 text-body text-muted">
         <Link href="/admin/blog" className="hover:text-primary">المدونة</Link>
-        <AltArrowRight className="h-3.5 w-3.5" />
+        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
         <span className="text-muted-600">التصنيفات</span>
       </div>
 
-      <PageHeader icon={<HashtagSquare />} title="تصنيفات المدونة" subtitle={`${items.length.toLocaleString(NUMERIC_LOCALE)} تصنيف`}
-        actions={<Button onClick={openNew}><AddCircle className="h-4 w-4" /> تصنيف جديد</Button>} />
+      <PageHeader icon={<AppIcons.hashtagSquare />} title="تصنيفات المدونة" subtitle={`${items.length.toLocaleString(NUMERIC_LOCALE)} تصنيف`}
+        actions={<Button onClick={openNew}><AppIcons.addCircle className="h-4 w-4" /> تصنيف جديد</Button>} />
 
       <div className="bg-white rounded-2xl shadow-e2 overflow-hidden">
         {loading ? (
@@ -118,7 +118,7 @@ export default function AdminBlogCategoriesPage() {
           </div>
         ) : items.length === 0 ? (
           <div className="py-16 text-center text-muted">
-            <HashtagSquare className="h-12 w-12 mx-auto mb-3 opacity-30" />
+            <AppIcons.hashtagSquare className="h-12 w-12 mx-auto mb-3 opacity-30" />
             <p>لا تصنيفات بعد — أنشئ أول تصنيف</p>
           </div>
         ) : (
@@ -143,10 +143,10 @@ export default function AdminBlogCategoriesPage() {
                     {c.is_active ? "مفعّل" : "معطّل"}
                   </button>
                   <button onClick={() => openEdit(c)} title="تعديل" className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center">
-                    <Pen className="h-4 w-4 text-muted-500" />
+                    <AppIcons.pen className="h-4 w-4 text-muted-500" />
                   </button>
                   <button onClick={() => setDeleteTarget(c)} title="حذف" className="w-9 h-9 rounded-lg bg-danger-50 hover:bg-danger-100 flex items-center justify-center">
-                    <TrashBinMinimalistic className="h-4 w-4 text-danger-500" />
+                    <AppIcons.trashBinMinimalistic className="h-4 w-4 text-danger-500" />
                   </button>
                 </div>
               </div>
@@ -184,7 +184,7 @@ export default function AdminBlogCategoriesPage() {
         </div>
       </Dialog>
 
-      <ConfirmDialog open={!!deleteTarget} icon={<TrashBinMinimalistic className="h-6 w-6 text-danger-500" />}
+      <ConfirmDialog open={!!deleteTarget} icon={<AppIcons.trashBinMinimalistic className="h-6 w-6 text-danger-500" />}
         title="حذف التصنيف؟"
         message={deleteTarget ? `«${deleteTarget.name}»${deleteTarget.articles_count > 0 ? ` — يحتوي ${deleteTarget.articles_count} مقالاً، لن يُحذف حتى تنقلها.` : " — لا يمكن التراجع."}` : ""}
         variant="danger" confirmLabel="حذف" loading={busy}

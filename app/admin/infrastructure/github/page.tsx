@@ -6,7 +6,7 @@ import { ServiceShell, type ServiceData } from "@/components/admin/ServiceShell"
 import {
   Gauge, Metric, MetricGrid, Note, Panel, StatePill, Table, formatNumber, timeAgo,
 } from "@/components/admin/service-metrics";
-import { CodeSquare } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface Run {
   name: string; status: string; conclusion: string | null;
@@ -22,7 +22,7 @@ interface Gh extends ServiceData {
 
 export default function GithubPage() {
   return (
-    <ServiceShell<Gh> serviceKey="github" icon={CodeSquare}>
+    <ServiceShell<Gh> serviceKey="github" icon={AppIcons.codeSquare}>
       {(d) => (
         <>
           <MetricGrid>

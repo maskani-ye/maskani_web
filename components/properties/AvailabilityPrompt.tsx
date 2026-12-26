@@ -4,7 +4,8 @@ import { useState } from "react";
 import { api, getErrorMessage } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
 import { Button } from "@/components/ui/Button";
-import { CheckCircle, ClockCircle } from "@solar-icons/react";
+import { Panel, PanelTitle } from "@/components/layout/PageShell";
+import { countText } from "@/lib/utils";
 import { toast } from "sonner";
 
 /** «هل ما زال متاحًا؟» — يظهر لصاحب العقار حين يقترب انتهاء العرض.
@@ -35,7 +36,7 @@ export function AvailabilityPrompt({
     setBusy("confirm");
     try {
       await api.post(endpoints.confirmPropertyAvailability(propertyId));
-      toast.success("شكرًا — تم تأكيد توفّر العقار");
+      toast.success("أُكّد توفّر العقار");
       setDone(true);
       onDone?.();
     } catch (err) {
@@ -49,7 +50,7 @@ export function AvailabilityPrompt({
     setBusy("sold");
     try {
       await api.patch(endpoints.propertyStatus(propertyId), { status: "sold_rented" });
-      toast.success("تم تعليم العقار كمباع / مؤجَّر");
+      toast.success("سُجّل أن العقار بيع أو أُجّر");
       setDone(true);
       onDone?.();
     } catch (err) {
@@ -60,24 +61,14 @@ export function AvailabilityPrompt({
   };
 
   return (
-    <div className="bg-gold/10 border border-gold/30 rounded-2xl p-4 mb-4">
-      <p className="flex items-center gap-2 font-bold text-ink text-body">
-        <ClockCircle className="h-4 w-4 text-gold" />
-        هل ما زال هذا العقار متاحًا؟
-      </p>
-      <p className="text-caption text-muted-600 mt-1 mb-3">
-        {daysLeft > 0
-          ? `ينتهي عرضه خلال ${daysLeft} يوم. أكّد توفّره ليبقى ظاهرًا للباحثين.`
-          : "انتهى عرضه. أكّد توفّره ليعود للظهور."}
-      </p>
-      <div className="flex gap-2">
-        <Button onClick={confirm} loading={busy === "confirm"} disabled={busy !== null}>
-          <CheckCircle className="h-4 w-4" /> نعم، ما زال متاحًا
-        </Button>
-        <Button variant="outline" onClick={markSold} loading={busy === "sold"} disabled={busy !== null}>
-          تم البيع / التأجير
-        </Button>
+    <Panel className="flex flex-col">
+      <PanelTitle note={daysLeft > 0 ? `ينتهي عرضه خلال ${countText(daysLeft, ["يوم واحد", "يومين", "أيام", "يومًا"])}. أكّد توفّره ليبقى ظاهرًا.` : "انتهى عرضه. أكّد توفّره ليعود للظهور."}>
+        هل ما زال العقار متاحًا؟
+      </PanelTitle>
+      <div className="mt-auto flex flex-wrap gap-2.5 pt-5">
+        <Button variant="gold" onClick={confirm} loading={busy === "confirm"} disabled={busy !== null}>نعم، ما زال متاحًا</Button>
+        <Button variant="soft" onClick={markSold} loading={busy === "sold"} disabled={busy !== null}>بيع أو أُجّر</Button>
       </div>
-    </div>
+    </Panel>
   );
 }

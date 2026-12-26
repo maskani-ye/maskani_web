@@ -7,7 +7,7 @@
 // (مقاطع webm من MediaRecorder قد تُبلغ مدّة Infinity قبل البحث).
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { formatClock } from "@/lib/chatAttachments";
 
 interface AudioPlayerProps {
@@ -80,7 +80,7 @@ export function AudioPlayer({ src, durationMs, mine }: AudioPlayerProps) {
         aria-label={playing ? "إيقاف مؤقت" : "تشغيل"}
         className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center transition-colors ${btn}`}
       >
-        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        {playing ? <AppIcons.pause className="h-4 w-4" /> : <AppIcons.play className="h-4 w-4" />}
       </button>
       <div className="flex-1 min-w-0">
         <div className="relative h-1.5 flex items-center">

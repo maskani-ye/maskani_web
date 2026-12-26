@@ -13,7 +13,7 @@ import type { Property, PaginatedResponse } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { toast } from "sonner";
-import { Heart, Buildings2, MapPoint, TrashBinTrash } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface FavoriteItem {
   id: number;
@@ -66,7 +66,7 @@ export default function FavoritesPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <PageHeader icon={<Heart />} title="المفضّلة" subtitle={`${total} عقار`} />
+        <PageHeader icon={<AppIcons.heart />} title="المفضّلة" subtitle={`${total} عقار`} />
       </div>
 
       {loading ? (
@@ -77,7 +77,7 @@ export default function FavoritesPage() {
         </div>
       ) : favorites.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-muted">
-          <Heart className="h-10 w-10 mb-3 opacity-30" />
+          <AppIcons.heart className="h-10 w-10 mb-3 opacity-30" />
           <p className="text-body mb-4">لا توجد عقارات في المفضّلة</p>
           <Button onClick={() => router.push("/properties")} variant="outline" size="sm">تصفّح العقارات</Button>
         </div>

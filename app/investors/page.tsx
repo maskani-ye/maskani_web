@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { fetchRetry } from "@/lib/fetchRetry";
 import { formatNumber } from "@/lib/utils";
-import { Buildings3, Global, ChartSquare, Phone, InfoCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 /**
  * صفحة المستثمرين — تعريفٌ ودعوة تواصل، **لا عرض استثمار**.
@@ -91,7 +91,7 @@ export default async function InvestorsPage() {
       {/* ① أرقام حيّة — تُقرأ من المنصّة عند كل تحديث للصفحة */}
       <section>
         <h2 className="text-h3 font-bold text-ink mb-1 flex items-center gap-2">
-          <Buildings3 className="h-5 w-5 text-primary" /> أرقام المنصّة الآن
+          <AppIcons.buildings3 className="h-5 w-5 text-primary" /> أرقام المنصّة الآن
         </h2>
         <p className="text-caption text-muted-500 mb-4">
           تُقرأ مباشرةً من قاعدة بيانات المنصّة، فهي صحيحة لحظة قراءتك.
@@ -107,7 +107,7 @@ export default async function InvestorsPage() {
       {/* ② أرقام مقيسة — بتاريخها */}
       <section>
         <h2 className="text-h3 font-bold text-ink mb-1 flex items-center gap-2">
-          <ChartSquare className="h-5 w-5 text-primary" /> الظهور في البحث
+          <AppIcons.chartSquare className="h-5 w-5 text-primary" /> الظهور في البحث
         </h2>
         <p className="text-caption text-muted-500 mb-4">
           مقيسة من Google Search Console — آخر ثلاثين يوماً حتى {MEASURED_ON}.
@@ -123,7 +123,7 @@ export default async function InvestorsPage() {
       {/* ③ ما بُني */}
       <section>
         <h2 className="text-h3 font-bold text-ink mb-3 flex items-center gap-2">
-          <Global className="h-5 w-5 text-primary" /> ما بُني حتى الآن
+          <AppIcons.global className="h-5 w-5 text-primary" /> ما بُني حتى الآن
         </h2>
         <ul className="space-y-2 text-body text-muted-600 leading-relaxed">
           <li>• موقع ويب وتطبيقا أندرويد (للمستخدمين وللإدارة) ولوحة تحكّم كاملة.</li>
@@ -137,7 +137,7 @@ export default async function InvestorsPage() {
       {/* ④ الصدق الذي يحمي الطرفين */}
       <section className="rounded-2xl border border-gold/30 bg-gold/5 p-5">
         <h2 className="text-h3 font-bold text-ink mb-3 flex items-center gap-2">
-          <InfoCircle className="h-5 w-5 text-gold-700" /> ما لم يتحقّق بعد
+          <AppIcons.infoCircle className="h-5 w-5 text-gold-700" /> ما لم يتحقّق بعد
         </h2>
         <ul className="space-y-2 text-body text-muted-700 leading-relaxed">
           <li>
@@ -161,7 +161,7 @@ export default async function InvestorsPage() {
       {/* ⑤ التواصل */}
       <section>
         <h2 className="text-h3 font-bold text-ink mb-3 flex items-center gap-2">
-          <Phone className="h-5 w-5 text-primary" /> للتواصل
+          <AppIcons.phone className="h-5 w-5 text-primary" /> للتواصل
         </h2>
         <p className="text-body text-muted-600 leading-relaxed mb-4">
           للاستفسار أو طلب لقاء، تواصل مع الفريق مباشرةً. أيّ ترتيبٍ ماليّ

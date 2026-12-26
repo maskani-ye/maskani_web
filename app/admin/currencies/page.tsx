@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { toast } from "sonner";
-import { Dollar, Refresh, AddCircle, ClockCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 /**
  * إدارة العملات وأسعار صرفها.
@@ -140,12 +140,12 @@ export default function AdminCurrenciesPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       <PageHeader
-        icon={<Dollar />}
+        icon={<AppIcons.dollar />}
         title="العملات وأسعار الصرف"
         subtitle="القيمة المرجعية لكل مقارنة سعرية في المنصّة"
         actions={
           <Button variant="outline" size="sm" onClick={load} loading={loading}>
-            <Refresh className="h-4 w-4" /> تحديث
+            <AppIcons.refresh className="h-4 w-4" /> تحديث
           </Button>
         }
       />
@@ -158,7 +158,7 @@ export default function AdminCurrenciesPage() {
           : "bg-danger-50/60 border-danger-200"
       }`}>
         <div className="flex items-start gap-3">
-          <ClockCircle className={`h-5 w-5 shrink-0 mt-0.5 ${
+          <AppIcons.clockCircle className={`h-5 w-5 shrink-0 mt-0.5 ${
             job === null ? "text-muted" : job.ok ? "text-success-600" : "text-danger-600"
           }`} />
           <div className="min-w-0 flex-1">
@@ -261,7 +261,7 @@ export default function AdminCurrenciesPage() {
                       onClick={() => fetchRate(r)}
                       title="جلب سعر السوق الآن"
                     >
-                      <Refresh className="h-3.5 w-3.5" /> جلب
+                      <AppIcons.refresh className="h-3.5 w-3.5" /> جلب
                     </Button>
                     <Button
                       size="sm"
@@ -286,7 +286,7 @@ export default function AdminCurrenciesPage() {
 
       <Card className="p-5">
         <h2 className="text-body font-bold text-ink mb-3 flex items-center gap-2">
-          <AddCircle className="h-4 w-4 text-primary" /> إضافة عملة
+          <AppIcons.addCircle className="h-4 w-4 text-primary" /> إضافة عملة
         </h2>
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-32">

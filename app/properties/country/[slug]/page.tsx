@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { fetchRetry } from "@/lib/fetchRetry";
-import { MarketLink } from "@/components/nav/MarketLink";
 import { notFound } from "next/navigation";
 import Link from "@/components/nav/MarketLink";
 import { JsonLd } from "@/components/JsonLd";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { breadcrumbList, itemList, citySlug, SITE_URL } from "@/lib/seo";
 import { PropertyCard } from "@/components/properties/PropertyCard";
+import { CityCard } from "@/components/cards/CityCard";
+import { Grid, PageShell, Section } from "@/components/layout/PageShell";
+import { countryCities, marketPath } from "@/lib/markets";
+import { countText } from "@/lib/utils";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "https://api.maskani.homes/api/v1";
 
@@ -15,6 +17,7 @@ interface CityRow {
   name_ar: string;
   name_en: string;
   image?: string | null;
+  properties_count?: number;
 }
 
 interface CountryRow {
@@ -94,15 +97,13 @@ async function getCountryProperties(
   }
 }
 
-async function countOf(path: string, code: string): Promise<number> {
+/** مدن الدولة بأعداد عقاراتها: القائمة المضمّنة في الدولة تأتي بلا أعداد. */
+async function getCities(code: string): Promise<CityRow[]> {
   try {
-    const res = await fetch(`${API}/${path}/?country=${code}&limit=1`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return 0;
-    return (await res.json()).count ?? 0;
+    const res = await fetch(`${API}/cities/?country=${code}&limit=1000`, { next: { revalidate: 3600 } });
+    return res.ok ? (await res.json()).results ?? [] : [];
   } catch {
-    return 0;
+    return [];
   }
 }
 
@@ -184,6 +185,14 @@ export async function generateMetadata(
   };
 }
 
+type Forms = [string, string, string, string];
+const LISTINGS: Forms = ["عقار واحد معروض", "عقاران معروضان", "عقارات معروضة", "عقارًا معروضًا"];
+const SHORT: Forms = ["عقار واحد", "عقاران", "عقارات", "عقارًا"];
+const MONEY: Record<string, string> = { ye: "بالريال", sa: "بالريال", om: "بالريال", jo: "بالدينار", iq: "بالدينار", eg: "بالجنيه" };
+/** ثلاث كبيرة وصفّان من ثمان: لا خانة فارغة على أي عرض. */
+const BIG = 3;
+const SHAPES = BIG + 16;
+
 export default async function CountryLandingPage(
   { params }: { params: Promise<{ slug: string }> },
 ) {
@@ -191,113 +200,52 @@ export default async function CountryLandingPage(
   const country = await resolveCountry(slug);
   if (!country) notFound();
 
-  const cities = country.cities ?? [];
-  const [{ items, count }, servicesCount, requestsCount] = await Promise.all([
-    getCountryProperties(country.code),
-    countOf("services", country.code),
-    countOf("requests", country.code),
-  ]);
-
-  const stats = [
-    { label: "عقار منشور", value: count },
-    { label: "مزوّد خدمة", value: servicesCount },
-    { label: "طلب عقاري", value: requestsCount },
-    { label: "مدينة ومحافظة", value: cities.length },
-  ];
+  const market = country.code.toLowerCase();
+  const [{ items, count }, cities] = await Promise.all([getCountryProperties(country.code), getCities(country.code)]);
+  // المدن التي فيها عقارات أولاً، ثم بترتيب السوق.
+  const all = countryCities(cities.length ? cities : country.cities ?? [], market);
+  const pictured = [...all.filter((c) => c.image), ...all.filter((c) => !c.image)];
+  const shapes = pictured.slice(0, SHAPES), rest = pictured.slice(SHAPES);
+  const active = all.filter((c) => c.properties_count).slice(0, 3).map((c) => c.name_ar);
+  const href = (c: CityRow) => `/properties/city/${citySlug(c.name_en)}`;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <JsonLd
-        data={breadcrumbList([
-          { name: "الرئيسية", path: "/" },
-          { name: "العقارات", path: "/properties" },
-          { name: `عقارات ${country.name_ar}`, path: `/properties/country/${slug}` },
-        ])}
-      />
-      {items.length > 0 && (
-        <JsonLd
-          data={itemList(
-            `عقارات في ${country.name_ar}`,
-            items.map((l) => `/properties/${l.id}`),
-          )}
-        />
-      )}
-      <Breadcrumbs
-        items={[
-          { name: "الرئيسية", href: "/" },
-          { name: "العقارات", href: "/properties" },
-          { name: `عقارات ${country.name_ar}` },
-        ]}
-      />
+    <PageShell
+      title={`عقارات ${country.name_ar}`}
+      lead={count > 0
+        ? `${countText(count, LISTINGS)} الآن${active.length ? ` في ${active.join(" و")}` : ""}، والأسعار ${MONEY[market] ?? ""} كما كتبها أصحابها.`
+        : `اختر مدينتك في ${country.name_ar}، وكن أول من يعرض عقاره فيها.`}
+      crumbs={[{ label: "الرئيسية", href: `/${market}` }, { label: country.name_ar }]}
+    >
+      <JsonLd key="crumbs" data={breadcrumbList([
+        { name: "الرئيسية", path: "/" },
+        { name: "العقارات", path: "/properties" },
+        { name: `عقارات ${country.name_ar}`, path: `/properties/country/${slug}` },
+      ])} />
+      {items.length > 0 && <JsonLd key="list" data={itemList(`عقارات في ${country.name_ar}`, items.map((l) => `/properties/${l.id}`))} />}
 
-      <header className="mb-8">
-        <h1 className="text-h2 sm:text-h1 font-bold text-ink flex items-center gap-2">
-          <span aria-hidden>{country.flag_emoji}</span>
-          عقارات {country.name_ar}
-        </h1>
-        <p className="text-muted-600 mt-3 leading-relaxed max-w-3xl">
-          سوق العقارات في {country.name_ar} على منصّة مسكني: شقق وفلل وأراضٍ ومحلات تجارية
-          للبيع والإيجار في {cities.slice(0, 4).map((c) => c.name_ar).join("، ")}
-          {cities.length > 4 ? " وبقية المدن" : ""}، مع الأسعار والصور والموقع على الخريطة،
-          وخدمات عقارية موثوقة، وتواصل مباشر مع أصحاب العقارات.
-        </p>
-        <div className="flex flex-wrap gap-2 mt-5">
-          <MarketLink             href="/properties"
-            className="rounded-xl bg-primary text-white px-5 py-2.5 text-body font-semibold hover:bg-primary/90 transition-colors"
-          >
-            تصفّح كل العقارات
-          </MarketLink>
-          <MarketLink             href="/services"
-            className="rounded-xl border border-muted-200 px-5 py-2.5 text-body font-semibold text-ink hover:border-primary/40 transition-colors"
-          >
-            خدمات عقارية في {country.name_ar}
-          </MarketLink>
-        </div>
-      </header>
-
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl bg-white card-shadow p-4 text-center">
-            <p className="text-h2 font-extrabold text-primary tabular-nums">{s.value}</p>
-            <p className="text-caption text-muted-500 mt-1">{s.label}</p>
-          </div>
+      <div key="cities" className="grid grid-cols-2 gap-x-3 gap-y-4.5 md:grid-cols-12 md:gap-x-4 md:gap-y-5.5 lg:grid-cols-24">
+        {shapes.map((c, i) => (
+          <CityCard key={c.id} city={c} href={href(c)} note={c.properties_count ? countText(c.properties_count, SHORT) : undefined}
+            size={i < BIG ? "big" : "small"} className={i < BIG ? "max-md:first:col-span-2 md:col-span-4 lg:col-span-8" : "md:col-span-3"} />
         ))}
-      </section>
+      </div>
 
-      {cities.length > 0 && (
-        <section className="mb-10">
-          <h2 className="text-h3 font-bold text-ink mb-3">
-            العقارات حسب المدينة في {country.name_ar}
-          </h2>
-          {/* روابط داخلية لكل مدينة — هي طريق الزاحف إلى الطبقة الأعمق. */}
-          <div className="flex flex-wrap gap-2">
-            {cities.map((c) => (
-              <Link
-                key={c.id}
-                href={`/properties/city/${citySlug(c.name_en)}`}
-                className="rounded-xl border border-muted-200 bg-white px-4 py-2 text-body text-muted-700 hover:border-primary/40 hover:text-primary transition-colors"
-              >
-                عقارات {c.name_ar}
-              </Link>
-            ))}
-          </div>
-        </section>
+      {rest.length > 0 && (
+        <div key="rest" className="flex flex-wrap items-center gap-2">
+          <h2 className="me-2 text-body font-bold text-textPrimary">بقية المدن</h2>
+          {rest.map((c) => (
+            <Link key={c.id} href={href(c)} className="inline-flex min-h-11 items-center rounded-full border border-divider bg-surface px-4 text-body font-semibold text-textPrimary transition-colors hover:border-primary hover:text-primary">{c.name_ar}</Link>
+          ))}
+        </div>
       )}
 
-      <section>
-        <h2 className="text-h3 font-bold text-ink mb-3">أحدث العقارات في {country.name_ar}</h2>
-        {items.length === 0 ? (
-          <div className="rounded-2xl border border-muted-200 bg-white py-16 text-center text-muted-500">
-            لا توجد عقارات في {country.name_ar} بعد — كن أوّل من ينشر عقاراً هنا.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.map((l) => (
-              <PropertyCard key={l.id} property={l} />
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
+      {items.length > 0 && (
+        <Section key="latest" title="أحدث العقارات" href={marketPath(market, "properties")} linkLabel="كل العقارات">
+          <Grid cols={4}>{items.slice(0, items.length >= 4 ? 4 : items.length).map((l) => <PropertyCard key={l.id} property={l} />)}</Grid>
+        </Section>
+      )}
+
+    </PageShell>
   );
 }

@@ -9,7 +9,7 @@ import { endpoints as ep } from "@/lib/endpoints";
 import { useHelpdeskSocket } from "@/hooks/useHelpdeskSocket";
 import { HelpAssistant } from "@/components/ai/HelpAssistant";
 import { HelpdeskMessageRow, TypingDots, type HdMessage, type HdBtn, type Envelope } from "@/components/helpdesk/HelpdeskChat";
-import { HeadphonesRound, Refresh, Plain } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 
 export default function HelpPage() {
@@ -77,7 +77,7 @@ export default function HelpPage() {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 bg-primary/10 rounded-2xl flex items-center justify-center">
-            <HeadphonesRound weight="Bold" className="h-5 w-5 text-primary" />
+            <AppIcons.headphonesRound weight="Bold" className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h1 className="text-h3 font-bold text-ink">مركز المساعدة</h1>
@@ -86,7 +86,7 @@ export default function HelpPage() {
         </div>
         <button onClick={() => send({ type: "restart" })} title="إعادة البدء"
           className="text-muted hover:text-primary p-2 rounded-lg hover:bg-primary/5">
-          <Refresh className="h-5 w-5" />
+          <AppIcons.refresh className="h-5 w-5" />
         </button>
       </div>
 
@@ -115,7 +115,7 @@ export default function HelpPage() {
             className="flex-1 bg-transparent outline-none text-body px-3 text-ink placeholder:text-muted" />
           <button onClick={sendText} disabled={busy || !text.trim()}
             className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center disabled:opacity-40 hover:bg-primary/90">
-            <Plain className="h-4 w-4 -scale-x-100" />
+            <AppIcons.plain className="h-4 w-4 -scale-x-100" />
           </button>
         </div>
       </div>

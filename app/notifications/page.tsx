@@ -10,7 +10,7 @@ import type { Notification, PaginatedResponse } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { toast } from "sonner";
-import { Bell, CheckCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 const PREF_CATEGORIES: { key: string; label: string }[] = [
   { key: "messages", label: "الرسائل" },
@@ -159,12 +159,12 @@ export default function NotificationsPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <PageHeader icon={<Bell />} title="الإشعارات"
+        <PageHeader icon={<AppIcons.bell />} title="الإشعارات"
           subtitle={unread > 0 ? `${unread} غير مقروء` : undefined}
           actions={<>
             {unread > 0 && (
               <Button onClick={markAllRead} variant="outline" size="sm">
-                <CheckCircle className="h-4 w-4" /> تعليم الكل مقروء
+                <AppIcons.checkCircle className="h-4 w-4" /> تعليم الكل مقروء
               </Button>
             )}
             <Button onClick={openPrefs} variant="ghost" size="sm">التفضيلات</Button>
@@ -235,7 +235,7 @@ export default function NotificationsPage() {
           </div>
         ) : notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-muted">
-            <Bell className="h-10 w-10 mb-3 opacity-30" />
+            <AppIcons.bell className="h-10 w-10 mb-3 opacity-30" />
             <p className="text-body">لا توجد إشعارات</p>
           </div>
         ) : (

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { api, getErrorMessage } from "@/lib/api";
 import { endpoints as ep } from "@/lib/endpoints";
 import { toast } from "sonner";
-import { Stars, Refresh, CloseCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface ChatMsg { body: string; sender: number; is_deleted?: boolean }
 
@@ -60,7 +60,7 @@ export function ChatSuggestions({
             </button>
           ))}
           <button type="button" onClick={() => setSuggestions([])} aria-label="إغلاق" className="text-muted hover:text-muted-600">
-            <CloseCircle className="h-4 w-4" />
+            <AppIcons.closeCircle className="h-4 w-4" />
           </button>
         </div>
       )}
@@ -70,7 +70,7 @@ export function ChatSuggestions({
         disabled={loading}
         className="inline-flex items-center gap-1.5 rounded-lg bg-gold/10 text-gold-700 px-3 py-1 text-caption font-semibold hover:bg-gold/20 transition-colors disabled:opacity-60"
       >
-        {loading ? <Refresh className="h-3.5 w-3.5 animate-spin" /> : <Stars className="h-3.5 w-3.5" />}
+        {loading ? <AppIcons.refresh className="h-3.5 w-3.5 animate-spin" /> : <AppIcons.stars className="h-3.5 w-3.5" />}
         {loading ? "جارٍ الاقتراح…" : "اقتراح ردّ"}
       </button>
     </div>

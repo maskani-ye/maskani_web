@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { toast } from "sonner";
-import { Bell, CloseCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface NotificationTemplate {
   id: number;
@@ -96,7 +96,7 @@ export default function AdminNotificationTemplatesPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       <div className="mb-6">
-        <PageHeader icon={<Bell />} title="قوالب الإشعارات"
+        <PageHeader icon={<AppIcons.bell />} title="قوالب الإشعارات"
           subtitle="عنوان ونصّ كل نوع إشعار — المتغيّرات بين الأقواس تُحقن تلقائياً عند الإرسال" />
       </div>
 
@@ -219,7 +219,7 @@ function Modal({
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-bold text-ink text-h3">{title}</h2>
           <button onClick={onClose} className="text-muted hover:text-muted-600">
-            <CloseCircle className="h-5 w-5" />
+            <AppIcons.closeCircle className="h-5 w-5" />
           </button>
         </div>
         {children}

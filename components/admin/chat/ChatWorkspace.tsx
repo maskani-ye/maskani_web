@@ -11,7 +11,7 @@
  */
 import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { Plain } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── الشبكة ──────────────────────────────────────────────────────────────────
 
@@ -173,7 +173,7 @@ export function ChatComposer({
           className="flex-1 border border-muted-200 rounded-xl px-3 py-2 text-body resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
         <Button size="icon" loading={sending} onClick={onSend} disabled={!value.trim()}>
-          <Plain className="h-5 w-5" />
+          <AppIcons.plain className="h-5 w-5" />
         </Button>
       </div>
       {hint && <p className="text-micro text-muted mt-1.5">{hint}</p>}

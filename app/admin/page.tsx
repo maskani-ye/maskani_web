@@ -7,13 +7,8 @@ import { useRouter } from "next/navigation";
 import { api, getErrorMessage } from "@/lib/api";
 import { endpoints as ep } from "@/lib/endpoints";
 import { useAuth } from "@/context/AuthContext";
-import {
-  UsersGroupRounded, Buildings2, ShieldWarning, PenNewSquare,
-  Eye, GraphNewUp, Bell, CheckCircle, MapPoint, AltArrowUp,
-  DangerTriangle, Refresh, ChartSquare, ChatRoundDots, ShieldCheck,
-  Letter, UserCross, Routing,
-  Case,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors, AppLightColors } from "@/lib/core/themes/app_colors";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip,
   PieChart, Pie, Cell, LineChart, Line, CartesianGrid,
@@ -25,7 +20,6 @@ import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
-import { brand, chartPalette } from "@/lib/theme";
 import { toast } from "sonner";
 
 // ─── Types (تطابق 1:1 مع GET /admin/stats/) ─────────────────────────────────
@@ -58,7 +52,7 @@ interface AdminStats {
   daily_users: { day: string; count: number }[];
 }
 
-const COLORS = [...chartPalette];
+const COLORS = [...AppColors.chart];
 
 const roleLabels: Record<string, string> = { user: "مستخدم", admin: "مشرف" };
 const offerLabels: Record<string, string> = {
@@ -157,12 +151,12 @@ export default function AdminDashboardPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         <Card className="flex flex-col items-center text-center py-16">
           <span className="w-14 h-14 rounded-2xl bg-danger-50 flex items-center justify-center mb-4">
-            <DangerTriangle className="h-7 w-7 text-danger-600" />
+            <AppIcons.dangerTriangle className="h-7 w-7 text-danger-600" />
           </span>
           <h2 className="text-h3 font-bold text-ink mb-1">تعذّر تحميل الإحصائيات</h2>
           <p className="text-body text-muted-500 mb-6 max-w-sm">{error}</p>
           <Button variant="primary" onClick={fetchStats}>
-            <Refresh className="h-4 w-4" /> إعادة المحاولة
+            <AppIcons.refresh className="h-4 w-4" /> إعادة المحاولة
           </Button>
         </Card>
       </div>
@@ -175,7 +169,7 @@ export default function AdminDashboardPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         <Card>
           <EmptyState
-            icon={asIcon(ChartSquare)}
+            icon={asIcon(AppIcons.chartSquare)}
             title="لا توجد بيانات بعد"
             message="ستظهر الإحصائيات هنا فور تسجيل المستخدمين وإضافة العقارات."
           />
@@ -186,17 +180,17 @@ export default function AdminDashboardPage() {
 
   // ── KPIs ─────────────────────────────────────────────────────────────────────
   const kpis = [
-    { label: "إجمالي المستخدمين", value: stats.users_count,   icon: UsersGroupRounded,
+    { label: "إجمالي المستخدمين", value: stats.users_count,   icon: AppIcons.usersGroupRounded,
       trend: { value: `+${stats.new_users_7d}`, direction: "up" as const }, sub: "هذا الأسبوع" },
-    { label: "العقارات النشطة",  value: stats.properties_count, icon: Buildings2,
+    { label: "العقارات النشطة",  value: stats.properties_count, icon: AppIcons.buildings2,
       trend: { value: `+${stats.new_properties_7d}`, direction: "up" as const }, sub: "هذا الأسبوع" },
-    { label: "بلاغات الاحتيال",   value: stats.fraud_count,    icon: ShieldWarning,
+    { label: "بلاغات الاحتيال",   value: stats.fraud_count,    icon: AppIcons.shieldWarning,
       trend: { value: `+${stats.new_fraud_7d}`, direction: "up" as const }, sub: "هذا الأسبوع" },
-    { label: "قيد المراجعة",      value: stats.pending_fraud,  icon: Eye,
+    { label: "قيد المراجعة",      value: stats.pending_fraud,  icon: AppIcons.eye,
       sub: `${stats.verified_fraud} موثّق • ${stats.rejected_fraud} مرفوض` },
-    { label: "طلبات عقارية",     value: stats.requests_count, icon: PenNewSquare },
-    { label: "طلبات الخدمة",      value: stats.service_requests_count, icon: Case },
-    { label: "مزودو الخدمة",      value: stats.services_count, icon: GraphNewUp },
+    { label: "طلبات عقارية",     value: stats.requests_count, icon: AppIcons.penNewSquare },
+    { label: "طلبات الخدمة",      value: stats.service_requests_count, icon: AppIcons.case },
+    { label: "مزودو الخدمة",      value: stats.services_count, icon: AppIcons.graphNewUp },
   ];
 
   // ── بيانات الرسوم (من الحقول الفعلية للـ API) ───────────────────────────────
@@ -211,17 +205,17 @@ export default function AdminDashboardPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-8 gap-3 flex-wrap">
-        <PageHeader icon={<GraphNewUp />} title="لوحة الإدارة"
+        <PageHeader icon={<AppIcons.graphNewUp />} title="لوحة الإدارة"
           subtitle={`مرحباً ${user?.full_name ?? ""}`} />
         <div className="flex items-center gap-2">
           <Link
             href="/admin/helpdesk/flow"
             className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2 text-body font-semibold text-primary transition-colors hover:bg-primary/10"
           >
-            <Routing className="h-4 w-4" /> تدفّق محادثات البوت
+            <AppIcons.routing className="h-4 w-4" /> تدفّق محادثات البوت
           </Link>
           <div className="text-caption bg-success-50 text-success-600 px-3 py-1.5 rounded-full flex items-center gap-1 font-medium">
-            <CheckCircle className="h-3.5 w-3.5" /> البيانات مباشرة من الخادم
+            <AppIcons.checkCircle className="h-3.5 w-3.5" /> البيانات مباشرة من الخادم
           </div>
         </div>
       </div>
@@ -242,35 +236,35 @@ export default function AdminDashboardPage() {
 
       {/* Secondary stats — تحليلات أعمق */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-        <StatCard label="المستخدمون النشطون" value={stats.active_users.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(CheckCircle)} />
-        <StatCard label="محظورون / معطّلون"  value={stats.inactive_users.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(UserCross)} />
-        <StatCard label="حسابات موثّقة"       value={stats.verified_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(ShieldCheck)} />
-        <StatCard label="مزودو الخدمة"        value={stats.service_providers_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(GraphNewUp)} sub="حساب مزوّد" />
-        <StatCard label="المحادثات"           value={stats.conversations_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(ChatRoundDots)} />
-        <StatCard label="الرسائل"             value={stats.messages_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(Letter)} />
+        <StatCard label="المستخدمون النشطون" value={stats.active_users.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.checkCircle)} />
+        <StatCard label="محظورون / معطّلون"  value={stats.inactive_users.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.userCross)} />
+        <StatCard label="حسابات موثّقة"       value={stats.verified_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.shieldCheck)} />
+        <StatCard label="مزودو الخدمة"        value={stats.service_providers_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.graphNewUp)} sub="حساب مزوّد" />
+        <StatCard label="المحادثات"           value={stats.conversations_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.chatRoundDots)} />
+        <StatCard label="الرسائل"             value={stats.messages_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.letter)} />
       </div>
 
       {/* Charts — Row 1 */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <ChartCard
           title="تسجيلات المستخدمين — آخر 30 يوم"
-          icon={AltArrowUp}
+          icon={AppIcons.altArrowUp}
           height={200}
           className="md:col-span-2"
           empty={dailyData.length === 0}
         >
           <LineChart data={dailyData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke={AppLightColors.divider} />
             <XAxis dataKey="name" tick={axisTick} />
             <YAxis tick={axisTick} allowDecimals={false} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Line type="monotone" dataKey="value" stroke={brand.primary} strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="value" stroke={AppColors.chart[0]} strokeWidth={2} dot={false} />
           </LineChart>
         </ChartCard>
 
         <ChartCard
           title="توزيع المستخدمين حسب الدور"
-          icon={UsersGroupRounded}
+          icon={AppIcons.usersGroupRounded}
           height={200}
           empty={rolesData.length === 0}
         >
@@ -292,7 +286,7 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <ChartCard
           title="العقارات حسب الحالة"
-          icon={Buildings2}
+          icon={AppIcons.buildings2}
           height={180}
           empty={statusData.length === 0}
         >
@@ -300,13 +294,13 @@ export default function AdminDashboardPage() {
             <XAxis dataKey="name" tick={axisTick} />
             <YAxis tick={axisTick} allowDecimals={false} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey="value" fill="#8B5CF6" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="value" fill={AppColors.chart[2]} radius={[6, 6, 0, 0]} />
           </BarChart>
         </ChartCard>
 
         <ChartCard
           title="العقارات حسب نوع العرض"
-          icon={Buildings2}
+          icon={AppIcons.buildings2}
           height={180}
           empty={offersData.length === 0}
         >
@@ -314,13 +308,13 @@ export default function AdminDashboardPage() {
             <XAxis type="number" tick={axisTick} allowDecimals={false} />
             <YAxis dataKey="name" type="category" tick={axisTick} width={80} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey="value" fill={brand.gold} radius={[0, 6, 6, 0]} />
+            <Bar dataKey="value" fill={AppColors.chart[1]} radius={[0, 6, 6, 0]} />
           </BarChart>
         </ChartCard>
 
         <ChartCard
           title="العقارات حسب نوع العقار"
-          icon={Buildings2}
+          icon={AppIcons.buildings2}
           height={180}
           empty={propertyData.length === 0}
         >
@@ -328,17 +322,17 @@ export default function AdminDashboardPage() {
             <XAxis dataKey="name" tick={axisTick} />
             <YAxis tick={axisTick} allowDecimals={false} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey="value" fill="#3B82F6" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="value" fill={AppColors.chart[2]} radius={[6, 6, 0, 0]} />
           </BarChart>
         </ChartCard>
 
         {/* أكثر المدن نشاطاً — قائمة أشرطة RTL (ليست recharts) */}
         <Card>
           <h3 className="font-bold text-ink mb-4 flex items-center gap-2">
-            <MapPoint className="h-4 w-4 text-primary" /> أكثر المدن نشاطاً
+            <AppIcons.mapPoint className="h-4 w-4 text-primary" /> أكثر المدن نشاطاً
           </h3>
           {citiesData.length === 0 ? (
-            <EmptyState icon={asIcon(MapPoint)} title="لا توجد مدن نشطة بعد" className="py-8" />
+            <EmptyState icon={asIcon(AppIcons.mapPoint)} title="لا توجد مدن نشطة بعد" className="py-8" />
           ) : (
             <div className="space-y-3">
               {citiesData.map((c, i) => (
@@ -368,7 +362,7 @@ export default function AdminDashboardPage() {
         {/* Pending Reports */}
         <Card>
           <h3 className="font-bold text-ink mb-3 flex items-center gap-2">
-            <ShieldWarning className="h-5 w-5 text-danger-500" /> إدارة البلاغات
+            <AppIcons.shieldWarning className="h-5 w-5 text-danger-500" /> إدارة البلاغات
           </h3>
           <div className="flex gap-2 mb-4">
             <div className="flex-1 text-center bg-warning-50 rounded-xl p-2">
@@ -392,7 +386,7 @@ export default function AdminDashboardPage() {
         {/* Cities */}
         <Card>
           <h3 className="font-bold text-ink mb-3 flex items-center gap-2">
-            <MapPoint className="h-5 w-5 text-primary" /> إدارة المدن والدول
+            <AppIcons.mapPoint className="h-5 w-5 text-primary" /> إدارة المدن والدول
           </h3>
           <p className="text-muted-500 text-body mb-4">إضافة وتعديل المدن والدول المتاحة في المنصة</p>
           <Button onClick={() => router.push("/admin/cities")} variant="outline" fullWidth>
@@ -403,7 +397,7 @@ export default function AdminDashboardPage() {
         {/* Users */}
         <Card>
           <h3 className="font-bold text-ink mb-3 flex items-center gap-2">
-            <UsersGroupRounded className="h-5 w-5 text-primary" /> إدارة المستخدمين
+            <AppIcons.usersGroupRounded className="h-5 w-5 text-primary" /> إدارة المستخدمين
           </h3>
           <p className="text-muted-500 text-body mb-4">عرض وتعديل وتوثيق وتعليق حسابات المستخدمين</p>
           <Button onClick={() => router.push("/admin/users")} variant="outline" fullWidth>
@@ -414,7 +408,7 @@ export default function AdminDashboardPage() {
         {/* Broadcast */}
         <Card>
           <h3 className="font-bold text-ink mb-3 flex items-center gap-2">
-            <Bell className="h-5 w-5 text-primary" /> إشعار جماعي
+            <AppIcons.bell className="h-5 w-5 text-primary" /> إشعار جماعي
           </h3>
           <div className="space-y-2">
             <input
@@ -440,7 +434,7 @@ export default function AdminDashboardPage() {
               <option value="admin">المشرفون</option>
             </select>
             <Button onClick={handleBroadcast} loading={sending} fullWidth>
-              <Bell className="h-4 w-4" /> إرسال
+              <AppIcons.bell className="h-4 w-4" /> إرسال
             </Button>
           </div>
         </Card>

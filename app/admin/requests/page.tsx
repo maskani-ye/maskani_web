@@ -10,11 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { toast } from "sonner";
-import {
-  ChatRound, Magnifer, CloseCircle, TrashBinTrash,
-  AltArrowLeft, AltArrowRight, MapPoint, Dollar,
-  CheckCircle, ClockCircle, Buildings2,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -169,7 +165,7 @@ export default function AdminRequestsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <PageHeader icon={<ChatRound />} title="طلبات عقارية"
+        <PageHeader icon={<AppIcons.chatRound />} title="طلبات عقارية"
           subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} طلب إجمالاً`} />
       </div>
 
@@ -180,10 +176,10 @@ export default function AdminRequestsPage() {
             placeholder="بحث باسم العميل أو الهاتف..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            startIcon={<Magnifer className="h-4 w-4" />}
+            startIcon={<AppIcons.magnifer className="h-4 w-4" />}
             endIcon={search ? (
               <button onClick={() => setSearch("")}>
-                <CloseCircle className="h-4 w-4 text-muted" />
+                <AppIcons.closeCircle className="h-4 w-4 text-muted" />
               </button>
             ) : undefined}
           />
@@ -234,7 +230,7 @@ export default function AdminRequestsPage() {
               </div>
             ) : requests.length === 0 ? (
               <div className="py-20 text-center text-muted">
-                <ChatRound className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                <AppIcons.chatRound className="h-12 w-12 mx-auto mb-3 opacity-30" />
                 <p>لا توجد طلبات</p>
               </div>
             ) : (
@@ -251,7 +247,7 @@ export default function AdminRequestsPage() {
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                       req.is_active ? "bg-primary/10" : "bg-muted-100"
                     }`}>
-                      <Buildings2 className={`h-5 w-5 ${req.is_active ? "text-primary" : "text-muted"}`} />
+                      <AppIcons.buildings2 className={`h-5 w-5 ${req.is_active ? "text-primary" : "text-muted"}`} />
                     </div>
 
                     {/* Info */}
@@ -266,15 +262,15 @@ export default function AdminRequestsPage() {
                       </div>
                       <div className="flex items-center gap-3 mt-1 text-caption text-muted-500">
                         <span className="flex items-center gap-1">
-                          <MapPoint className="h-3 w-3" /> {req.city_name}
+                          <AppIcons.mapPoint className="h-3 w-3" /> {req.city_name}
                         </span>
                         {budgetLabel(req) && (
                           <span className="flex items-center gap-1">
-                            <Dollar className="h-3 w-3" /> {budgetLabel(req)}
+                            <AppIcons.dollar className="h-3 w-3" /> {budgetLabel(req)}
                           </span>
                         )}
                         <span className="flex items-center gap-1">
-                          <ChatRound className="h-3 w-3" /> {req.offers_count} عرض
+                          <AppIcons.chatRound className="h-3 w-3" /> {req.offers_count} عرض
                         </span>
                         <span>{formatRelativeTime(req.created_at)}</span>
                       </div>
@@ -288,14 +284,14 @@ export default function AdminRequestsPage() {
                         className="p-1.5 rounded-lg hover:bg-muted-100 transition-colors"
                       >
                         {req.is_active
-                          ? <ClockCircle className="h-4 w-4 text-warning-500" />
-                          : <CheckCircle className="h-4 w-4 text-success-500" />}
+                          ? <AppIcons.clockCircle className="h-4 w-4 text-warning-500" />
+                          : <AppIcons.checkCircle className="h-4 w-4 text-success-500" />}
                       </button>
                       <button
                         onClick={() => setDeleteTarget(req)}
                         className="p-1.5 rounded-lg hover:bg-danger-50 transition-colors"
                       >
-                        <TrashBinTrash className="h-4 w-4 text-danger-500" />
+                        <AppIcons.trashBinTrash className="h-4 w-4 text-danger-500" />
                       </button>
                     </div>
                   </div>
@@ -316,14 +312,14 @@ export default function AdminRequestsPage() {
                   disabled={offset === 0}
                   onClick={() => fetchRequests(offset - LIMIT)}
                 >
-                  <AltArrowRight className="h-4 w-4" /> السابق
+                  <AppIcons.altArrowRight className="h-4 w-4" /> السابق
                 </Button>
                 <Button
                   variant="outline"
                   disabled={offset + LIMIT >= total}
                   onClick={() => fetchRequests(offset + LIMIT)}
                 >
-                  التالي <AltArrowLeft className="h-4 w-4" />
+                  التالي <AppIcons.altArrowLeft className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -340,7 +336,7 @@ export default function AdminRequestsPage() {
                   onClick={() => setSelected(null)}
                   className="p-1 rounded-lg hover:bg-muted-100"
                 >
-                  <CloseCircle className="h-4 w-4 text-muted" />
+                  <AppIcons.closeCircle className="h-4 w-4 text-muted" />
                 </button>
               </div>
 
@@ -365,23 +361,23 @@ export default function AdminRequestsPage() {
 
               {/* Location */}
               <div className="space-y-2 mb-4">
-                <_Row icon={<MapPoint className="h-3.5 w-3.5" />} label="المدينة" value={selected.city_name} />
+                <_Row icon={<AppIcons.mapPoint className="h-3.5 w-3.5" />} label="المدينة" value={selected.city_name} />
                 {selected.neighborhood && (
-                  <_Row icon={<MapPoint className="h-3.5 w-3.5" />} label="الحي" value={selected.neighborhood} />
+                  <_Row icon={<AppIcons.mapPoint className="h-3.5 w-3.5" />} label="الحي" value={selected.neighborhood} />
                 )}
                 {budgetLabel(selected) && (
-                  <_Row icon={<Dollar className="h-3.5 w-3.5" />} label="الميزانية" value={budgetLabel(selected)!} />
+                  <_Row icon={<AppIcons.dollar className="h-3.5 w-3.5" />} label="الميزانية" value={budgetLabel(selected)!} />
                 )}
                 {selected.rooms_needed && (
-                  <_Row icon={<Buildings2 className="h-3.5 w-3.5" />} label="الغرف" value={`${selected.rooms_needed} غرف`} />
+                  <_Row icon={<AppIcons.buildings2 className="h-3.5 w-3.5" />} label="الغرف" value={`${selected.rooms_needed} غرف`} />
                 )}
                 <_Row
-                  icon={<ClockCircle className="h-3.5 w-3.5" />}
+                  icon={<AppIcons.clockCircle className="h-3.5 w-3.5" />}
                   label="ينتهي"
                   value={selected.expires_at?.split("T")[0] ?? "—"}
                 />
                 <_Row
-                  icon={<ChatRound className="h-3.5 w-3.5" />}
+                  icon={<AppIcons.chatRound className="h-3.5 w-3.5" />}
                   label="العروض"
                   value={`${selected.offers_count} عرض`}
                 />
@@ -406,9 +402,9 @@ export default function AdminRequestsPage() {
                   onClick={() => toggleActive(selected)}
                 >
                   {selected.is_active ? (
-                    <><ClockCircle className="h-4 w-4" /> إيقاف الطلب</>
+                    <><AppIcons.clockCircle className="h-4 w-4" /> إيقاف الطلب</>
                   ) : (
-                    <><CheckCircle className="h-4 w-4" /> تفعيل الطلب</>
+                    <><AppIcons.checkCircle className="h-4 w-4" /> تفعيل الطلب</>
                   )}
                 </Button>
                 <Button
@@ -416,7 +412,7 @@ export default function AdminRequestsPage() {
                   fullWidth
                   onClick={() => setDeleteTarget(selected)}
                 >
-                  <TrashBinTrash className="h-4 w-4" /> حذف الطلب
+                  <AppIcons.trashBinTrash className="h-4 w-4" /> حذف الطلب
                 </Button>
               </div>
             </div>

@@ -33,11 +33,8 @@ import { toast } from "sonner";
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer,
 } from "recharts";
-import {
-  Buildings2, Eye, TrashBinTrash, Star, ArrowRight, GalleryWide,
-  ChartSquare, Pen, AddCircle, CheckCircle, DangerCircle, Heart, Share,
-  Phone, MapPoint, User, LinkRound,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors } from "@/lib/core/themes/app_colors";
 
 // أيقونات Solar تُعرّف `weight` كنوع اتحادي، وStatCard تتوقّع عرضاً أوسع —
 // نفس التوسعة المستعملة في لوحة التحكم (`app/admin/page.tsx`)، لا حيلة ثانية.
@@ -130,9 +127,9 @@ const AMENITY_LABELS: Record<string, string> = {
 const AMENITY_KEYS = Object.keys(AMENITY_LABELS);
 
 const TABS = [
-  { key: "details", label: "التفاصيل والتعديل", Icon: Pen },
-  { key: "images", label: "الصور", Icon: GalleryWide },
-  { key: "analytics", label: "تحليلات الإعلان", Icon: ChartSquare },
+  { key: "details", label: "التفاصيل والتعديل", Icon: AppIcons.pen },
+  { key: "images", label: "الصور", Icon: AppIcons.galleryWide },
+  { key: "analytics", label: "تحليلات الإعلان", Icon: AppIcons.chartSquare },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
@@ -334,7 +331,7 @@ export default function AdminPropertyDetailPage() {
   if (!prop) {
     return (
       <div className="px-4 sm:px-6 py-20 text-center text-muted">
-        <Buildings2 className="h-10 w-10 mx-auto mb-3 opacity-30" />
+        <AppIcons.buildings2 className="h-10 w-10 mx-auto mb-3 opacity-30" />
         <p className="text-body mb-4">العقار غير موجود</p>
         <Button variant="outline" onClick={() => router.push("/admin/properties")}>
           العودة إلى القائمة
@@ -351,7 +348,7 @@ export default function AdminPropertyDetailPage() {
         <div className="min-w-0">
           <Link href="/admin/properties"
             className="inline-flex items-center gap-1 text-caption text-muted hover:text-primary mb-2">
-            <ArrowRight className="h-3.5 w-3.5" /> العقارات
+            <AppIcons.arrowRight className="h-3.5 w-3.5" /> العقارات
           </Link>
           <h1 className="text-h2 font-extrabold text-ink leading-tight line-clamp-2">{prop.title}</h1>
           <div className="flex flex-wrap items-center gap-2 mt-2">
@@ -375,16 +372,16 @@ export default function AdminPropertyDetailPage() {
         </div>
         <div className="flex items-center gap-2">
           <a href={`/properties/${prop.id}`} target="_blank" rel="noopener noreferrer">
-            <Button size="sm" variant="outline"><Eye className="h-4 w-4 ml-1" />في الموقع</Button>
+            <Button size="sm" variant="outline"><AppIcons.eye className="h-4 w-4 ml-1" />في الموقع</Button>
           </a>
           {prop.source_url && (
             <a href={prop.source_url} target="_blank" rel="noopener noreferrer nofollow">
-              <Button size="sm" variant="outline"><LinkRound className="h-4 w-4 ml-1" />المصدر</Button>
+              <Button size="sm" variant="outline"><AppIcons.linkRound className="h-4 w-4 ml-1" />المصدر</Button>
             </a>
           )}
           {prop.is_active && (
             <Button size="sm" variant="danger" onClick={() => setDeleteOpen(true)}>
-              <DangerCircle className="h-4 w-4 ml-1" />إيقاف
+              <AppIcons.dangerCircle className="h-4 w-4 ml-1" />إيقاف
             </Button>
           )}
         </div>
@@ -392,11 +389,11 @@ export default function AdminPropertyDetailPage() {
 
       {/* بطاقات سريعة */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard label="السعر" value={formatPrice(prop.price, prop.currency)} icon={asIcon(Buildings2)} />
-        <StatCard label="المشاهدات" value={prop.views_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(Eye)} />
-        <StatCard label="الصور" value={prop.images.length} icon={asIcon(GalleryWide)} />
+        <StatCard label="السعر" value={formatPrice(prop.price, prop.currency)} icon={asIcon(AppIcons.buildings2)} />
+        <StatCard label="المشاهدات" value={prop.views_count.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.eye)} />
+        <StatCard label="الصور" value={prop.images.length} icon={asIcon(AppIcons.galleryWide)} />
         <StatCard label="المالك" value={prop.owner?.full_name || prop.user_name || "—"}
-          sub={prop.owner?.phone || prop.user_phone || ""} icon={asIcon(User)} />
+          sub={prop.owner?.phone || prop.user_phone || ""} icon={asIcon(AppIcons.user)} />
       </div>
 
       {/* التبويبات */}
@@ -457,7 +454,7 @@ export default function AdminPropertyDetailPage() {
               onChange={(e) => set("total_floors")(e.target.value)} />
           </Section>
 
-          <Section title="الموقع" icon={MapPoint}>
+          <Section title="الموقع" icon={AppIcons.mapPoint}>
             <Select label="المدينة" value={String(form.city ?? "")}
               onChange={(e) => set("city")(e.target.value)}
               options={cities.map((c) => ({ value: String(c.id), label: c.name_ar }))} />
@@ -471,7 +468,7 @@ export default function AdminPropertyDetailPage() {
               onChange={(e) => set("longitude")(e.target.value)} />
           </Section>
 
-          <Section title="التواصل والوسائط" icon={asIcon(Phone)}>
+          <Section title="التواصل والوسائط" icon={asIcon(AppIcons.phone)}>
             <Input label="رقم التواصل" value={String(form.contact_phone ?? "")} dir="ltr"
               onChange={(e) => set("contact_phone")(e.target.value)} />
             <Input label="واتساب" value={String(form.contact_whatsapp ?? "")} dir="ltr"
@@ -482,7 +479,7 @@ export default function AdminPropertyDetailPage() {
 
           {/* رابط الإعلان الأصليّ — للإدارة وحدها؛ يزوره مُدقِّق المصدر يومياً
               فإن أزاله المصدر صار العقار «مُباع/مؤجَّر». */}
-          <Section title="المصدر" icon={asIcon(LinkRound)}>
+          <Section title="المصدر" icon={asIcon(AppIcons.linkRound)}>
             <div className="sm:col-span-2">
               <Input label="رابط المصدر" value={String(form.source_url ?? "")} dir="ltr"
                 onChange={(e) => set("source_url")(e.target.value)}
@@ -561,14 +558,14 @@ export default function AdminPropertyDetailPage() {
                 onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               <Button size="sm" variant="outline" loading={uploading}
                 onClick={() => fileRef.current?.click()}>
-                <AddCircle className="h-4 w-4 ml-1" />إضافة صور
+                <AppIcons.addCircle className="h-4 w-4 ml-1" />إضافة صور
               </Button>
             </>
           </div>
 
           {prop.images.length === 0 ? (
             <Card className="py-16 text-center text-muted">
-              <GalleryWide className="h-10 w-10 mx-auto mb-3 opacity-30" />
+              <AppIcons.galleryWide className="h-10 w-10 mx-auto mb-3 opacity-30" />
               <p className="text-body">لا صور — تظهر البطاقة بالشعار البديل</p>
             </Card>
           ) : (
@@ -587,12 +584,12 @@ export default function AdminPropertyDetailPage() {
                     {!img.is_main && (
                       <button onClick={() => setMain(img)} title="تعيين رئيسية"
                         className="flex-1 flex items-center justify-center gap-1 bg-white/90 hover:bg-white rounded-lg py-1.5 text-caption font-medium text-ink">
-                        <Star className="h-3.5 w-3.5" />رئيسية
+                        <AppIcons.star className="h-3.5 w-3.5" />رئيسية
                       </button>
                     )}
                     <button onClick={() => setImgTarget(img)} title="حذف الصورة"
                       className="flex-1 flex items-center justify-center gap-1 bg-danger-500/90 hover:bg-danger-500 rounded-lg py-1.5 text-caption font-medium text-white">
-                      <TrashBinTrash className="h-3.5 w-3.5" />حذف
+                      <AppIcons.trashBinTrash className="h-3.5 w-3.5" />حذف
                     </button>
                   </div>
                 </div>
@@ -622,21 +619,21 @@ export default function AdminPropertyDetailPage() {
             <div className="h-64 bg-muted-50 animate-pulse rounded-2xl" />
           ) : !perf ? (
             <Card className="py-16 text-center text-muted">
-              <ChartSquare className="h-10 w-10 mx-auto mb-3 opacity-30" />
+              <AppIcons.chartSquare className="h-10 w-10 mx-auto mb-3 opacity-30" />
               <p className="text-body">تعذّر جلب التحليلات</p>
             </Card>
           ) : (
             <>
               <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-                <StatCard label="مشاهدات (الكل)" value={perf.views_total.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(Eye)} />
-                <StatCard label="مشاهدات المدّة" value={perf.views.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(Eye)}
+                <StatCard label="مشاهدات (الكل)" value={perf.views_total.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.eye)} />
+                <StatCard label="مشاهدات المدّة" value={perf.views.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.eye)}
                   sub={perf.bot_views ? `+${perf.bot_views.toLocaleString(NUMERIC_LOCALE)} زحف محرّكات بحث (غير محسوبة)` : undefined} />
-                <StatCard label="نقرات تواصل" value={perf.contacts.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(Phone)} />
-                <StatCard label="إضافة للمفضّلة" value={perf.favorites.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(Heart)} />
-                <StatCard label="مشاركات" value={perf.shares.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(Share)} />
+                <StatCard label="نقرات تواصل" value={perf.contacts.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.phone)} />
+                <StatCard label="إضافة للمفضّلة" value={perf.favorites.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.heart)} />
+                <StatCard label="مشاركات" value={perf.shares.toLocaleString(NUMERIC_LOCALE)} icon={asIcon(AppIcons.share)} />
               </div>
 
-              <ChartCard title="المشاهدات يوماً بيوم" icon={ChartSquare} height={260}
+              <ChartCard title="المشاهدات يوماً بيوم" icon={AppIcons.chartSquare} height={260}
                 empty={!perf.daily.length} emptyTitle="لا مشاهدات في هذه المدّة">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={perf.daily}>
@@ -645,7 +642,7 @@ export default function AdminPropertyDetailPage() {
                     <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                     <Tooltip />
                     <Line type="monotone" dataKey="views" name="مشاهدات"
-                      stroke="#171539" strokeWidth={2} dot={false} />
+                      stroke={AppColors.chart[0]} strokeWidth={2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </ChartCard>
@@ -711,7 +708,7 @@ function Toggle({ label, checked, onChange, hint }: {
       <span className={`mt-0.5 h-5 w-5 rounded-md flex items-center justify-center shrink-0 ${
         checked ? "bg-primary text-white" : "bg-muted-100 text-transparent"
       }`}>
-        <CheckCircle className="h-3.5 w-3.5" />
+        <AppIcons.checkCircle className="h-3.5 w-3.5" />
       </span>
       <span className="min-w-0">
         <span className="block text-body font-medium text-ink">{label}</span>

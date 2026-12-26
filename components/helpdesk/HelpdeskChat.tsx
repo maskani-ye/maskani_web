@@ -5,7 +5,7 @@
 // تطبيق الجوال (بنية عبر): فقاعات بوت/مستخدم/موظّف + صفوف خيارات بأيقونة+chevron
 // + بطاقات قائمة + تأكيد + نتيجة ملوّنة. `readOnly` يعطّل التفاعل (عرض الإدارة).
 import { useMemo } from "react";
-import { AltArrowLeft, QuestionCircle, CheckCircle, DangerTriangle, DangerCircle, HeadphonesRound } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 export interface HdBtn { id: string; label: string; style: string; icon: string; has_action: boolean; is_item_action: boolean }
 export interface HdCard { id: string; label: string; subtitle?: string; image?: string | null; buttons?: HdBtn[]; [k: string]: unknown }
@@ -32,7 +32,7 @@ export function HelpdeskMessageRow({ m, ...h }: { m: HdMessage } & Handlers) {
   if (isUser) {
     return (
       <div className="flex justify-start">
-        <div className="max-w-[82%] bg-gradient-to-b from-primary to-[#255c44] text-white rounded-2xl rounded-tr-md px-3.5 py-2 text-body leading-relaxed shadow-sm">
+        <div className="max-w-[82%] bg-chatBubble text-white rounded-2xl rounded-tr-md px-3.5 py-2 text-body leading-relaxed shadow-sm">
           {e.body}
         </div>
       </div>
@@ -46,7 +46,7 @@ export function HelpdeskMessageRow({ m, ...h }: { m: HdMessage } & Handlers) {
           <div className="flex items-center gap-1.5 mb-1 pr-1 justify-end">
             <span className="text-caption font-semibold text-primary">فريق الدعم</span>
             <div className="w-5 h-5 rounded-full bg-primary/15 flex items-center justify-center">
-              <HeadphonesRound className="h-3 w-3 text-primary" />
+              <AppIcons.headphonesRound className="h-3 w-3 text-primary" />
             </div>
           </div>
         )}
@@ -77,8 +77,8 @@ function BotEnvelope({ e, onButton, onConfirm, busy, isAgent, isLatest, readOnly
     return (
       <Bubble tone={e.ok ? "success" : "error"}>
         <div className="flex items-start gap-2.5">
-          {e.ok ? <CheckCircle weight="Bold" className="h-5 w-5 text-success-600 shrink-0 mt-0.5" />
-            : <DangerTriangle weight="Bold" className="h-5 w-5 text-danger-500 shrink-0 mt-0.5" />}
+          {e.ok ? <AppIcons.checkCircle weight="Bold" className="h-5 w-5 text-success-600 shrink-0 mt-0.5" />
+            : <AppIcons.dangerTriangle weight="Bold" className="h-5 w-5 text-danger-500 shrink-0 mt-0.5" />}
           <p className={`font-semibold leading-relaxed ${e.ok ? "text-success-700" : "text-danger-700"}`}>{e.body}</p>
         </div>
       </Bubble>
@@ -89,7 +89,7 @@ function BotEnvelope({ e, onButton, onConfirm, busy, isAgent, isLatest, readOnly
     return (
       <Bubble tone="confirm">
         <div className="flex items-start gap-2">
-          <DangerCircle weight="Bold" className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+          <AppIcons.dangerCircle weight="Bold" className="h-5 w-5 text-primary shrink-0 mt-0.5" />
           <p className="font-bold text-ink leading-relaxed">{e.body}</p>
         </div>
         <p className="text-center text-muted-600 mt-2.5">هل تريد المتابعة؟</p>
@@ -104,7 +104,7 @@ function BotEnvelope({ e, onButton, onConfirm, busy, isAgent, isLatest, readOnly
   }
 
   if (e.type === "handoff") {
-    return <div className="mx-auto text-center bg-gold/10 text-[#8a6d10] rounded-full px-4 py-1.5 text-caption font-medium">{e.body || "جارٍ تحويلك لموظّف الدعم…"}</div>;
+    return <div className="mx-auto text-center bg-gold/10 text-warning-700 rounded-full px-4 py-1.5 text-caption font-medium">{e.body || "جارٍ تحويلك لموظّف الدعم…"}</div>;
   }
   if (e.type === "end") {
     return <Bubble><p className="text-ink leading-relaxed whitespace-pre-wrap">{e.body}</p></Bubble>;
@@ -142,9 +142,9 @@ function ChoiceRows({ buttons, onButton, disabled, className = "" }: { buttons: 
       {buttons.map((b) => (
         <button key={b.id} disabled={disabled} onClick={() => onButton?.(b)}
           className="w-full flex items-center gap-2.5 bg-primary/[0.07] hover:bg-primary/[0.12] rounded-xl px-3 py-2.5 text-right transition-colors disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-primary/[0.07]">
-          <QuestionCircle className="h-[18px] w-[18px] text-primary shrink-0" />
+          <AppIcons.questionCircle className="h-4.5 w-4.5 text-primary shrink-0" />
           <span className="flex-1 text-body text-ink font-medium">{b.label}</span>
-          <AltArrowLeft className="h-4 w-4 text-muted-200 shrink-0" />
+          <AppIcons.altArrowLeft className="h-4 w-4 text-muted-200 shrink-0" />
         </button>
       ))}
     </div>
@@ -174,7 +174,7 @@ function ListItemRow({ c, onButton, disabled }: { c: HdCard; onButton?: (b: HdBt
         <p className="font-semibold text-body text-ink truncate">{c.label}</p>
         {subtitle && <p className="text-caption text-muted truncate">{subtitle}</p>}
       </div>
-      {single && <AltArrowLeft className="h-4 w-4 text-muted-200 shrink-0" />}
+      {single && <AppIcons.altArrowLeft className="h-4 w-4 text-muted-200 shrink-0" />}
     </div>
   );
 

@@ -78,6 +78,7 @@ export interface PropertyImage {
 }
 
 export interface Property {
+  is_favorited?: boolean;
   /** رابط فيديو يوتيوب اختياري */
   video_url?: string | null;
   id: number;

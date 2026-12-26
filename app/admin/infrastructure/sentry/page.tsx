@@ -7,7 +7,7 @@ import {
   Gauge, Metric, MetricGrid, Note, Panel, Table, formatNumber, timeAgo,
 } from "@/components/admin/service-metrics";
 import { Badge } from "@/components/ui/Badge";
-import { DangerTriangle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface Project { project: string; platform: string | null; unresolved: number; errors_24h: number }
 interface Issue {
@@ -29,7 +29,7 @@ interface Sentry extends ServiceData {
 
 export default function SentryPage() {
   return (
-    <ServiceShell<Sentry> serviceKey="sentry" icon={DangerTriangle}>
+    <ServiceShell<Sentry> serviceKey="sentry" icon={AppIcons.dangerTriangle}>
       {(d) => (
         <>
           <MetricGrid>

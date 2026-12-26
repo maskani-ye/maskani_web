@@ -8,7 +8,7 @@ import {
   Gauge, Metric, MetricGrid, Note, Panel, Table, formatBytes, formatNumber, timeAgo,
 } from "@/components/admin/service-metrics";
 import { Badge } from "@/components/ui/Badge";
-import { Folder } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface Backup { name: string; bytes: number; modified: string | null }
 interface FolderRow { folder: string; bytes: number; files: number }
@@ -28,7 +28,7 @@ const FREE_STORAGE_BYTES = 10 * 1024 ** 3;
 
 export default function R2Page() {
   return (
-    <ServiceShell<R2> serviceKey="r2" icon={Folder}>
+    <ServiceShell<R2> serviceKey="r2" icon={AppIcons.folder}>
       {(d) => {
         const pct = (d.total_bytes / FREE_STORAGE_BYTES) * 100;
         return (

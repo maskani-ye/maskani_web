@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChatRound, Phone, ShieldWarning, Letter } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 export const metadata: Metadata = {
   title: "تواصل معنا — مسكني",
@@ -52,7 +52,7 @@ export default async function ContactPage() {
           href="/help"
           className="rounded-2xl border border-muted-100 bg-white p-5 hover:border-primary transition-colors"
         >
-          <ChatRound className="h-6 w-6 text-primary mb-2" />
+          <AppIcons.chatRound className="h-6 w-6 text-primary mb-2" />
           <h2 className="font-bold text-ink mb-1">مركز المساعدة</h2>
           <p className="text-body text-muted-500 leading-relaxed">
             القناة الأسرع: أسئلة شائعة بأجوبة جاهزة، وإن لم تجد جوابك تفتح تذكرة
@@ -64,7 +64,7 @@ export default async function ContactPage() {
           href="/reports/create"
           className="rounded-2xl border border-muted-100 bg-white p-5 hover:border-primary transition-colors"
         >
-          <ShieldWarning className="h-6 w-6 text-primary mb-2" />
+          <AppIcons.shieldWarning className="h-6 w-6 text-primary mb-2" />
           <h2 className="font-bold text-ink mb-1">الإبلاغ عن احتيال</h2>
           <p className="text-body text-muted-500 leading-relaxed">
             إعلان وهميّ أو محاولة نصب؟ البلاغ يظهر للجميع ويصوّت عليه المستخدمون،
@@ -77,7 +77,7 @@ export default async function ContactPage() {
             href={`tel:${phone}`}
             className="rounded-2xl border border-muted-100 bg-white p-5 hover:border-primary transition-colors"
           >
-            <Phone className="h-6 w-6 text-primary mb-2" />
+            <AppIcons.phone className="h-6 w-6 text-primary mb-2" />
             <h2 className="font-bold text-ink mb-1">هاتف الفريق</h2>
             <p className="text-body text-muted-500" dir="ltr">{phone}</p>
             {digits && (
@@ -92,7 +92,7 @@ export default async function ContactPage() {
           href="/help"
           className="rounded-2xl border border-muted-100 bg-white p-5 hover:border-primary transition-colors"
         >
-          <Letter className="h-6 w-6 text-primary mb-2" />
+          <AppIcons.letter className="h-6 w-6 text-primary mb-2" />
           <h2 className="font-bold text-ink mb-1">إزالة محتوى أو حقوق</h2>
           <p className="text-body text-muted-500 leading-relaxed">
             طلبات إزالة إعلان أو صورة أو بيانات شخصية: افتح تذكرة واذكر رابط

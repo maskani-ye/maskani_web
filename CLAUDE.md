@@ -56,12 +56,15 @@ axios.create(...)   // بدون استخدام api.ts
 // ✅ Tailwind classes فقط — لا inline styles
 className="text-primary bg-cream"
 
-// Design tokens
-primary = #4F2396    // بنفسجي Gathern
-gold    = #FFC107    // كهرماني (أكسنت)
-cream   = #F6F6FB    // خلفية
-ink     = #050536    // نصّ رئيسي (كحلي)
+// القيم كلها في lib/core/themes/ وحده، بنفس ملفات التطبيق وأسمائه
+primary = #0F3D40    // أساسي (هوية «القوس»)
+gold    = #F5AE3D    // أكسنت
+cream   = #F4F7F6    // خلفية
+ink     = #10201F    // نصّ رئيسي
 ```
+
+الشعار: `<Logo />` و`<LogoMark />` من `components/brand/Logo.tsx` فقط، بلا صورة ولا رسم آخر.
+ملفات `app/icon.png` و`public/brand/` يولّدها `maskani_root/project-tools/gen_brand.py`.
 
 ---
 
@@ -70,7 +73,7 @@ ink     = #050536    // نصّ رئيسي (كحلي)
 ```
 maskani_web/
 ├── app/
-│   ├── layout.tsx            # RTL + Cairo font + AuthProvider
+│   ├── layout.tsx            # RTL + خطوط الثيم + AuthProvider
 │   ├── globals.css           # Tailwind + glass utilities
 │   ├── auth/                 # login + register
 │   └── admin/                # لوحة الإدارة (role === 'admin') — مجمّعة حسب الوظيفة
@@ -199,7 +202,7 @@ GET  /api/v1/services/             // ?offset=&limit=
 
 ```css
 .glass { backdrop-filter: blur(12px); background: rgba(255,255,255,0.85); }
-.card-shadow { box-shadow: 0 4px 24px rgba(45,106,79,0.08); }
+.card-shadow { box-shadow: var(--sh-card); }   /* من الثيم */
 ```
 
 ---
@@ -246,7 +249,7 @@ Sentry مربوط عبر `instrumentation.ts` (خادم) و`instrumentation-clie
 ## ملاحظات مهمة
 
 - `dir="rtl"` على `<html>` — كل المكونات RTL by default
-- Font: Cairo من Google Fonts
+- الخط: IBM Plex Sans Arabic، وAlexandria لاسم الشعار (`lib/core/themes/app_fonts`)
 - أغلب الصفحات Client Components (لا Server Components معقدة)
 - Recharts للرسوم البيانية في Dashboard
 - لا بوابة دفع بأي شكل

@@ -12,10 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { toast } from "sonner";
 import { compressImage } from "@/lib/imageCompression";
 import { NeighborhoodsAdmin } from "@/components/admin/NeighborhoodsAdmin";
-import {
-  MapPoint, AddCircle, CloseCircle, Magnifer,
-  Buildings2, Global, CheckCircle, DangerCircle,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -213,11 +210,11 @@ export default function AdminCitiesPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <PageHeader icon={<MapPoint />} title="إدارة المدن والدول"
+        <PageHeader icon={<AppIcons.mapPoint />} title="إدارة المدن والدول"
           subtitle={`${cities.length} مدينة — ${countries.length} دولة`} />
         {tab !== "neighborhoods" && (
           <Button onClick={tab === "cities" ? openAddCity : openAddCountry}>
-            <AddCircle className="h-4 w-4" />
+            <AppIcons.addCircle className="h-4 w-4" />
             {tab === "cities" ? "إضافة مدينة" : "إضافة دولة"}
           </Button>
         )}
@@ -232,11 +229,11 @@ export default function AdminCitiesPage() {
             className={`px-5 py-2 rounded-lg text-body font-semibold transition-all ${tab === t ? "bg-white text-primary card-shadow" : "text-muted-500 hover:text-muted-700"}`}
           >
             {t === "cities" ? (
-              <span className="flex items-center gap-1.5"><MapPoint className="h-4 w-4" />المدن</span>
+              <span className="flex items-center gap-1.5"><AppIcons.mapPoint className="h-4 w-4" />المدن</span>
             ) : t === "countries" ? (
-              <span className="flex items-center gap-1.5"><Global className="h-4 w-4" />الدول</span>
+              <span className="flex items-center gap-1.5"><AppIcons.global className="h-4 w-4" />الدول</span>
             ) : (
-              <span className="flex items-center gap-1.5"><MapPoint className="h-4 w-4" />الأحياء</span>
+              <span className="flex items-center gap-1.5"><AppIcons.mapPoint className="h-4 w-4" />الأحياء</span>
             )}
           </button>
         ))}
@@ -251,7 +248,7 @@ export default function AdminCitiesPage() {
           placeholder="بحث..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          startIcon={<Magnifer className="h-4 w-4" />}
+          startIcon={<AppIcons.magnifer className="h-4 w-4" />}
           className="w-56"
         />
         {tab === "cities" && (
@@ -425,7 +422,7 @@ function CitiesTable({ cities, onEdit, onToggle, onDelete }: {
 }) {
   if (cities.length === 0) return (
     <div className="text-center py-16 text-muted">
-      <MapPoint className="h-12 w-12 mx-auto mb-3 opacity-30" />
+      <AppIcons.mapPoint className="h-12 w-12 mx-auto mb-3 opacity-30" />
       <p>لا توجد مدن مطابقة</p>
     </div>
   );
@@ -455,7 +452,7 @@ function CitiesTable({ cities, onEdit, onToggle, onDelete }: {
                   <img src={city.image} alt={city.name_ar} className="w-12 h-12 rounded-lg object-cover border border-muted-200" />
                 ) : (
                   <div className="w-12 h-12 rounded-lg bg-muted-100 flex items-center justify-center text-muted-200">
-                    <MapPoint className="h-5 w-5" />
+                    <AppIcons.mapPoint className="h-5 w-5" />
                   </div>
                 )}
               </td>
@@ -471,11 +468,11 @@ function CitiesTable({ cities, onEdit, onToggle, onDelete }: {
                 <button onClick={() => onToggle(city)} className="flex items-center gap-1">
                   {city.is_active !== false ? (
                     <span className="flex items-center gap-1 text-caption text-success-600 bg-success-50 px-2 py-1 rounded-full">
-                      <CheckCircle className="h-3.5 w-3.5" /> مفعّلة
+                      <AppIcons.checkCircle className="h-3.5 w-3.5" /> مفعّلة
                     </span>
                   ) : (
                     <span className="flex items-center gap-1 text-caption text-muted bg-muted-100 px-2 py-1 rounded-full">
-                      <DangerCircle className="h-3.5 w-3.5" /> معطّلة
+                      <AppIcons.dangerCircle className="h-3.5 w-3.5" /> معطّلة
                     </span>
                   )}
                 </button>
@@ -501,7 +498,7 @@ function CountriesTable({ countries, onEdit, onDelete }: {
 }) {
   if (countries.length === 0) return (
     <div className="text-center py-16 text-muted">
-      <Global className="h-12 w-12 mx-auto mb-3 opacity-30" />
+      <AppIcons.global className="h-12 w-12 mx-auto mb-3 opacity-30" />
       <p>لا توجد دول مطابقة</p>
     </div>
   );
@@ -529,18 +526,18 @@ function CountriesTable({ countries, onEdit, onDelete }: {
               </td>
               <td className="py-3 px-4">
                 <span className="text-caption bg-info-50 text-info-600 px-2 py-1 rounded-full font-medium">
-                  <Buildings2 className="h-3 w-3 inline ml-1" />
+                  <AppIcons.buildings2 className="h-3 w-3 inline ml-1" />
                   {country.cities?.length ?? 0} مدينة
                 </span>
               </td>
               <td className="py-3 px-4">
                 {country.is_active ? (
                   <span className="flex items-center gap-1 text-caption text-success-600 bg-success-50 px-2 py-1 rounded-full w-fit">
-                    <CheckCircle className="h-3.5 w-3.5" /> مفعّلة
+                    <AppIcons.checkCircle className="h-3.5 w-3.5" /> مفعّلة
                   </span>
                 ) : (
                   <span className="flex items-center gap-1 text-caption text-muted bg-muted-100 px-2 py-1 rounded-full w-fit">
-                    <DangerCircle className="h-3.5 w-3.5" /> معطّلة
+                    <AppIcons.dangerCircle className="h-3.5 w-3.5" /> معطّلة
                   </span>
                 )}
               </td>
@@ -565,7 +562,7 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-bold text-ink text-h3">{title}</h2>
           <button onClick={onClose} className="text-muted hover:text-muted-600">
-            <CloseCircle className="h-5 w-5" />
+            <AppIcons.closeCircle className="h-5 w-5" />
           </button>
         </div>
         {children}

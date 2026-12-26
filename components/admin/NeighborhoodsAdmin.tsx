@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Badge } from "@/components/ui/Badge";
-import { AddCircle, TrashBinTrash, MapPoint } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import type { City } from "@/types";
 
@@ -101,7 +101,7 @@ export function NeighborhoodsAdmin({ cities }: { cities: City[] }) {
             onChange={(e) => setName(e.target.value)}
           />
           <Button onClick={add} loading={saving} disabled={saving}>
-            <AddCircle className="h-4 w-4" /> إضافة حي
+            <AppIcons.addCircle className="h-4 w-4" /> إضافة حي
           </Button>
         </div>
         <p className="text-caption text-muted mt-2">
@@ -118,7 +118,7 @@ export function NeighborhoodsAdmin({ cities }: { cities: City[] }) {
         ) : (
           items.map((n) => (
             <div key={n.id} className="flex items-center gap-3 p-3">
-              <MapPoint className="h-4 w-4 text-muted-200 shrink-0" />
+              <AppIcons.mapPoint className="h-4 w-4 text-muted-200 shrink-0" />
               <div className="flex-1 min-w-0">
                 <p className="text-body font-semibold text-ink truncate">{n.name}</p>
                 <p className="text-caption text-muted-500">{n.city_name}</p>
@@ -133,7 +133,7 @@ export function NeighborhoodsAdmin({ cities }: { cities: City[] }) {
                 className="text-danger-500 hover:text-danger-600 p-1"
                 aria-label="حذف"
               >
-                <TrashBinTrash className="h-4 w-4" />
+                <AppIcons.trashBinTrash className="h-4 w-4" />
               </button>
             </div>
           ))

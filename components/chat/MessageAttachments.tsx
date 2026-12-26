@@ -6,7 +6,7 @@
 // مشغّل مدمج. يعرض طبقة «قيد الرفع/فشل» فوق الصور/الفيديو أثناء الحالة المتفائلة.
 
 import { useEffect, useState } from "react";
-import { CloseCircle, DocumentText, DownloadMinimalistic, Gallery, Restart, VideoFramePlayHorizontal } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import type { Attachment } from "@/types";
 import { fileNameFromUrl, formatBytes } from "@/lib/chatAttachments";
 import { AudioPlayer } from "./AudioPlayer";
@@ -81,7 +81,7 @@ function AttachmentItem({
           />
         ) : (
           <div className="flex h-40 w-56 items-center justify-center rounded-xl bg-black/60">
-            <VideoFramePlayHorizontal className="h-10 w-10 text-white/70" />
+            <AppIcons.videoFramePlayHorizontal className="h-10 w-10 text-white/70" />
           </div>
         )}
       </StatusOverlay>
@@ -101,7 +101,7 @@ function AudioPlaceholder({ mine, failed }: { mine: boolean; failed: boolean }) 
         <span className={mine ? "text-white/80" : "text-danger-600"}>تعذّر رفع المقطع</span>
       ) : (
         <>
-          <Restart className="h-4 w-4 animate-spin" />
+          <AppIcons.restart className="h-4 w-4 animate-spin" />
           <span className="opacity-80">جارٍ الرفع…</span>
         </>
       )}
@@ -130,7 +130,7 @@ function FileChip({
 
   const content = (
     <div className={`flex min-w-[180px] max-w-[240px] items-center gap-2.5 rounded-xl p-2.5 ${wrap}`} dir="rtl">
-      <DocumentText className={`h-6 w-6 shrink-0 ${icon}`} />
+      <AppIcons.documentText className={`h-6 w-6 shrink-0 ${icon}`} />
       <div className="min-w-0 flex-1">
         <p className={`truncate text-caption font-medium ${text}`}>{name}</p>
         {(size || uploading || failed) && (
@@ -140,9 +140,9 @@ function FileChip({
         )}
       </div>
       {uploading ? (
-        <Restart className={`h-4 w-4 shrink-0 animate-spin ${icon}`} />
+        <AppIcons.restart className={`h-4 w-4 shrink-0 animate-spin ${icon}`} />
       ) : (
-        !failed && attachment.url && <DownloadMinimalistic className={`h-4 w-4 shrink-0 ${icon}`} />
+        !failed && attachment.url && <AppIcons.downloadMinimalistic className={`h-4 w-4 shrink-0 ${icon}`} />
       )}
     </div>
   );
@@ -173,7 +173,7 @@ function StatusOverlay({
         {failed ? (
           <span className="text-caption text-white">تعذّر رفع المرفق</span>
         ) : (
-          <Restart className="h-6 w-6 animate-spin text-white" />
+          <AppIcons.restart className="h-6 w-6 animate-spin text-white" />
         )}
       </div>
     </div>
@@ -208,7 +208,7 @@ function ImageLightbox({ url, onClose }: { url: string; onClose: () => void }) {
         aria-label="إغلاق"
         className="absolute right-4 top-4 rounded-full bg-black/50 p-2 text-white hover:bg-black/70"
       >
-        <CloseCircle className="h-6 w-6" />
+        <AppIcons.closeCircle className="h-6 w-6" />
       </button>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt="صورة" className="max-h-[90vh] max-w-full object-contain" />
@@ -219,7 +219,7 @@ function ImageLightbox({ url, onClose }: { url: string; onClose: () => void }) {
         download
         className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-body font-medium text-ink hover:bg-white"
       >
-        <Gallery className="h-4 w-4" /> فتح / تنزيل
+        <AppIcons.gallery className="h-4 w-4" /> فتح / تنزيل
       </a>
     </div>
   );

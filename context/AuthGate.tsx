@@ -9,7 +9,7 @@ import React, { createContext, useCallback, useContext, useRef, useState } from 
 import { useAuth } from "@/context/AuthContext";
 import { Dialog } from "@/components/ui/Dialog";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
-import { HomeSmile } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 
 interface AuthGateType {
@@ -71,7 +71,7 @@ export function AuthGateProvider({ children }: { children: React.ReactNode }) {
         className="max-w-sm"
         title={
           <span className="flex items-center gap-2">
-            <HomeSmile className="h-5 w-5 text-primary" />
+            <AppIcons.homeSmile className="h-5 w-5 text-primary" />
             سجّل الدخول للمتابعة
           </span>
         }

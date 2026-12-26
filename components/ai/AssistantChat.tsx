@@ -24,7 +24,7 @@ import { DEFAULT_MARKET, isMarket, marketPath } from "@/lib/markets";
 import { NUMERIC_LOCALE } from "@/lib/utils";
 import { PropertyCard, type PropertyCardData } from "@/components/properties/PropertyCard";
 import { ServiceCard, type ServiceCardData } from "@/components/services/ServiceCard";
-import { Stars, Plain, AddCircle, AltArrowLeft, User } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 const STORE_KEY = "mk_assistant_cid";
 
@@ -55,13 +55,6 @@ const STARTERS = [
   "فيلا للبيع بميزانية متوسطة",
 ];
 
-/** خلفية منطقة الرسائل — نقاطٌ خفيفة بلون العلامة كخلفيات تطبيقات المحادثة. */
-const WALLPAPER: React.CSSProperties = {
-  backgroundColor: "#F4F4FA",
-  backgroundImage: "radial-gradient(rgba(23, 21, 57, 0.07) 1px, transparent 1px)",
-  backgroundSize: "1.25rem 1.25rem",
-};
-
 /** فقاعة المساعد — سطحٌ أبيض بظلٍّ خفيف. */
 const BOT_BUBBLE = "rounded-2xl bg-white px-4 py-3 shadow-e1 ring-1 ring-ink/5 text-body text-ink leading-relaxed";
 
@@ -90,7 +83,7 @@ const clock = (iso?: string) =>
 function BotAvatar() {
   return (
     <div className="h-9 w-9 shrink-0 rounded-full bg-gradient-to-br from-primary-400 to-primary text-white flex items-center justify-center shadow-e1">
-      <Stars className="h-5 w-5 text-gold" />
+      <AppIcons.stars className="h-5 w-5 text-gold" />
     </div>
   );
 }
@@ -98,7 +91,7 @@ function BotAvatar() {
 function UserAvatar() {
   return (
     <div className="h-9 w-9 shrink-0 rounded-full bg-white ring-1 ring-ink/10 text-primary flex items-center justify-center">
-      <User className="h-5 w-5" />
+      <AppIcons.user className="h-5 w-5" />
     </div>
   );
 }
@@ -107,7 +100,7 @@ function MoreLink({ href, children }: { href: string; children: React.ReactNode 
   return (
     <Link href={href}
       className="inline-flex items-center gap-1 rounded-full bg-white ring-1 ring-primary/20 px-3 py-1.5 text-caption font-bold text-primary hover:bg-primary-50">
-      {children} <AltArrowLeft className="h-3.5 w-3.5" />
+      {children} <AppIcons.altArrowLeft className="h-3.5 w-3.5" />
     </Link>
   );
 }
@@ -258,14 +251,14 @@ export function AssistantChat() {
           {turns.length > 0 && (
             <button type="button" onClick={reset}
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-caption font-bold text-primary hover:bg-primary-50">
-              <AddCircle className="h-4 w-4" />
+              <AppIcons.addCircle className="h-4 w-4" />
               <span className="hidden sm:inline">محادثة جديدة</span>
             </button>
           )}
         </header>
 
         {/* ─── الرسائل ─── */}
-        <div ref={scrollRef} style={WALLPAPER} className="flex-1 space-y-5 overflow-y-auto px-3 py-5 sm:px-5">
+        <div ref={scrollRef} className="flex-1 bg-background space-y-5 overflow-y-auto px-3 py-5 sm:px-5">
           {restoring ? (
             <div className="space-y-3">
               <div className="h-14 w-2/3 animate-pulse rounded-2xl bg-white/80" />
@@ -349,7 +342,7 @@ export function AssistantChat() {
             />
             <button type="submit" disabled={sending || input.trim().length < 2} aria-label="إرسال"
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-e2 transition-colors hover:bg-primary-600 disabled:opacity-40 disabled:shadow-none">
-              <Plain className="h-5 w-5 -scale-x-100" />
+              <AppIcons.plain className="h-5 w-5 -scale-x-100" />
             </button>
           </form>
           <p className="mt-1.5 text-center text-micro text-muted">

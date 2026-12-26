@@ -16,7 +16,7 @@ import {
   ChatPanelHeader, ChatScroll, ChatScrollEmpty, ChatScrollSkeleton, ChatComposer,
 } from "@/components/admin/chat/ChatWorkspace";
 import { toast } from "sonner";
-import { Routing, HeadphonesRound, CheckCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface HdSession {
   id: string; status: string; user: number; user_name: string;
@@ -95,8 +95,8 @@ export default function AdminHelpdeskPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <PageHeader icon={<HeadphonesRound />} title="مركز المساعدة" subtitle="جلسات الدعم والمحادثات" />
-        <Link href="/admin/helpdesk/flow"><Button variant="outline"><Routing className="h-4 w-4" /> محرّر الفلو</Button></Link>
+        <PageHeader icon={<AppIcons.headphonesRound />} title="مركز المساعدة" subtitle="جلسات الدعم والمحادثات" />
+        <Link href="/admin/helpdesk/flow"><Button variant="outline"><AppIcons.routing className="h-4 w-4" /> محرّر الفلو</Button></Link>
       </div>
 
       <div className="flex gap-2">
@@ -113,7 +113,7 @@ export default function AdminHelpdeskPage() {
         <ChatListCard
           loading={loading}
           isEmpty={sessions.length === 0}
-          emptyIcon={<HeadphonesRound />}
+          emptyIcon={<AppIcons.headphonesRound />}
           emptyText="لا جلسات"
           skeletonRows={3}
         >
@@ -137,7 +137,7 @@ export default function AdminHelpdeskPage() {
         {/* المحادثة */}
         <ChatPanel>
           {!selected ? (
-            <ChatPanelEmpty icon={<HeadphonesRound />} text="اختر جلسة لعرض المحادثة" />
+            <ChatPanelEmpty icon={<AppIcons.headphonesRound />} text="اختر جلسة لعرض المحادثة" />
           ) : (
             <>
               <ChatPanelHeader
@@ -149,7 +149,7 @@ export default function AdminHelpdeskPage() {
                 }
                 actions={selected.status !== "closed" ? (
                   <Button size="sm" variant="outline" onClick={closeSession}>
-                    <CheckCircle className="h-4 w-4" /> إغلاق
+                    <AppIcons.checkCircle className="h-4 w-4" /> إغلاق
                   </Button>
                 ) : undefined}
               />
@@ -159,7 +159,7 @@ export default function AdminHelpdeskPage() {
                 {loadingMsgs ? (
                   <ChatScrollSkeleton />
                 ) : messages.length === 0 ? (
-                  <ChatScrollEmpty icon={<HeadphonesRound />} text="لا رسائل" />
+                  <ChatScrollEmpty icon={<AppIcons.headphonesRound />} text="لا رسائل" />
                 ) : (
                   <div className="space-y-1.5">
                     {messages.map((m, i) => (

@@ -12,15 +12,12 @@ import { formatPrice, formatRelativeTime, propertyTypeName } from "@/lib/utils";
 import type { ClientRequest, RequestOffer, Property, PaginatedResponse } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { PropertyCard, type PropertyCardData } from "@/components/properties/PropertyCard";
-import { Stars } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import {
-  PenNewSquare, MapPoint, Bed, Dollar, ClockCircle, User, CheckCircle,
-  Phone, AltArrowRight, Buildings2, ChatRound, ChatRoundDots,
-} from "@solar-icons/react";
+
 import { toast } from "sonner";
 import { YouTubePlayer } from "@/components/ui/YouTubePlayer";
 import { ShareButton } from "@/components/ui/ShareButton";
@@ -142,7 +139,7 @@ export default function RequestDetailClient({ id, initialRequest }: { id: string
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-body text-muted mb-6">
         <MarketLink href="/requests" className="hover:text-primary">طلبات العملاء</MarketLink>
-        <AltArrowRight className="h-3.5 w-3.5" />
+        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
         <span className="text-muted-700 font-medium">تفاصيل الطلب</span>
         <ShareButton title="طلب عقاري على مسكني" text="طلب عقاري على منصّة مسكني" className="mr-auto w-9 h-9 bg-muted-50 rounded-lg flex items-center justify-center hover:bg-primary/10 transition-colors" />
       </div>
@@ -164,12 +161,12 @@ export default function RequestDetailClient({ id, initialRequest }: { id: string
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-cream rounded-xl p-3">
-            <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><MapPoint className="h-3.5 w-3.5" /> المدينة</div>
+            <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><AppIcons.mapPoint className="h-3.5 w-3.5" /> المدينة</div>
             <p className="text-body font-bold text-ink">{request.city_name}{request.neighborhood && ` — ${request.neighborhood}`}</p>
           </div>
           {(request.budget_min || request.budget_max) && (
             <div className="bg-cream rounded-xl p-3">
-              <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><Dollar className="h-3.5 w-3.5" /> الميزانية</div>
+              <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><AppIcons.dollar className="h-3.5 w-3.5" /> الميزانية</div>
               <p className="text-body font-bold text-ink">
                 {request.budget_min ? formatPrice(request.budget_min, request.currency) : "—"}
                 {" - "}
@@ -179,7 +176,7 @@ export default function RequestDetailClient({ id, initialRequest }: { id: string
           )}
           {request.rooms_needed != null && (
             <div className="bg-cream rounded-xl p-3">
-              <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><Bed className="h-3.5 w-3.5" /> الغرف</div>
+              <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><AppIcons.bed className="h-3.5 w-3.5" /> الغرف</div>
               <p className="text-body font-bold text-ink">{request.rooms_needed} غرف</p>
             </div>
           )}
@@ -201,13 +198,13 @@ export default function RequestDetailClient({ id, initialRequest }: { id: string
         )}
 
         <div className="flex items-center gap-3 pt-3 border-t border-muted-100 text-caption text-muted">
-          <span className="flex items-center gap-1"><ClockCircle className="h-3.5 w-3.5" /> {formatRelativeTime(request.created_at)}</span>
+          <span className="flex items-center gap-1"><AppIcons.clockCircle className="h-3.5 w-3.5" /> {formatRelativeTime(request.created_at)}</span>
           <span className="mr-auto font-bold text-primary">{request.offers_count} عرض</span>
         </div>
 
         {!isOwner && (
           <Button className="mt-4" fullWidth variant="primary" onClick={startChat} loading={startingChat}>
-            <ChatRoundDots className="h-4 w-4" /> مراسلة صاحب الطلب
+            <AppIcons.chatRoundDots className="h-4 w-4" /> مراسلة صاحب الطلب
           </Button>
         )}
       </div>
@@ -216,7 +213,7 @@ export default function RequestDetailClient({ id, initialRequest }: { id: string
       <div className="bg-white rounded-2xl card-shadow p-6 mt-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-bold text-ink flex items-center gap-1.5">
-            <Stars className="h-5 w-5 text-primary" /> عقارات مطابقة (ذكاء اصطناعي)
+            <AppIcons.stars className="h-5 w-5 text-primary" /> عقارات مطابقة (ذكاء اصطناعي)
           </h2>
           {(!matchesLoaded || matches.length > 0) && (
             <Button variant="outline" size="sm" onClick={fetchMatches} loading={matchesLoading}>
@@ -251,22 +248,22 @@ export default function RequestDetailClient({ id, initialRequest }: { id: string
       {isOwner ? (
         <div className="bg-white rounded-2xl card-shadow p-6 mt-6">
           <h2 className="font-bold text-ink mb-4 flex items-center gap-1.5">
-            <ChatRound className="h-5 w-5 text-primary" /> العروض المستلمة ({offers.length})
+            <AppIcons.chatRound className="h-5 w-5 text-primary" /> العروض المستلمة ({offers.length})
           </h2>
           {offers.length === 0 ? (
-            <EmptyState icon={asIcon(PenNewSquare)} title="لا توجد عروض بعد" message="سيظهر هنا كل من يقدّم عرضاً على طلبك" />
+            <EmptyState icon={asIcon(AppIcons.penNewSquare)} title="لا توجد عروض بعد" message="سيظهر هنا كل من يقدّم عرضاً على طلبك" />
           ) : (
             <div className="space-y-4">
               {offers.map((offer) => (
                 <div key={offer.id} className="border border-muted-100 rounded-2xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
-                      {offer.offered_by_avatar ? <img src={offer.offered_by_avatar} className="w-full h-full object-cover" alt="" /> : <User className="h-4 w-4 text-primary" />}
+                      {offer.offered_by_avatar ? <img src={offer.offered_by_avatar} className="w-full h-full object-cover" alt="" /> : <AppIcons.user className="h-4 w-4 text-primary" />}
                     </div>
                     <div>
                       <p className="font-semibold text-body text-ink flex items-center gap-1">
                         {offer.offered_by_name}
-                        {offer.offered_by_verified && <CheckCircle className="h-3.5 w-3.5 text-primary" />}
+                        {offer.offered_by_verified && <AppIcons.checkCircle className="h-3.5 w-3.5 text-primary" />}
                       </p>
                       <p className="text-caption text-muted">{formatRelativeTime(offer.created_at)}</p>
                     </div>
@@ -276,7 +273,7 @@ export default function RequestDetailClient({ id, initialRequest }: { id: string
                   {offer.property_details && (
                     <Link href={`/properties/${offer.property_details.id}`} className="flex items-center gap-2 bg-cream rounded-xl p-2 mb-2 hover:bg-primary/5 transition-colors">
                       <div className="w-12 h-12 rounded-lg overflow-hidden bg-muted-100 flex-shrink-0">
-                        {offer.property_details.main_image ? <img src={offer.property_details.main_image} className="w-full h-full object-cover" alt="" /> : <div className="w-full h-full flex items-center justify-center"><Buildings2 className="h-5 w-5 text-muted-200" /></div>}
+                        {offer.property_details.main_image ? <img src={offer.property_details.main_image} className="w-full h-full object-cover" alt="" /> : <div className="w-full h-full flex items-center justify-center"><AppIcons.buildings2 className="h-5 w-5 text-muted-200" /></div>}
                       </div>
                       <div className="min-w-0">
                         <p className="text-body font-semibold text-ink truncate">{offer.property_details.title}</p>
@@ -286,7 +283,7 @@ export default function RequestDetailClient({ id, initialRequest }: { id: string
                   )}
                   {offer.contact_phone && (
                     <a href={`tel:${offer.contact_phone}`} className="inline-flex items-center gap-1 text-body text-primary font-semibold" dir="ltr">
-                      <Phone className="h-3.5 w-3.5" /> {offer.contact_phone}
+                      <AppIcons.phone className="h-3.5 w-3.5" /> {offer.contact_phone}
                     </a>
                   )}
                 </div>
@@ -330,7 +327,7 @@ export default function RequestDetailClient({ id, initialRequest }: { id: string
                 <PhoneField label="رقم التواصل *" value={contactPhone} onChange={(v) => setContactPhone(v)} />
               </div>
               <Button onClick={submitOffer} loading={submitting} fullWidth>
-                <PenNewSquare className="h-4 w-4" /> إرسال العرض
+                <AppIcons.penNewSquare className="h-4 w-4" /> إرسال العرض
               </Button>
             </div>
           )}

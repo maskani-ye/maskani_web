@@ -5,7 +5,7 @@
 // نقر الخلفية للإغلاق، وقفل تمرير الجسم. usage: <Dialog open={o} onClose={close} title="عنوان">...</Dialog>
 
 import { cn } from "@/lib/utils";
-import { CloseCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { ReactNode, useCallback, useEffect, useRef } from "react";
 
 interface DialogProps {
@@ -100,7 +100,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-primaryDark/45 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) requestClose();
       }}
@@ -112,21 +112,21 @@ export function Dialog({
         aria-label={typeof title === "string" ? title : undefined}
         tabIndex={-1}
         className={cn(
-          "bg-cream rounded-2xl card-shadow w-full max-w-lg p-5 relative max-h-[90vh] flex flex-col outline-none",
+          "relative flex max-h-menu w-full max-w-lg flex-col rounded-2xl bg-surface p-5 shadow-float outline-none md:rounded-3xl md:p-6.5",
           className
         )}
       >
         {(title || !hideClose) && (
-          <div className="flex items-center justify-between mb-4 gap-4">
-            {title ? <h2 className="font-bold text-ink text-h3">{title}</h2> : <span />}
+          <div className="flex items-center justify-between mb-4.5 gap-4">
+            {title ? <h2 className="text-h2 text-textPrimary">{title}</h2> : <span />}
             {!hideClose && (
               <button
                 type="button"
                 onClick={requestClose}
                 aria-label="إغلاق"
-                className="text-muted hover:text-muted-600 shrink-0"
+                className="inline-flex h-tap w-tap shrink-0 items-center justify-center rounded-full bg-background text-textPrimary hover:bg-primary-200"
               >
-                <CloseCircle className="h-5 w-5" />
+                <AppIcons.closeCircle className="h-6 w-6" />
               </button>
             )}
           </div>
@@ -134,7 +134,7 @@ export function Dialog({
 
         <div className="overflow-y-auto -mx-1 px-1 grow">{children}</div>
 
-        {footer && <div className="mt-5 flex items-center justify-end gap-2">{footer}</div>}
+        {footer && <div className="mt-5 flex flex-wrap items-center justify-end gap-2.5">{footer}</div>}
       </div>
     </div>
   );

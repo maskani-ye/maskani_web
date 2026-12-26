@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { MoneyInput } from "@/components/ui/MoneyInput";
-import { PenNewSquare, AltArrowRight } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
 import { ImproveTextButton } from "@/components/ai/ImproveTextButton";
@@ -164,12 +164,12 @@ export default function CreateRequestPage() {
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex items-center gap-2 text-body text-muted mb-6">
         <MarketLink href="/requests" className="hover:text-primary">طلبات العملاء</MarketLink>
-        <AltArrowRight className="h-3.5 w-3.5" />
+        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
         <span className="text-muted-700 font-medium">طلب جديد</span>
       </div>
 
       <div className="mb-6">
-        <PageHeader icon={<PenNewSquare />} title="نشر طلب عقار"
+        <PageHeader icon={<AppIcons.penNewSquare />} title="نشر طلب عقار"
           subtitle="اكتب ما تبحث عنه ودع أصحاب العقارات يتواصلون معك" />
       </div>
 
@@ -229,7 +229,7 @@ export default function CreateRequestPage() {
         <PhoneField label="رقم التواصل" value={form.contact_phone} onChange={(v) => setField("contact_phone", v)} />
 
         <Button type="submit" fullWidth loading={saving} size="lg">
-          <PenNewSquare className="h-4 w-4" /> نشر الطلب
+          <AppIcons.penNewSquare className="h-4 w-4" /> نشر الطلب
         </Button>
       </form>
     </div>

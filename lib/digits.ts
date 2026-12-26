@@ -23,6 +23,11 @@ export function toEnglishDigits(input: string): string {
   return out;
 }
 
+/** الأرقام وحدها، والفواصل كما كتبها صاحب النص: للعرض لا للإدخال. */
+export function westernDigits(text: string): string {
+  return text.replace(/[٠-٩۰-۹]/g, (d) => String((AR.indexOf(d) + 1 || FA.indexOf(d) + 1) - 1));
+}
+
 /** مغلّف جاهز لـonChange في أي حقل رقميّ. */
 export function withEnglishDigits<T extends { target: { value: string } }>(
   handler: (value: string) => void,

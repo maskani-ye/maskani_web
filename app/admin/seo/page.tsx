@@ -9,10 +9,8 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import {
-  CheckCircle, CloseCircle, MagniferBug, Refresh, Global, DocumentAdd,
-  Magnifer, CursorSquare, Ranking, DangerTriangle, InfoCircle, ChartSquare, Link,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors } from "@/lib/core/themes/app_colors";
 
 // ─── Types (تطابق seo_service.build_seo_report) ─────────────────────────────
 interface ReasonBucket { key: string; reason: string; count: number }
@@ -141,16 +139,16 @@ export default function AdminSeoPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <PageHeader
-        icon={<MagniferBug />}
+        icon={<AppIcons.magniferBug />}
         title="الفهرسة ومحركات البحث"
         subtitle="رؤية شاملة لحالة الموقع في Google Search Console"
         actions={
           <>
             <Button onClick={resubmitSitemap} loading={resubmitting} variant="primary" size="sm">
-              <DocumentAdd className="h-4 w-4" /> إعادة إرسال الخريطة
+              <AppIcons.documentAdd className="h-4 w-4" /> إعادة إرسال الخريطة
             </Button>
             <Button onClick={run} loading={loading} variant="outline" size="sm">
-              <Refresh className="h-4 w-4" /> تحديث
+              <AppIcons.refresh className="h-4 w-4" /> تحديث
             </Button>
           </>
         }
@@ -159,13 +157,13 @@ export default function AdminSeoPage() {
       {notice && (
         <div className={`rounded-2xl px-4 py-3.5 text-body flex items-start gap-2.5 ${
           notice.ok ? "bg-primary/5 text-primary border border-primary/15" : "bg-danger-50 text-danger-700 border border-danger-200"}`}>
-          {notice.ok ? <CheckCircle weight="Bold" className="h-5 w-5 shrink-0" /> : <CloseCircle weight="Bold" className="h-5 w-5 shrink-0" />}
+          {notice.ok ? <AppIcons.checkCircle weight="Bold" className="h-5 w-5 shrink-0" /> : <AppIcons.closeCircle weight="Bold" className="h-5 w-5 shrink-0" />}
           <span className="leading-relaxed">{notice.text}</span>
         </div>
       )}
       {error && (
         <div className="rounded-2xl px-4 py-3.5 text-body flex items-center gap-2.5 bg-danger-50 text-danger-700 border border-danger-200">
-          <CloseCircle weight="Bold" className="h-5 w-5 shrink-0" /> {error}
+          <AppIcons.closeCircle weight="Bold" className="h-5 w-5 shrink-0" /> {error}
         </div>
       )}
 
@@ -179,17 +177,17 @@ export default function AdminSeoPage() {
         <>
           {/* ── مؤشّرات رئيسية ── */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Kpi icon={<CheckCircle weight="Bold" className="h-5 w-5" />} tone="primary"
+            <Kpi icon={<AppIcons.checkCircle weight="Bold" className="h-5 w-5" />} tone="primary"
                  label="نسبة الفهرسة" value={`${coveragePct}%`}
                  hint={`${nf(cov?.indexed ?? report.indexed_count)} من ${nf(cov?.inspected ?? report.pages_count)} مفحوصة`} />
-            <Kpi icon={<Magnifer weight="Bold" className="h-5 w-5" />} tone="gold"
+            <Kpi icon={<AppIcons.magnifer weight="Bold" className="h-5 w-5" />} tone="gold"
                  label="مرّات الظهور" value={nf(perf?.impressions ?? 0)} hint={`آخر ${perf?.days ?? 30} يوماً`}
                  delta={delta(perf?.impressions, prev?.impressions)} />
-            <Kpi icon={<CursorSquare weight="Bold" className="h-5 w-5" />} tone="gray"
+            <Kpi icon={<AppIcons.cursorSquare weight="Bold" className="h-5 w-5" />} tone="gray"
                  label="النقرات" value={nf(perf?.clicks ?? 0)}
                  hint={perf?.ctr ? `CTR ${(perf.ctr * 100).toFixed(2)}%` : undefined}
                  delta={delta(perf?.clicks, prev?.clicks)} />
-            <Kpi icon={<Ranking weight="Bold" className="h-5 w-5" />} tone="gray"
+            <Kpi icon={<AppIcons.ranking weight="Bold" className="h-5 w-5" />} tone="gray"
                  label="متوسط الترتيب" value={perf?.position ? perf.position.toFixed(1) : "—"}
                  // الترتيب يتحسّن بالنقصان — نعكس الإشارة كي يبقى الأخضر «تحسّن».
                  delta={prev?.position && perf?.position ? Math.round(((prev.position - perf.position) / prev.position) * 100) : null} />
@@ -212,7 +210,7 @@ export default function AdminSeoPage() {
           {/* ── التغطية حسب السبب + الاتجاه ── */}
           <div className="grid lg:grid-cols-5 gap-6">
             <Card className="p-6 lg:col-span-3">
-              <SectionHeader icon={<ChartSquare className="h-5 w-5" />} title="تغطية الفهرسة حسب السبب"
+              <SectionHeader icon={<AppIcons.chartSquare className="h-5 w-5" />} title="تغطية الفهرسة حسب السبب"
                              subtitle={`عيّنة ${nf(cov?.inspected ?? 0)} رابط من أصل ${nf(cov?.sitemap_total ?? 0)} في الخريطة`} />
               <div className="mt-4 space-y-3">
                 {(cov?.by_reason ?? []).length === 0 && <p className="text-body text-muted-500">لا بيانات تغطية بعد.</p>}
@@ -246,7 +244,7 @@ export default function AdminSeoPage() {
                 المقالات وحدها تُفهرَس. هذا ما يُحوّل التقرير إلى قرار. */}
             {(cov?.by_type?.length ?? 0) > 0 && (
               <Card className="p-6 lg:col-span-3">
-                <SectionHeader icon={<ChartSquare className="h-5 w-5" />} title="الفهرسة حسب نوع الصفحة"
+                <SectionHeader icon={<AppIcons.chartSquare className="h-5 w-5" />} title="الفهرسة حسب نوع الصفحة"
                                subtitle="نسبة المفهرَس في عيّنة كل نوع — النوع الأضعف هو أولويّتك" />
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-body">
@@ -291,7 +289,7 @@ export default function AdminSeoPage() {
             )}
 
             <Card className="p-6 lg:col-span-2">
-              <SectionHeader icon={<ChartSquare className="h-5 w-5" />} title="اتجاه الأداء"
+              <SectionHeader icon={<AppIcons.chartSquare className="h-5 w-5" />} title="اتجاه الأداء"
                              subtitle={`الظهور والنقرات — آخر ${perf?.days ?? 30} يوماً`} />
               <Sparkline trend={report.trend ?? []} />
               <div className="flex items-center gap-4 mt-3 text-caption">
@@ -304,7 +302,7 @@ export default function AdminSeoPage() {
           {/* ── التوصيات ── */}
           {(report.recommendations ?? []).length > 0 && (
             <Card className="p-6">
-              <SectionHeader icon={<InfoCircle className="h-5 w-5" />} title="توصيات لتحسين الفهرسة"
+              <SectionHeader icon={<AppIcons.infoCircle className="h-5 w-5" />} title="توصيات لتحسين الفهرسة"
                              subtitle="إجراءات مقترحة مبنية على بيانات التقرير" />
               <div className="mt-4 grid sm:grid-cols-2 gap-3">
                 {report.recommendations!.map((r, i) => <RecCard key={i} rec={r} />)}
@@ -315,14 +313,14 @@ export default function AdminSeoPage() {
           {/* ── أعلى الصفحات + أعلى الاستعلامات ── */}
           <div className="grid lg:grid-cols-2 gap-6">
             <Card className="p-6">
-              <SectionHeader icon={<Link className="h-5 w-5" />} title="أعلى الصفحات ظهوراً" subtitle="الصفحات الأكثر ظهوراً في البحث" />
+              <SectionHeader icon={<AppIcons.link className="h-5 w-5" />} title="أعلى الصفحات ظهوراً" subtitle="الصفحات الأكثر ظهوراً في البحث" />
               <RankedList
                 rows={(report.top_pages ?? []).map((p) => ({
                   label: shortPath(p.page), impressions: p.impressions, clicks: p.clicks, position: p.position }))}
                 hrefOf={(path) => `https://maskani.homes${path === "/" ? "" : path}`} />
             </Card>
             <Card className="p-6">
-              <SectionHeader icon={<Magnifer className="h-5 w-5" />} title="أعلى كلمات البحث" subtitle="الكلمات التي يظهر بها موقعك" />
+              <SectionHeader icon={<AppIcons.magnifer className="h-5 w-5" />} title="أعلى كلمات البحث" subtitle="الكلمات التي يظهر بها موقعك" />
               <RankedList
                 rows={report.top_queries.map((q) => ({
                   label: q.query, impressions: q.impressions, clicks: q.clicks, position: q.position }))}
@@ -334,7 +332,7 @@ export default function AdminSeoPage() {
           {/* ── فرص قريبة: كلمات على بُعد خطوة من الصدارة ── */}
           {(report.opportunities ?? []).length > 0 && (
             <Card className="p-6">
-              <SectionHeader icon={<Ranking className="h-5 w-5" />} title="فرص قريبة"
+              <SectionHeader icon={<AppIcons.ranking className="h-5 w-5" />} title="فرص قريبة"
                              subtitle="كلمات ترتيبك فيها 4–20: دفعة صغيرة تنقلها إلى الثلاثة الأوائل حيث النقرات" />
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full max-w-full text-body">
@@ -375,7 +373,7 @@ export default function AdminSeoPage() {
           {/* ── كلمات تظهر بلا نقرة واحدة ── */}
           {(report.zero_click ?? []).length > 0 && (
             <Card className="p-6">
-              <SectionHeader icon={<CloseCircle className="h-5 w-5" />} title="كلمات تظهر بلا نقرة واحدة"
+              <SectionHeader icon={<AppIcons.closeCircle className="h-5 w-5" />} title="كلمات تظهر بلا نقرة واحدة"
                              subtitle="ظهرنا فيها ولم ينقر أحد — إمّا الترتيب متأخّر أو العنوان لا يعد بشيء" />
               <div className="mt-4 flex flex-wrap gap-2">
                 {report.zero_click!.map((z) => (
@@ -393,7 +391,7 @@ export default function AdminSeoPage() {
           {/* ── نزيف النقرات: ترتيب جيّد ونقرات دون المتوقّع ── */}
           {(report.ctr_bleeding ?? []).length > 0 && (
             <Card className="p-6">
-              <SectionHeader icon={<DangerTriangle className="h-5 w-5" />} title="صفحات تنزف نقرات"
+              <SectionHeader icon={<AppIcons.dangerTriangle className="h-5 w-5" />} title="صفحات تنزف نقرات"
                              subtitle="ترتيبها جيّد لكن نقرها أقل بكثير من المتوقّع من موضعها — عيبُ عنوان ووصف لا عيبُ ترتيب" />
               <div className="mt-4 space-y-3">
                 {report.ctr_bleeding!.map((b) => (
@@ -429,7 +427,7 @@ export default function AdminSeoPage() {
           {((report.countries ?? []).length > 0 || (report.devices ?? []).length > 0) && (
             <div className="grid lg:grid-cols-2 gap-6">
               <Card className="p-6">
-                <SectionHeader icon={<Global className="h-5 w-5" />} title="من أين يأتي الظهور؟"
+                <SectionHeader icon={<AppIcons.global className="h-5 w-5" />} title="من أين يأتي الظهور؟"
                                subtitle="توزّع مرّات الظهور حسب الدولة" />
                 <div className="mt-4 space-y-3">
                   {(report.countries ?? []).map((c) => {
@@ -453,7 +451,7 @@ export default function AdminSeoPage() {
               </Card>
 
               <Card className="p-6">
-                <SectionHeader icon={<ChartSquare className="h-5 w-5" />} title="الأجهزة"
+                <SectionHeader icon={<AppIcons.chartSquare className="h-5 w-5" />} title="الأجهزة"
                                subtitle="يحدّد أين تُصرف جهود الأداء والتصميم" />
                 <div className="mt-4 space-y-3">
                   {(report.devices ?? []).map((d) => {
@@ -480,7 +478,7 @@ export default function AdminSeoPage() {
 
           {/* ── تفصيل فحص الروابط ── */}
           <Card className="p-6">
-            <SectionHeader icon={<Global className="h-5 w-5" />} title="تفاصيل فحص الروابط"
+            <SectionHeader icon={<AppIcons.global className="h-5 w-5" />} title="تفاصيل فحص الروابط"
                            subtitle={`حالة الفهرسة لكل رابط مفحوص (${nf(report.pages.length)})`} />
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {([
@@ -506,7 +504,7 @@ export default function AdminSeoPage() {
                 <div key={p.url} className="flex items-center gap-3 py-3 first:pt-0">
                   <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                     p.indexed ? "bg-success-50 text-success-600" : "bg-muted-100 text-muted"}`}>
-                    {p.indexed ? <CheckCircle weight="Bold" className="h-5 w-5" /> : <CloseCircle weight="Bold" className="h-5 w-5" />}
+                    {p.indexed ? <AppIcons.checkCircle weight="Bold" className="h-5 w-5" /> : <AppIcons.closeCircle weight="Bold" className="h-5 w-5" />}
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-body font-semibold text-ink truncate" dir="ltr">{shortPath(p.url)}</p>
@@ -519,7 +517,7 @@ export default function AdminSeoPage() {
                   <a href={gscInspectUrl(p.url)} target="_blank" rel="noopener noreferrer"
                      title="افحص واطلب الفهرسة في Search Console"
                      className="shrink-0 text-muted-200 hover:text-primary transition-colors">
-                    <Global className="h-4 w-4" />
+                    <AppIcons.global className="h-4 w-4" />
                   </a>
                   <Badge variant={p.indexed ? "success" : "default"}>{p.indexed ? "مُفهرَسة" : "غير مُفهرَسة"}</Badge>
                 </div>
@@ -529,13 +527,13 @@ export default function AdminSeoPage() {
 
           {/* ── خرائط الموقع ── */}
           <Card className="p-6">
-            <SectionHeader icon={<DocumentAdd className="h-5 w-5" />} title="خرائط الموقع" subtitle="آخر قراءة من Google لملف الـsitemap" />
+            <SectionHeader icon={<AppIcons.documentAdd className="h-5 w-5" />} title="خرائط الموقع" subtitle="آخر قراءة من Google لملف الـsitemap" />
             <div className="mt-4 space-y-4">
               {report.sitemaps.length === 0 && <p className="text-body text-muted-500">لا sitemap مُرسَل بعد.</p>}
               {report.sitemaps.map((m) => (
                 <div key={m.path} className="rounded-xl border border-muted-100 p-4">
                   <p className="font-semibold text-ink flex items-center gap-2 mb-3" dir="ltr">
-                    <Global className="h-4 w-4 text-muted shrink-0" /><span className="truncate">{m.path}</span>
+                    <AppIcons.global className="h-4 w-4 text-muted shrink-0" /><span className="truncate">{m.path}</span>
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={m.errors ? "danger" : "success"}>أخطاء: {m.errors}</Badge>
@@ -597,8 +595,8 @@ function Sparkline({ trend }: { trend: TrendPoint[] }) {
   return (
     <>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-24 mt-4" preserveAspectRatio="none">
-        <polyline points={line("impressions")} fill="none" stroke="var(--primary,#171539)" strokeWidth="2" strokeLinejoin="round" />
-        <polyline points={line("clicks")} fill="none" stroke="#FFC107" strokeWidth="2" strokeLinejoin="round" />
+        <polyline points={line("impressions")} fill="none" stroke={AppColors.chart[0]} strokeWidth="2" strokeLinejoin="round" />
+        <polyline points={line("clicks")} fill="none" stroke={AppColors.chart[1]} strokeWidth="2" strokeLinejoin="round" />
       </svg>
       <div className="flex items-center justify-between text-micro text-muted-200 mt-1 tabular-nums">
         <span>{dayFmt(trend[0].date)}</span>
@@ -674,10 +672,10 @@ function RankedList({ rows, hrefOf }: {
 
 function RecCard({ rec }: { rec: Rec }) {
   const tone = {
-    error: { box: "bg-danger-50 border-danger-200", icon: "text-danger-600", Icon: DangerTriangle },
-    warn: { box: "bg-warning-50 border-warning-200", icon: "text-warning-600", Icon: DangerTriangle },
-    info: { box: "bg-info-50 border-info-200", icon: "text-info-600", Icon: InfoCircle },
-    ok: { box: "bg-success-50 border-success-200", icon: "text-success-600", Icon: CheckCircle },
+    error: { box: "bg-danger-50 border-danger-200", icon: "text-danger-600", Icon: AppIcons.dangerTriangle },
+    warn: { box: "bg-warning-50 border-warning-200", icon: "text-warning-600", Icon: AppIcons.dangerTriangle },
+    info: { box: "bg-info-50 border-info-200", icon: "text-info-600", Icon: AppIcons.infoCircle },
+    ok: { box: "bg-success-50 border-success-200", icon: "text-success-600", Icon: AppIcons.checkCircle },
   }[rec.level];
   const Icon = tone.Icon;
   return (

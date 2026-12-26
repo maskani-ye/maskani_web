@@ -15,10 +15,7 @@ import { Badge } from "@/components/ui/Badge";
 import { formatPrice, NUMERIC_LOCALE } from "@/lib/utils";
 import { toast } from "sonner";
 import { compressImage } from "@/lib/imageCompression";
-import {
-  Buildings2, Heart, Bell, MapPoint,
-  PenNewSquare, CheckCircle, Logout, ShieldCheck, CloudUpload, CloseCircle, ClockCircle, Magnifer,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface VerificationRequest {
   id: number;
@@ -174,7 +171,7 @@ export default function ProfilePage() {
               <h1 className="text-h3 font-bold text-ink">{user.full_name}</h1>
               {user.is_verified && (
                 <span className="flex items-center gap-0.5 text-caption text-success-600 font-medium">
-                  <CheckCircle className="h-3.5 w-3.5" /> موثّق
+                  <AppIcons.checkCircle className="h-3.5 w-3.5" /> موثّق
                 </span>
               )}
             </div>
@@ -183,13 +180,13 @@ export default function ProfilePage() {
               <Badge variant={ROLE_COLORS[user.role] ?? "gray"}>{ROLE_LABELS[user.role] ?? user.role}</Badge>
               {user.city_name && (
                 <span className="flex items-center gap-1 text-caption text-muted-500">
-                  <MapPoint className="h-3 w-3" />{user.city_name}
+                  <AppIcons.mapPoint className="h-3 w-3" />{user.city_name}
                 </span>
               )}
             </div>
           </div>
           <Button onClick={handleLogout} variant="outline" size="sm">
-            <Logout className="h-4 w-4" /> خروج
+            <AppIcons.logout className="h-4 w-4" /> خروج
           </Button>
         </div>
 
@@ -213,19 +210,19 @@ export default function ProfilePage() {
       {/* Quick links */}
       <div className="grid grid-cols-3 gap-3 mb-6">
         <Link href="/favorites" className="bg-white rounded-2xl card-shadow p-4 flex flex-col items-center gap-2 hover:bg-primary/5 transition-colors">
-          <Heart className="h-6 w-6 text-danger-500" />
+          <AppIcons.heart className="h-6 w-6 text-danger-500" />
           <span className="text-caption font-medium text-muted-700">المفضّلة</span>
         </Link>
         <Link href="/notifications" className="bg-white rounded-2xl card-shadow p-4 flex flex-col items-center gap-2 hover:bg-primary/5 transition-colors">
-          <Bell className="h-6 w-6 text-primary" />
+          <AppIcons.bell className="h-6 w-6 text-primary" />
           <span className="text-caption font-medium text-muted-700">الإشعارات</span>
         </Link>
         <MarketLink href="/requests" className="bg-white rounded-2xl card-shadow p-4 flex flex-col items-center gap-2 hover:bg-primary/5 transition-colors">
-          <PenNewSquare className="h-6 w-6 text-info-500" />
+          <AppIcons.penNewSquare className="h-6 w-6 text-info-500" />
           <span className="text-caption font-medium text-muted-700">الطلبات</span>
         </MarketLink>
         <Link href="/saved-searches" className="bg-white rounded-2xl card-shadow p-4 flex flex-col items-center gap-2 hover:bg-primary/5 transition-colors">
-          <Magnifer className="h-6 w-6 text-primary" />
+          <AppIcons.magnifer className="h-6 w-6 text-primary" />
           <span className="text-caption font-medium text-muted-700">عمليات البحث</span>
         </Link>
       </div>
@@ -234,13 +231,13 @@ export default function ProfilePage() {
       {!user.is_verified && (
         <div className="bg-white rounded-2xl card-shadow p-5 mb-6">
           <div className="flex items-center gap-2 mb-3">
-            <ShieldCheck className="h-5 w-5 text-primary" />
+            <AppIcons.shieldCheck className="h-5 w-5 text-primary" />
             <h2 className="font-bold text-ink">توثيق الحساب</h2>
           </div>
 
           {verif?.status === "pending" ? (
             <div className="flex items-start gap-2 bg-warning-50 border border-warning-100 rounded-xl p-3">
-              <ClockCircle className="h-5 w-5 text-warning-600 flex-shrink-0 mt-0.5" />
+              <AppIcons.clockCircle className="h-5 w-5 text-warning-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-body font-semibold text-warning-700">طلبك قيد المراجعة</p>
                 <p className="text-caption text-warning-600 mt-0.5">سيتم إشعارك عند اتخاذ قرار من الإدارة.</p>
@@ -264,17 +261,17 @@ export default function ProfilePage() {
                 className="w-full border border-muted-200 rounded-xl px-4 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
               />
               <label className="flex items-center justify-center gap-2 h-20 border-2 border-dashed border-muted-200 rounded-xl cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors">
-                <CloudUpload className="h-5 w-5 text-muted" />
+                <AppIcons.cloudUpload className="h-5 w-5 text-muted" />
                 <span className="text-body text-muted">{verifDoc ? verifDoc.name : "أرفق مستنداً (اختياري)"}</span>
                 <input type="file" accept="image/*,application/pdf" onChange={(e) => setVerifDoc(e.target.files?.[0] ?? null)} className="hidden" />
               </label>
               {verifDoc && (
                 <button onClick={() => setVerifDoc(null)} className="flex items-center gap-1 text-caption text-danger-500">
-                  <CloseCircle className="h-3.5 w-3.5" /> إزالة المستند
+                  <AppIcons.closeCircle className="h-3.5 w-3.5" /> إزالة المستند
                 </button>
               )}
               <Button onClick={submitVerification} loading={verifSubmitting} fullWidth>
-                <ShieldCheck className="h-4 w-4" /> طلب توثيق الحساب
+                <AppIcons.shieldCheck className="h-4 w-4" /> طلب توثيق الحساب
               </Button>
             </div>
           )}
@@ -359,7 +356,7 @@ export default function ProfilePage() {
                 </div>
               ) : myProperties.length === 0 ? (
                 <div className="text-center py-12 text-muted">
-                  <Buildings2 className="h-10 w-10 mx-auto mb-3 opacity-30" />
+                  <AppIcons.buildings2 className="h-10 w-10 mx-auto mb-3 opacity-30" />
                   <p className="text-body">لا توجد عقارات بعد</p>
                 </div>
               ) : (
@@ -388,7 +385,7 @@ export default function ProfilePage() {
                       <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-muted-100">
                         {l.main_image
                           ? <img src={l.main_image} className="w-full h-full object-cover" alt="" />
-                          : <div className="w-full h-full flex items-center justify-center"><Buildings2 className="h-6 w-6 text-muted-200" /></div>}
+                          : <div className="w-full h-full flex items-center justify-center"><AppIcons.buildings2 className="h-6 w-6 text-muted-200" /></div>}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-ink truncate">{l.title}</p>

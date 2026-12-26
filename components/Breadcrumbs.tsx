@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AltArrowLeft } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // مسار تنقّل مرئي (breadcrumbs) — يحسّن تجربة المستخدم والربط الداخلي بين الصفحات.
 // RTL: العناصر تتدفّق من اليمين، والسهم يشير لليسار نحو العنصر التالي.
@@ -32,7 +32,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
                 </span>
               )}
               {!last && (
-                <AltArrowLeft className="w-3.5 h-3.5 text-muted-200 shrink-0" />
+                <AppIcons.altArrowLeft className="w-3.5 h-3.5 text-muted-200 shrink-0" />
               )}
             </li>
           );

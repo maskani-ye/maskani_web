@@ -4,7 +4,7 @@
 
 import { ServiceShell, type ServiceData } from "@/components/admin/ServiceShell";
 import { Metric, MetricGrid, Note, Panel, StatePill, Table, formatNumber } from "@/components/admin/service-metrics";
-import { Smartphone } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface Track { track: string; versions: string[]; status: string | null }
 interface App { package: string; tracks?: Track[]; error?: string }
@@ -17,7 +17,7 @@ const LABEL: Record<string, string> = {
 
 export default function PlayPage() {
   return (
-    <ServiceShell<Play> serviceKey="play" icon={Smartphone}>
+    <ServiceShell<Play> serviceKey="play" icon={AppIcons.smartphone}>
       {(d) => {
         const apps = d.apps ?? [];
         const failing = apps.filter((a) => a.error).length;

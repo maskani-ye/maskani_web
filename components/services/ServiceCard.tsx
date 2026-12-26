@@ -1,27 +1,10 @@
 "use client";
 
-/**
- * بطاقة مزوّد خدمة — أُعيد بناؤها من الصفر (2026-09-01).
- *
- * ⚠️ **الترتيب كان مقلوباً**: الاسم («عبدالرحمن») أبرز من الخدمة («مقاول
- * بناء»). ومن يتصفّح هذه الشاشة يبحث عن **خدمة** لا عن شخص — لا يعرف الأسماء
- * أصلاً. فالخدمة صارت العنوان، والاسم سطراً ثانوياً تحته.
- *
- * ⚠️ **وتكرارٌ ظاهر**: شارة «مقاول» تحت الاسم، ثمّ «مقاول بناء» سطراً تحتها —
- * المعلومة نفسها مرّتين في بطاقةٍ لا تتّسع لمرّة.
- *
- * ⚠️ **و«لا يوجد تقييم بعد» بلونٍ باهت** في موضع التقييم: جملةٌ سلبية تُقال
- * لكل مزوّدٍ جديد. الغياب لا يُعلَن — يُترك المكان لما ينفع (الخبرة والمدن).
- *
- * ⚠️ **وزرّ «تواصل» كان نصّاً صغيراً في زاوية**: وهو **الفعل الوحيد** الذي
- * تريده البطاقة. صار زرّاً كامل العرض في الذيل.
- */
-
 import Link from "next/link";
-import { User, CheckCircle, MapPoint, Phone, Star } from "@solar-icons/react";
-
-import { CARD_FOOT, CARD_PAD, CARD_SHELL } from "@/components/cards/shell";
-import { formatNumber } from "@/lib/utils";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { Avatar } from "@/components/ui/Avatar";
+import { servicePhoto } from "@/lib/serviceIcons";
+import { cn, formatNumber } from "@/lib/utils";
 
 /** بيانات بطاقة مزوّد الخدمة — متوافق بنيوياً مع كائنات الخدمة في الصفحات. */
 export interface ServiceCardData {
@@ -45,94 +28,45 @@ const categoryName = (cat: unknown): string =>
       ? cat
       : "";
 
+const years = (n: number) => (n === 1 ? "خبرة سنة" : n === 2 ? "خبرة سنتين" : `خبرة ${formatNumber(n)} ${n <= 10 ? "سنوات" : "سنة"}`);
+
 /**
- * بطاقة مزوّد خدمة موحّدة — مصدر واحد لكل الصفحات (القائمة/الرئيسية/الملف).
- * ❌ لا تُكرّر بطاقة خدمة في أي صفحة.
+ * بطاقة مزوّد خدمة موحّدة — مصدر واحد لكل الصفحات. ❌ لا تُكرّرها.
+ *
+ * الخدمة هي العنوان لا اسم صاحبها: من يتصفّح هنا يبحث عن خدمة. والتقييم يظهر
+ * حين يوجد فقط، فغيابه لا يُعلَن.
  */
-export function ServiceCard({ provider: p }: { provider: ServiceCardData }) {
+/** بطاقة مزوّد خدمة. `person` تضيف صورته وتقييمه: لقائمة الخدمات لا للرئيسية. */
+export function ServiceCard({ provider: p, person = false }: { provider: ServiceCardData; person?: boolean }) {
   const cat = categoryName(p.category);
-  const rated = Number(p.average_rating) > 0;
+  const about = [p.user_name, p.experience_years ? years(p.experience_years) : "", p.cities_names?.slice(0, 2).join(" و")].filter(Boolean).join("، ");
 
   return (
-    <Link href={`/services/${p.id}`} className={CARD_SHELL}>
-      <div className={CARD_PAD}>
-        <div className="flex items-start gap-3">
-          {/* الصورة الشخصية مرساةُ البطاقة — وهي الكيان الوحيد هنا الذي قد
-              تكون له صورة حقيقية، فتُستعمل حين توجد. */}
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-50 text-primary-400">
-            {p.user_avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={p.user_avatar}
-                alt=""
-                aria-hidden
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <User weight="Bold" className="h-5 w-5" />
-            )}
-          </span>
-
-          <div className="min-w-0 flex-1">
-            {/* **الخدمة هي العنوان** — لا اسم صاحبها. */}
-            <h3 className="line-clamp-2 min-h-[2.6em] text-body font-bold leading-snug text-ink">
-              {p.title || cat || "مزوّد خدمة"}
-            </h3>
-            <p className="mt-1 flex items-center gap-1 text-caption text-ink/70">
-              <span className="truncate">{p.user_name}</span>
-              {p.user_verified && (
-                <CheckCircle
-                  weight="Bold"
-                  className="h-3.5 w-3.5 shrink-0 text-primary-400"
-                  aria-label="حساب موثّق"
-                />
+    <Link href={`/services/${p.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-divider bg-surface transition-shadow hover:shadow-float md:rounded-3xl">
+      <div className={cn("relative flex-1 overflow-hidden bg-divider", person ? "min-h-service-lg" : "min-h-service")}>
+        <img src={servicePhoto(p.category)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_40%] transition-transform duration-500 group-hover:scale-105" />
+      </div>
+      <div className={cn("flex items-center px-6.5", person ? "gap-4 py-5.5" : "gap-3 py-6")}>
+        {person && <Avatar src={p.user_avatar} name={p.user_name} />}
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-1 text-h2 text-textPrimary">{p.title || cat || "مزوّد خدمة"}</h3>
+          <p className="line-clamp-1 text-body text-textSecondary">{about}</p>
+          {person && (Number(p.average_rating) > 0 || p.user_verified) && (
+            <p className="mt-0.5 flex items-center gap-3 text-caption font-semibold text-textPrimary">
+              {Number(p.average_rating) > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <AppIcons.star weight="Bold" className="h-4 w-4 text-gold" />
+                  {formatNumber(p.average_rating, { maximumFractionDigits: 1 })}
+                  <span className="font-normal text-textSecondary">({formatNumber(p.reviews_count ?? 0)})</span>
+                </span>
               )}
+              {p.user_verified && <span className="inline-flex items-center gap-1 text-success-700"><AppIcons.checkCircle weight="Bold" className="h-4 w-4" /> موثّق</span>}
             </p>
-          </div>
-        </div>
-
-        {/* ما يفرّق مزوّداً عن آخر: تخصّصه وخبرته وأين يعمل. */}
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          {cat && (
-            <span className="inline-flex shrink-0 items-center rounded-full bg-primary-50 px-2.5 py-1 text-caption font-bold text-primary-400">
-              {cat}
-            </span>
-          )}
-          {p.experience_years != null && p.experience_years > 0 && (
-            <span className="text-caption text-muted">
-              {formatNumber(p.experience_years)} سنة خبرة
-            </span>
           )}
         </div>
-
-        {p.cities_names && p.cities_names.length > 0 && (
-          <p className="mt-2 flex items-center gap-1.5 text-caption text-muted">
-            <MapPoint className="h-4 w-4 shrink-0" />
-            <span className="truncate">{p.cities_names.slice(0, 3).join(" · ")}</span>
-          </p>
-        )}
-
-        <div className={CARD_FOOT}>
-          {/* التقييم يظهر حين يوجد فقط — غيابه لا يُعلَن. */}
-          {rated ? (
-            <span className="inline-flex items-center gap-1 text-caption font-bold text-ink">
-              <Star weight="Bold" className="h-3.5 w-3.5 text-gold-600" />
-              {Number(p.average_rating).toFixed(1)}
-              <span className="font-normal text-muted">
-                ({formatNumber(p.reviews_count ?? 0)})
-              </span>
-            </span>
-          ) : (
-            <span aria-hidden />
-          )}
-
-          {p.contact_phone && (
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-caption font-bold text-white transition-colors group-hover:bg-primary-600">
-              <Phone weight="Bold" className="h-4 w-4" />
-              تواصل
-            </span>
-          )}
-        </div>
+        <span aria-hidden className="inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-gold text-onGold">
+          <AppIcons.arrowLeft className="h-6 w-6" />
+        </span>
       </div>
     </Link>
   );

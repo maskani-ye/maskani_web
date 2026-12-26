@@ -1,6 +1,6 @@
 "use client";
 
-import { Star } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { cn } from "@/lib/utils";
 
 interface StarRatingProps {
@@ -17,7 +17,7 @@ export function StarRating({ rating, max = 5, size = "md", interactive, onChange
   return (
     <div className="flex items-center gap-0.5">
       {Array.from({ length: max }, (_, i) => i + 1).map((star) => (
-        <Star
+        <AppIcons.star
           key={star}
           className={cn(
             sizes[size],

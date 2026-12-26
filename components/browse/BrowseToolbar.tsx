@@ -15,7 +15,7 @@
  * شعرة، ثم صفٌّ للعدد والترتيب وأزرار الحالة.
  */
 
-import { Magnifer, SliderHorizontal, CloseCircle, AltArrowDown } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { formatNumber } from "@/lib/utils";
 
 export interface Chip {
@@ -77,7 +77,7 @@ export function BrowseToolbar({
             placeholder={searchPlaceholder}
             className="h-10 w-full rounded-xl border border-ink/10 bg-white ps-4 pe-10 text-caption text-ink outline-none transition-colors placeholder:text-muted focus:border-primary-300"
           />
-          <Magnifer className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-400" />
+          <AppIcons.magnifer className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-400" />
         </div>
 
         {extraFields}
@@ -90,7 +90,7 @@ export function BrowseToolbar({
               className="group inline-flex h-10 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3.5 text-caption text-ink transition-colors hover:border-ink/25"
             >
               {chip.label}
-              <CloseCircle className="h-3.5 w-3.5 text-muted transition-colors group-hover:text-ink" />
+              <AppIcons.closeCircle className="h-3.5 w-3.5 text-muted transition-colors group-hover:text-ink" />
             </button>
           ))}
           {onOpenFilters && (
@@ -99,7 +99,7 @@ export function BrowseToolbar({
               className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-caption font-semibold text-white transition-colors hover:bg-primary"
             >
               كل الفلاتر
-              <SliderHorizontal className="h-4 w-4" />
+              <AppIcons.sliderHorizontal className="h-4 w-4" />
               {filterCount > 0 && (
                 <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-white/25 px-1.5 text-caption font-bold">
                   {formatNumber(filterCount)}
@@ -129,7 +129,7 @@ export function BrowseToolbar({
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
               </select>
-              <AltArrowDown className="pointer-events-none absolute end-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+              <AppIcons.altArrowDown className="pointer-events-none absolute end-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
             </div>
           )}
           {actions}

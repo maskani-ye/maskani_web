@@ -1,125 +1,62 @@
-"use client";
-
-/**
- * غلاف البطاقات غير العقارية — الخدمة وطلب الخدمة والطلب العقاري.
- *
- * ⚠️ **الخلل الذي يحلّه هذا الملفّ بنيويّ لا تجميليّ.** كانت الثلاث مكتوبةً
- * **صفوفاً أفقية** (نصٌّ يمين ووصفٌ يسار) ثمّ وُضعت في شبكة أعمدةٍ ضيّقة:
- *
- *   • فتزدحم — أربعة عناصر تتنازع 260 بكسلاً فيُقصّ العنوان عند عشرين حرفاً،
- *     حتى صارت خمس بطاقات تقول «عبدالرحمن يبحث…» ولا تُميَّز عن بعضها.
- *   • **وترتفع ارتفاعاتٍ مختلفة** — شارةٌ ثانية تلتفّ في بعضها فينكسر الصفّ
- *     ويبدأ الصفّ التالي متعرّجاً.
- *   • ويعلّق سهمٌ (`‹`) في منتصف الحافة بلا وظيفة — من تخطيط الصفّ الأصليّ.
- *
- * الغلاف هنا يفرض ثلاثة أشياء تمنع عودة ذلك:
- *   ① **ارتفاع موحّد**: عمودٌ مرن (`flex-col h-full`) وذيلٌ يُدفع أسفله
- *      (`CARD_FOOT`) — فتستوي البطاقات مهما اختلف نصّها.
- *   ② **مرساة بصرية**: هذه الكيانات بلا صور، فبدلها كتلةُ أيقونةٍ ملوّنة
- *      تعطي البطاقة وزناً وتفرّق الأقسام بلونها.
- *   ③ **سطح واحد** مطابق لبطاقة العقار — فتبدو الأقسام الأربعة منتجاً واحداً.
- */
-
 import type { ReactNode } from "react";
+import { Tag } from "@/components/ui/Tag";
+import { cn, countText, formatBudget } from "@/lib/utils";
 
-import { formatNumber } from "@/lib/utils";
+export const offersText = (n: number) => (n ? countText(n, ["عرض واحد", "عرضان", "عروض", "عرضًا"]) : "لا عروض");
 
-/** سطح البطاقة — نفس سطح بطاقة العقار حرفياً. */
-export const CARD_SHELL =
-  "group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-e1 " +
-  "ring-1 ring-ink/[0.06] transition-all hover:shadow-e3 hover:ring-ink/[0.10]";
-/** حشو المحتوى. */
-export const CARD_PAD = "flex flex-1 flex-col p-4";
-/** الذيل — يُدفع إلى الأسفل فتتحاذى الخطوط السفلية عبر الصفّ. */
-export const CARD_FOOT =
-  "mt-auto flex items-center justify-between gap-2 border-t border-ink/[0.06] pt-3";
+/** «بقي 6 أيام» من تاريخ الانتهاء. */
+export function daysLeft(expiresAt?: string | null): string {
+  if (!expiresAt) return "";
+  const days = Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 86_400_000);
+  if (days <= 0) return "انتهى";
+  return days === 1 ? "بقي يوم" : days === 2 ? "بقي يومان" : `بقي ${countText(days, ["يوم", "يومان", "أيام", "يومًا"])}`;
+}
 
-/** ألوان المرساة — لونٌ لكل قسم فيُعرف بلمحة. */
-export const TONES = {
-  primary: "bg-primary-50 text-primary-400",
-  gold: "bg-gold-50 text-gold-700",
-  ink: "bg-cream text-ink/60",
-} as const;
+/** رقعة من خريطة ودائرة: «في هذه الناحية تقريباً». ستّ رقع، وكل طلب يثبت على واحدة. */
+export function ZoneMap({ seed, className, large = false }: { seed: number; className?: string; large?: boolean }) {
+  return (
+    <span aria-hidden className={cn("relative block overflow-hidden bg-mapLand", className)}>
+      <img src={`/map/zone-${(seed % 6) + 1}.webp`} alt="" width={520} height={360} loading="lazy"
+        className={cn("absolute left-1/2 top-1/2 max-w-none -translate-x-1/2 -translate-y-1/2", large && "min-h-full min-w-full object-cover")} />
+      <span className={cn("absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold bg-gold/25", large ? "h-48 w-48" : "h-23 w-23")} />
+    </span>
+  );
+}
 
-export type Tone = keyof typeof TONES;
+const ROW = "flex flex-col items-stretch gap-4.5 rounded-2xl border border-divider bg-surface p-3 sm:min-h-34 sm:flex-row";
 
-/** كتلة الأيقونة — بديل الصورة في كيانٍ لا صورة له. */
-export function CardIcon({
-  Icon,
-  tone = "primary",
-}: {
-  Icon: React.ComponentType<{ className?: string; weight?: "Bold" | "Linear" }>;
-  tone?: Tone;
+/** صفّ الطلب: أين، ثم ما المطلوب، وبكم. لطلب العقار وطلب الخدمة معاً. */
+export function RequestRow({ id, title, subtitle, budget, currency, offers, expiresAt }: {
+  id: number; title: string; subtitle: string; budget?: string | number | null; currency?: string | null; offers: number; expiresAt?: string | null;
 }) {
   return (
-    <span
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${TONES[tone]}`}
-    >
-      <Icon weight="Bold" className="h-5 w-5" />
+    <span className={cn(ROW, "transition-shadow hover:shadow-float")}>
+      <ZoneMap seed={id} className="h-32.5 shrink-0 rounded-tile sm:h-auto sm:w-47.5" />
+      <span className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 py-1.5">
+        <span className="block">
+          <span className="line-clamp-2 text-title text-textPrimary">{title}</span>
+          <span className="line-clamp-1 text-body text-textSecondary">{subtitle}</span>
+        </span>
+        <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+          <span className="text-title text-textPrimary">{budget && Number(budget) > 0 ? `حتى ${formatBudget(budget, currency)}` : "قابل للتفاوض"}</span>
+          <span className="flex items-center gap-2.5 text-caption font-semibold text-textSecondary">
+            {daysLeft(expiresAt)}
+            <Tag tone="soft" className="h-7.5">{offersText(offers)}</Tag>
+          </span>
+        </span>
+      </span>
     </span>
   );
 }
 
-/**
- * سطر «العروض» في الذيل.
- *
- * ⚠️ **«٠ عرض» كان أبرز عنصرٍ في البطاقة** — رقمٌ بوزنٍ ثقيل يقول «لا أحد
- * اهتمّ»، مكرّراً على تسع بطاقات. الصفر ليس رقماً يُعرض بل **فرصة تُعرض**:
- * حين لا عرض، تصير الجملة دعوةً؛ وحين توجد عروض يظهر عددها لأنّه حينئذٍ
- * إشارة رواج لا خذلان.
- */
-export function OffersLine({ count }: { count: number }) {
-  return count > 0 ? (
-    <span className="text-caption font-bold text-primary-400">
-      {formatNumber(count)} عرض
-    </span>
-  ) : (
-    <span className="text-caption font-semibold text-gold-700">
-      كن أوّل من يقدّم عرضاً
-    </span>
-  );
-}
-
-/** شارة صغيرة — تصنيف أو نوع. */
-export function Chip({
-  children,
-  tone = "primary",
-}: {
-  children: ReactNode;
-  tone?: Tone;
-}) {
+export function RowSkeleton() {
   return (
-    <span
-      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-caption font-bold ${TONES[tone]}`}
-    >
-      {children}
-    </span>
-  );
-}
-
-/**
- * هيكل البطاقة — من الملفّ نفسه كي لا يفترق عن الشكل الحقيقيّ.
- *
- * ⚠️ درسٌ من بطاقة العقار: هيكلٌ منسوخ في صفحة القائمة تباعد عن بطاقته حتى
- * صارا شكلين مختلفين تماماً، فيرى الزائر الشبكة تتغيّر تحت عينه.
- */
-export function CardSkeleton() {
-  return (
-    <div className={`${CARD_SHELL} animate-pulse`} aria-hidden>
-      <div className={CARD_PAD}>
-        <div className="flex items-start gap-3">
-          <div className="h-11 w-11 shrink-0 rounded-xl bg-ink/[0.07]" />
-          <div className="min-w-0 flex-1">
-            <div className="h-4 w-4/5 rounded bg-ink/[0.07]" />
-            <div className="mt-2 h-3 w-2/5 rounded bg-ink/[0.05]" />
-          </div>
-        </div>
-        <div className="mt-4 h-7 w-1/2 rounded bg-ink/[0.07]" />
-        <div className="mt-2 h-3.5 w-3/5 rounded bg-ink/[0.05]" />
-        <div className={CARD_FOOT}>
-          <div className="h-3.5 w-24 rounded bg-ink/[0.05]" />
-          <div className="h-3.5 w-16 rounded bg-ink/[0.05]" />
-        </div>
+    <div className={cn(ROW, "animate-pulse")} aria-hidden>
+      <div className="h-32.5 rounded-tile bg-divider sm:h-auto sm:w-47.5" />
+      <div className="flex-1 space-y-3 py-1.5">
+        <div className="h-5 w-3/5 rounded-full bg-divider" />
+        <div className="h-4 w-2/5 rounded-full bg-divider" />
+        <div className="h-5 w-1/3 rounded-full bg-divider" />
       </div>
     </div>
   );

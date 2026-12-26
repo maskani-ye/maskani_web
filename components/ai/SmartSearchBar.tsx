@@ -6,7 +6,7 @@ import { useState } from "react";
 import { api, getErrorMessage } from "@/lib/api";
 import { endpoints as ep } from "@/lib/endpoints";
 import { toast } from "sonner";
-import { Stars, Refresh, Magnifer } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 export interface AiFilters {
   city?: number;
@@ -46,7 +46,7 @@ export function SmartSearchBar({ onResult }: { onResult: (f: AiFilters) => void 
   };
 
   /**
-   * ⚠️ **حقلٌ مطابق لحقل البحث العادي — لا صندوق بنفسجيّ مميّز.**
+   * ⚠️ **حقلٌ مطابق لحقل البحث العادي — لا صندوق ملوّن مميّز.**
    *
    * كان محاطاً بإطارٍ بلون العلامة وخلفيةٍ ملوّنة وزرٍّ ممتلئ، فبدا عنصراً
    * دخيلاً على شريطٍ كلّ حقوله بيضاء بحدّ رمادي شعرة. التمييز البصريّ لا يصنع
@@ -70,7 +70,7 @@ export function SmartSearchBar({ onResult }: { onResult: (f: AiFilters) => void 
         aria-label="بحث ذكي"
         className="absolute end-2 top-1/2 -translate-y-1/2 text-primary-400 transition-colors hover:text-primary disabled:opacity-60"
       >
-        {loading ? <Refresh className="h-4 w-4 animate-spin" /> : <Stars className="h-4 w-4" />}
+        {loading ? <AppIcons.refresh className="h-4 w-4 animate-spin" /> : <AppIcons.stars className="h-4 w-4" />}
       </button>
     </div>
   );

@@ -11,10 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import {
-  Case, MapPoint, TrashBinMinimalistic, CheckCircle, CloseCircle,
-  UserRounded, Wallet, ChatRound,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 
 interface AdminServiceRequest {
@@ -101,7 +98,7 @@ export default function AdminJobsPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* ── الترويسة ── */}
-      <PageHeader icon={<Case />} title="طلبات الخدمة"
+      <PageHeader icon={<AppIcons.case />} title="طلبات الخدمة"
         subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} طلب خدمة`} />
 
       {/* ── التولبار ── */}
@@ -131,7 +128,7 @@ export default function AdminJobsPage() {
         ) : items.length === 0 ? (
           <div className="py-16 flex flex-col items-center text-center">
             <div className="w-14 h-14 rounded-2xl bg-muted-100 flex items-center justify-center mb-3">
-              <Case className="h-7 w-7 text-muted-200" />
+              <AppIcons.case className="h-7 w-7 text-muted-200" />
             </div>
             <p className="text-muted-500 font-medium">لا توجد طلبات خدمة</p>
             <p className="text-body text-muted mt-0.5">جرّب تغيير البحث أو الفلتر</p>
@@ -141,7 +138,7 @@ export default function AdminJobsPage() {
             {items.map((r) => (
               <div key={r.id} className="flex items-center gap-4 p-4 hover:bg-muted-50/70 transition-colors">
                 <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${r.is_active ? "bg-primary/10" : "bg-muted-100"}`}>
-                  <Case className={`h-5 w-5 ${r.is_active ? "text-primary" : "text-muted"}`} />
+                  <AppIcons.case className={`h-5 w-5 ${r.is_active ? "text-primary" : "text-muted"}`} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -152,20 +149,20 @@ export default function AdminJobsPage() {
                     )}
                   </div>
                   <div className="flex items-center gap-3.5 text-caption text-muted-500 mt-1.5 flex-wrap">
-                    <span className="flex items-center gap-1"><UserRounded className="h-3.5 w-3.5 text-muted" /> {r.client_name}</span>
-                    {r.city_name && <span className="flex items-center gap-1"><MapPoint className="h-3.5 w-3.5 text-muted" /> {r.city_name}</span>}
-                    <span className="flex items-center gap-1 text-primary font-semibold"><Wallet className="h-3.5 w-3.5" /> {budgetOf(r)}</span>
-                    <span className="flex items-center gap-1"><ChatRound className="h-3.5 w-3.5 text-muted" /> {r.offers_count} عرض</span>
+                    <span className="flex items-center gap-1"><AppIcons.userRounded className="h-3.5 w-3.5 text-muted" /> {r.client_name}</span>
+                    {r.city_name && <span className="flex items-center gap-1"><AppIcons.mapPoint className="h-3.5 w-3.5 text-muted" /> {r.city_name}</span>}
+                    <span className="flex items-center gap-1 text-primary font-semibold"><AppIcons.wallet className="h-3.5 w-3.5" /> {budgetOf(r)}</span>
+                    <span className="flex items-center gap-1"><AppIcons.chatRound className="h-3.5 w-3.5 text-muted" /> {r.offers_count} عرض</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button onClick={() => toggleActive(r)} title={r.is_active ? "إيقاف" : "تفعيل"}
                     className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center transition-colors">
-                    {r.is_active ? <CloseCircle className="h-4 w-4 text-muted-500" /> : <CheckCircle className="h-4 w-4 text-primary" />}
+                    {r.is_active ? <AppIcons.closeCircle className="h-4 w-4 text-muted-500" /> : <AppIcons.checkCircle className="h-4 w-4 text-primary" />}
                   </button>
                   <button onClick={() => setDeleteTarget(r)} title="حذف"
                     className="w-9 h-9 rounded-lg bg-danger-50 hover:bg-danger-100 flex items-center justify-center transition-colors">
-                    <TrashBinMinimalistic className="h-4 w-4 text-danger-500" />
+                    <AppIcons.trashBinMinimalistic className="h-4 w-4 text-danger-500" />
                   </button>
                 </div>
               </div>
@@ -185,7 +182,7 @@ export default function AdminJobsPage() {
 
       <ConfirmDialog
         open={!!deleteTarget}
-        icon={<TrashBinMinimalistic className="h-6 w-6 text-danger-500" />}
+        icon={<AppIcons.trashBinMinimalistic className="h-6 w-6 text-danger-500" />}
         title="حذف طلب الخدمة؟"
         message={deleteTarget ? `«${deleteTarget.title}» — لا يمكن التراجع عن هذا الإجراء.` : ""}
         variant="danger"

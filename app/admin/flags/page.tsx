@@ -13,9 +13,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { toast } from "sonner";
-import {
-  DangerTriangle, CheckCircle, CloseCircle, Eye, AltArrowLeft,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -138,7 +136,7 @@ export default function AdminUserReportsPage() {
 
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <PageHeader icon={<DangerTriangle />} title="بلاغات المستخدمين"
+        <PageHeader icon={<AppIcons.dangerTriangle />} title="بلاغات المستخدمين"
           subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} بلاغ`} />
       </div>
 
@@ -168,7 +166,7 @@ export default function AdminUserReportsPage() {
             </div>
           ) : items.length === 0 ? (
             <EmptyState
-              icon={asIcon(DangerTriangle)}
+              icon={asIcon(AppIcons.dangerTriangle)}
               title="لا توجد بلاغات"
               message="لم يتم العثور على بلاغات مطابقة للفلتر الحالي."
             />
@@ -193,7 +191,7 @@ export default function AdminUserReportsPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-medium text-muted-700">{it.reporter_name}</span>
-                        <AltArrowLeft className="h-3.5 w-3.5 text-muted shrink-0" />
+                        <AppIcons.altArrowLeft className="h-3.5 w-3.5 text-muted shrink-0" />
                         <span className="font-semibold text-ink">{it.reported_name}</span>
                       </div>
                     </td>
@@ -211,7 +209,7 @@ export default function AdminUserReportsPage() {
                         onClick={(e) => { e.stopPropagation(); setSelected(it); }}
                         className="p-1.5 rounded-lg hover:bg-muted-100 text-muted hover:text-primary transition-colors"
                       >
-                        <Eye className="h-4 w-4" />
+                        <AppIcons.eye className="h-4 w-4" />
                       </button>
                     </td>
                   </tr>
@@ -252,7 +250,7 @@ export default function AdminUserReportsPage() {
                 className="text-muted hover:text-muted-600"
                 aria-label="إغلاق"
               >
-                <CloseCircle className="h-5 w-5" />
+                <AppIcons.closeCircle className="h-5 w-5" />
               </button>
             </div>
 
@@ -295,14 +293,14 @@ export default function AdminUserReportsPage() {
                 variant="primary" fullWidth size="sm"
                 disabled={selected.status === "reviewed"}
               >
-                <CheckCircle className="h-4 w-4" /> تمت المراجعة
+                <AppIcons.checkCircle className="h-4 w-4" /> تمت المراجعة
               </Button>
               <Button
                 onClick={() => setAction({ report: selected, status: "dismissed" })}
                 variant="outline" fullWidth size="sm"
                 disabled={selected.status === "dismissed"}
               >
-                <CloseCircle className="h-4 w-4" /> رفض البلاغ
+                <AppIcons.closeCircle className="h-4 w-4" /> رفض البلاغ
               </Button>
             </div>
 

@@ -7,7 +7,7 @@
 // التي تدخل ترتيب البحث. نستعمل نطاق nocookie فلا يُتتبَّع الزائر قبل التشغيل.
 
 import { useState } from "react";
-import { Play } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 /** معرّف الفيديو من أي صيغة رابط يوتيوب — يطابق منطق الخادم (core/video.py). */
 export function youtubeId(url?: string | null): string | null {
@@ -67,7 +67,7 @@ export function YouTubePlayer({
           />
           <span className="absolute inset-0 grid place-items-center">
             <span className="grid h-16 w-16 place-items-center rounded-full bg-black/60 text-white transition-transform group-hover:scale-110">
-              <Play className="h-7 w-7" weight="Bold" />
+              <AppIcons.play className="h-7 w-7" weight="Bold" />
             </span>
           </span>
         </button>

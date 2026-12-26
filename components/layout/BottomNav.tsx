@@ -1,63 +1,66 @@
 "use client";
 
-// شريط تنقّل سفلي app-like — يظهر على الجوّال فقط (lg:hidden). مطابق لتطبيق Flutter:
-// الرئيسية / العقارات / الخدمات / الطلبات / حسابي.
+// شريط التنقّل السفلي على الجوّال واللوحيّ (xl:hidden) — مطابق لتطبيق Flutter:
+// الرئيسية / العقارات / أضف / الطلبات / حسابي.
 import Link from "@/components/nav/MarketLink";
-import { MarketLink } from "@/components/nav/MarketLink";
 import { splitMarket } from "@/lib/markets";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthGate } from "@/context/AuthGate";
 import { cn } from "@/lib/utils";
-import { Home2, Buildings2, Settings, ClipboardList, Case, User } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 const TABS = [
-  { href: "/", label: "الرئيسية", icon: Home2, exact: true },
-  { href: "/properties", label: "العقارات", icon: Buildings2 },
-  { href: "/services", label: "الخدمات", icon: Settings },
+  { href: "/", label: "الرئيسية", icon: AppIcons.home2, exact: true },
+  { href: "/properties", label: "العقارات", icon: AppIcons.buildings2 },
+  { href: "/properties/create", label: "أضف عقارك", icon: AppIcons.addCircle, add: true },
   // ⚠️ `/jobs` قسمٌ شقيق لـ`/requests` — يُعلّم نفس التبويب (انظر Navbar).
-  { href: "/requests", label: "الطلبات", icon: ClipboardList, match: ["/requests", "/jobs"] },
-  { href: "/profile", label: "حسابي", icon: User, auth: true },
+  { href: "/requests", label: "الطلبات", icon: AppIcons.clipboardList, match: ["/requests", "/jobs"] },
+  { href: "/profile", label: "حسابي", icon: AppIcons.userRounded, auth: true },
 ];
 
 export function BottomNav() {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const router = useRouter();
   const { user } = useAuth();
   const { requireAuth } = useAuthGate();
+  // المقارنة على المسار **منزوع بادئة السوق** — انظر Navbar.
+  const rest = splitMarket(pathname).rest || "/";
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-muted-100 pb-[env(safe-area-inset-bottom)]"
       aria-label="التنقّل السفلي"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-divider bg-surface pb-[env(safe-area-inset-bottom)] xl:hidden"
     >
-      <div className="flex items-stretch justify-around">
+      <div className="mx-auto flex max-w-xl items-center justify-between px-2">
         {TABS.map((tab) => {
           const Icon = tab.icon;
-          // المقارنة على المسار **منزوع بادئة السوق** — انظر Navbar.
-          const rest = splitMarket(pathname || "/").rest || "/";
           const active = tab.exact
             ? rest === tab.href
-            : (tab.match ?? [tab.href]).some((m) => rest.startsWith(m));
-          const handleClick = (e: React.MouseEvent) => {
+            : !tab.add && !rest.startsWith("/properties/create") && (tab.match ?? [tab.href]).some((m) => rest.startsWith(m));
+          const onClick = (e: React.MouseEvent) => {
             if (tab.auth && !user) {
               e.preventDefault();
               requireAuth(() => router.push(tab.href));
             }
           };
+          if (tab.add) {
+            return (
+              <Link key={tab.href} href={tab.href} aria-label={tab.label} className="mx-1 inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-gold text-onGold">
+                <AppIcons.addCircle className="h-7 w-7" />
+              </Link>
+            );
+          }
           return (
             <Link
               key={tab.href}
               href={tab.href}
-              onClick={handleClick}
-              className={cn(
-                "flex flex-col items-center justify-center gap-0.5 flex-1 py-2 min-h-[3.5rem] transition-colors",
-                active ? "text-primary" : "text-muted"
-              )}
+              onClick={onClick}
               aria-current={active ? "page" : undefined}
+              className={cn("flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 transition-colors", active ? "text-primary" : "text-textSecondary")}
             >
               <Icon weight={active ? "Bold" : "Linear"} className="h-6 w-6" />
-              <span className={cn("text-micro", active ? "font-bold" : "font-medium")}>{tab.label}</span>
+              <span className={cn("text-micro", active && "font-semibold")}>{tab.label}</span>
             </Link>
           );
         })}

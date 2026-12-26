@@ -14,10 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { StarRating } from "@/components/ui/StarRating";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import {
-  User as UserIcon, CheckCircle, MapPoint, Buildings2, Star,
-  UserPlus, UserMinus, ChatRoundDots,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 
 const asIcon = (I: ComponentType<{ className?: string }>) => I;
@@ -165,7 +162,7 @@ export default function PublicProfilePage() {
             {profile.avatar ? (
               <img src={profile.avatar} alt="" className="w-full h-full object-cover" />
             ) : (
-              <UserIcon className="h-10 w-10 text-primary" />
+              <AppIcons.user className="h-10 w-10 text-primary" />
             )}
           </div>
           <div className="flex-1 min-w-0">
@@ -173,18 +170,18 @@ export default function PublicProfilePage() {
               <h1 className="text-h3 font-bold text-ink">{profile.full_name}</h1>
               {profile.is_verified && (
                 <span className="flex items-center gap-0.5 text-caption text-success-600 font-medium">
-                  <CheckCircle className="h-4 w-4" /> موثّق
+                  <AppIcons.checkCircle className="h-4 w-4" /> موثّق
                 </span>
               )}
             </div>
             {profile.city_name && (
               <p className="flex items-center gap-1 text-body text-muted-500 mt-1">
-                <MapPoint className="h-3.5 w-3.5" /> {profile.city_name}
+                <AppIcons.mapPoint className="h-3.5 w-3.5" /> {profile.city_name}
               </p>
             )}
             {profile.response_label && (
               <p className="flex items-center gap-1 text-body text-primary font-medium mt-1">
-                <ChatRoundDots className="h-3.5 w-3.5" /> {profile.response_label}
+                <AppIcons.chatRoundDots className="h-3.5 w-3.5" /> {profile.response_label}
               </p>
             )}
             {profile.bio && <p className="text-body text-muted-600 mt-2 leading-relaxed">{profile.bio}</p>}
@@ -193,11 +190,11 @@ export default function PublicProfilePage() {
             <div className="flex flex-col gap-2 shrink-0">
               {me && (
                 <Button onClick={toggleFollow} loading={followBusy} variant={following ? "outline" : "primary"} size="sm">
-                  {following ? <><UserMinus className="h-4 w-4" /> إلغاء المتابعة</> : <><UserPlus className="h-4 w-4" /> متابعة</>}
+                  {following ? <><AppIcons.userMinus className="h-4 w-4" /> إلغاء المتابعة</> : <><AppIcons.userPlus className="h-4 w-4" /> متابعة</>}
                 </Button>
               )}
               <Button onClick={startConversation} loading={startingChat} variant="outline" size="sm">
-                <ChatRoundDots className="h-4 w-4" /> مراسلة
+                <AppIcons.chatRoundDots className="h-4 w-4" /> مراسلة
               </Button>
               {me && (
                 <>
@@ -235,10 +232,10 @@ export default function PublicProfilePage() {
         <div className="lg:col-span-2 space-y-5">
           <div className="bg-white rounded-2xl card-shadow p-6">
             <h2 className="font-bold text-ink mb-4 flex items-center gap-1.5">
-              <Buildings2 className="h-5 w-5 text-primary" /> عقارات {profile.full_name}
+              <AppIcons.buildings2 className="h-5 w-5 text-primary" /> عقارات {profile.full_name}
             </h2>
             {properties.length === 0 ? (
-              <EmptyState icon={asIcon(Buildings2)} title="لا توجد عقارات" />
+              <EmptyState icon={asIcon(AppIcons.buildings2)} title="لا توجد عقارات" />
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {properties.map((l) => (
@@ -268,7 +265,7 @@ export default function PublicProfilePage() {
                     className="w-full border border-muted-200 rounded-xl px-4 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
                   />
                   <Button size="sm" onClick={submitRating} loading={submitting} fullWidth className="mt-3">
-                    <Star className="h-4 w-4" /> إرسال التقييم
+                    <AppIcons.star className="h-4 w-4" /> إرسال التقييم
                   </Button>
                 </>
               ) : (
@@ -290,7 +287,7 @@ export default function PublicProfilePage() {
                 {ratings.map((r) => (
                   <div key={r.id} className="flex gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                      {r.rater_avatar ? <img src={r.rater_avatar} className="w-full h-full object-cover" alt="" /> : <UserIcon className="h-4 w-4 text-primary" />}
+                      {r.rater_avatar ? <img src={r.rater_avatar} className="w-full h-full object-cover" alt="" /> : <AppIcons.user className="h-4 w-4 text-primary" />}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">

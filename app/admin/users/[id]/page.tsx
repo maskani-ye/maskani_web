@@ -28,12 +28,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { formatPrice, formatNumber, NUMERIC_LOCALE } from "@/lib/utils";
 import { toast } from "sonner";
-import {
-  AltArrowRight, Buildings2, ClipboardList, DangerTriangle, MapPoint,
-  Settings, Star, UsersGroupRounded, UserPlus, CaseMinimalistic,
-  CheckCircle, Global, Phone, CalendarMark, Smartphone, Login3,
-  ChartSquare, Letter, ClockCircle, Eye, Bolt, Magnifer, TrashBinMinimalistic,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ── أنواع ──────────────────────────────────────────────────────────────────
 interface Stats {
@@ -110,11 +105,11 @@ const fmtDateTime = (s?: string | null) =>
 type Tab = "overview" | "behavior" | "activity" | "devices" | "sessions";
 
 const TABS: { key: Tab; label: string; Icon: React.ElementType }[] = [
-  { key: "overview", label: "نظرة عامة", Icon: UsersGroupRounded },
-  { key: "behavior", label: "السلوك", Icon: ChartSquare },
-  { key: "activity", label: "سجلّ النشاط", Icon: ClockCircle },
-  { key: "devices", label: "الأجهزة", Icon: Smartphone },
-  { key: "sessions", label: "الجلسات", Icon: Login3 },
+  { key: "overview", label: "نظرة عامة", Icon: AppIcons.usersGroupRounded },
+  { key: "behavior", label: "السلوك", Icon: AppIcons.chartSquare },
+  { key: "activity", label: "سجلّ النشاط", Icon: AppIcons.clockCircle },
+  { key: "devices", label: "الأجهزة", Icon: AppIcons.smartphone },
+  { key: "sessions", label: "الجلسات", Icon: AppIcons.login3 },
 ];
 
 export default function AdminUserDetailPage() {
@@ -165,7 +160,7 @@ export default function AdminUserDetailPage() {
         onClick={() => router.push("/admin/users")}
         className="flex items-center gap-1.5 text-caption font-bold text-primary hover:gap-2.5 transition-all"
       >
-        <AltArrowRight className="h-4 w-4" />
+        <AppIcons.altArrowRight className="h-4 w-4" />
         المستخدمون
       </button>
 
@@ -177,7 +172,7 @@ export default function AdminUserDetailPage() {
             <img src={u.avatar} alt="" className="w-16 h-16 rounded-2xl object-cover" />
           ) : (
             <div className="w-16 h-16 rounded-2xl bg-primary-50 text-primary flex items-center justify-center">
-              <UsersGroupRounded weight="Bold" className="h-7 w-7" />
+              <AppIcons.usersGroupRounded weight="Bold" className="h-7 w-7" />
             </div>
           )}
           <div className="flex-1 min-w-0">
@@ -198,20 +193,20 @@ export default function AdminUserDetailPage() {
         </div>
 
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 mt-6 pt-5 border-t border-ink/[0.06]">
-          <Row Icon={Phone} label="الهاتف" value={u.phone || "لم يُكمل التسجيل"} dir="ltr" />
-          <Row Icon={Letter} label="البريد" value={u.email || "—"} dir="ltr" />
-          <Row Icon={MapPoint} label="المدينة" value={u.city_name || "لم يخترها"} />
+          <Row Icon={AppIcons.phone} label="الهاتف" value={u.phone || "لم يُكمل التسجيل"} dir="ltr" />
+          <Row Icon={AppIcons.letter} label="البريد" value={u.email || "—"} dir="ltr" />
+          <Row Icon={AppIcons.mapPoint} label="المدينة" value={u.city_name || "لم يخترها"} />
           <Row
-            Icon={Global}
+            Icon={AppIcons.global}
             label="الدولة"
             value={u.country_name || "غير معروفة"}
             extra={src ? <Badge variant={src.variant}>{src.text}</Badge> : undefined}
           />
-          <Row Icon={CalendarMark} label="انضمّ في" value={fmtDate(u.created_at)} />
-          <Row Icon={ClockCircle} label="آخر دخول" value={fmtDateTime(u.last_login)} />
-          <Row Icon={Eye} label="آخر ظهور" value={fmtDateTime(u.last_seen_at)} />
+          <Row Icon={AppIcons.calendarMark} label="انضمّ في" value={fmtDate(u.created_at)} />
+          <Row Icon={AppIcons.clockCircle} label="آخر دخول" value={fmtDateTime(u.last_login)} />
+          <Row Icon={AppIcons.eye} label="آخر ظهور" value={fmtDateTime(u.last_seen_at)} />
           <Row
-            Icon={Bolt}
+            Icon={AppIcons.bolt}
             label="سرعة الردّ"
             value={
               u.response_sample && u.response_minutes
@@ -252,14 +247,14 @@ function Overview({ u, saving, patch }: {
   u: Detail; saving: boolean; patch: (b: Record<string, unknown>) => Promise<void>;
 }) {
   const STATS: Array<[string, number, React.ElementType]> = [
-    ["العقارات", u.stats.properties, Buildings2],
-    ["الخدمات", u.stats.services, Settings],
-    ["طلبات عقارية", u.stats.requests, ClipboardList],
-    ["طلبات الخدمة", u.stats.service_requests, CaseMinimalistic],
-    ["البلاغات", u.stats.reports, DangerTriangle],
-    ["التقييمات", u.stats.ratings, Star],
-    ["المتابِعون", u.stats.followers, UsersGroupRounded],
-    ["يتابع", u.stats.following, UserPlus],
+    ["العقارات", u.stats.properties, AppIcons.buildings2],
+    ["الخدمات", u.stats.services, AppIcons.settings],
+    ["طلبات عقارية", u.stats.requests, AppIcons.clipboardList],
+    ["طلبات الخدمة", u.stats.service_requests, AppIcons.caseMinimalistic],
+    ["البلاغات", u.stats.reports, AppIcons.dangerTriangle],
+    ["التقييمات", u.stats.ratings, AppIcons.star],
+    ["المتابِعون", u.stats.followers, AppIcons.usersGroupRounded],
+    ["يتابع", u.stats.following, AppIcons.userPlus],
   ];
 
   return (
@@ -279,7 +274,7 @@ function Overview({ u, saving, patch }: {
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant={u.is_verified ? "outline" : "primary"} loading={saving}
             onClick={() => patch({ is_verified: !u.is_verified })}>
-            <CheckCircle className="h-4 w-4" />
+            <AppIcons.checkCircle className="h-4 w-4" />
             {u.is_verified ? "إلغاء التوثيق" : "توثيق"}
           </Button>
           <Button size="sm" variant={u.is_service_provider ? "outline" : "primary"} loading={saving}
@@ -338,12 +333,12 @@ function BehaviorTab({ id }: { id: string }) {
       )}
 
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <MiniStat Icon={Eye} label="مشاهدات" value={b.views} />
-        <MiniStat Icon={Bolt} label="أحداث" value={b.events} />
-        <MiniStat Icon={Login3} label="جلسات" value={b.sessions} />
-        <MiniStat Icon={CalendarMark} label="أيّام نشطة" value={b.active_days} />
-        <MiniStat Icon={Phone} label="محاولات تواصل" value={b.contact_attempts} tone="primary" />
-        <MiniStat Icon={Magnifer} label="عمليات بحث" value={b.searches} />
+        <MiniStat Icon={AppIcons.eye} label="مشاهدات" value={b.views} />
+        <MiniStat Icon={AppIcons.bolt} label="أحداث" value={b.events} />
+        <MiniStat Icon={AppIcons.login3} label="جلسات" value={b.sessions} />
+        <MiniStat Icon={AppIcons.calendarMark} label="أيّام نشطة" value={b.active_days} />
+        <MiniStat Icon={AppIcons.phone} label="محاولات تواصل" value={b.contact_attempts} tone="primary" />
+        <MiniStat Icon={AppIcons.magnifer} label="عمليات بحث" value={b.searches} />
         <div className="bg-white rounded-2xl ring-1 ring-ink/[0.06] p-4 col-span-2">
           <p className="text-caption text-muted">أوّل ظهور ← آخر ظهور</p>
           <p className="text-body font-semibold text-ink mt-1">
@@ -462,7 +457,7 @@ function DevicesTab({ id }: { id: string }) {
       {rows.map((d) => (
         <div key={d.id} className="bg-white rounded-2xl ring-1 ring-ink/[0.06] p-4 flex items-start gap-3">
           <span className="w-10 h-10 rounded-xl bg-primary-50 text-primary flex items-center justify-center shrink-0">
-            <Smartphone weight="Bold" className="h-5 w-5" />
+            <AppIcons.smartphone weight="Bold" className="h-5 w-5" />
           </span>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -521,7 +516,7 @@ function SessionsTab({ id, onRevoked }: { id: string; onRevoked: () => void }) {
         </p>
         {live.length > 0 && (
           <Button size="sm" variant="danger" onClick={() => setConfirm(true)}>
-            <TrashBinMinimalistic className="h-4 w-4" /> إنهاء كل الجلسات
+            <AppIcons.trashBinMinimalistic className="h-4 w-4" /> إنهاء كل الجلسات
           </Button>
         )}
       </div>
@@ -529,7 +524,7 @@ function SessionsTab({ id, onRevoked }: { id: string; onRevoked: () => void }) {
       {rows.map((s) => (
         <div key={s.id} className="bg-white rounded-2xl ring-1 ring-ink/[0.06] p-4 flex items-center gap-3 flex-wrap">
           <span className="w-10 h-10 rounded-xl bg-primary-50 text-primary flex items-center justify-center shrink-0">
-            <Login3 weight="Bold" className="h-5 w-5" />
+            <AppIcons.login3 weight="Bold" className="h-5 w-5" />
           </span>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -545,7 +540,7 @@ function SessionsTab({ id, onRevoked }: { id: string; onRevoked: () => void }) {
 
       <ConfirmDialog
         open={confirm}
-        icon={<TrashBinMinimalistic className="h-6 w-6 text-danger-500" />}
+        icon={<AppIcons.trashBinMinimalistic className="h-6 w-6 text-danger-500" />}
         title="إنهاء كل جلسات المستخدم؟"
         message="سيُخرَج من كل أجهزته ويحتاج تسجيل دخول جديداً. يُستعمل عند الشكّ في اختراق الحساب."
         variant="danger" confirmLabel="إنهاء الجلسات" loading={busy}

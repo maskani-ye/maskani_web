@@ -17,10 +17,8 @@ import { type ComponentType, useCallback, useEffect, useState } from "react";
 import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import {
-  Bill, ChartSquare, DangerTriangle, Global, InfoCircle, Refresh,
-  ServerSquare, Shield, UsersGroupTwoRounded,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors, AppLightColors } from "@/lib/core/themes/app_colors";
 
 import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
@@ -48,7 +46,7 @@ interface Report {
   series?: Point[]; countries?: Named[]; statuses?: Named[]; browsers?: Named[];
 }
 
-const axisTick = { fontSize: 11, fill: "#9ca3af" };
+const axisTick = { fontSize: 11, fill: AppLightColors.textHint };
 
 // ⚠️ **الوحدة في السطر الثاني لا مع الرقم.** `StatCard` يقصّ قيمته
 // (`truncate`)، و«13.8 ج.ب» في بطاقةٍ من أربع أعمدة تُقصّ إلى «13.8 ج…» —
@@ -148,7 +146,7 @@ export default function TrafficPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-2">
         <PageHeader
-          icon={<Global />}
+          icon={<AppIcons.global />}
           title="حركة النطاق"
           subtitle={
             data?.available
@@ -205,7 +203,7 @@ export default function TrafficPage() {
             </div>
           )}
           <Button variant="outline" size="sm" onClick={() => load()} loading={loading}>
-            <Refresh className="h-4 w-4" /> تحديث
+            <AppIcons.refresh className="h-4 w-4" /> تحديث
           </Button>
         </div>
       </div>
@@ -213,7 +211,7 @@ export default function TrafficPage() {
       {/* ⚠️ الغياب يُشرح ولا يُترك فراغاً صامتاً. */}
       {data && !data.available && (
         <Card className="flex items-start gap-3 border-warning-200 bg-warning-50">
-          <DangerTriangle weight="Bold" className="mt-0.5 h-5 w-5 shrink-0 text-warning-700" />
+          <AppIcons.dangerTriangle weight="Bold" className="mt-0.5 h-5 w-5 shrink-0 text-warning-700" />
           <div>
             <p className="font-bold text-ink">تحليلات Cloudflare غير متاحة</p>
             <p className="mt-1 text-body text-muted-600">{data.reason}</p>
@@ -227,7 +225,7 @@ export default function TrafficPage() {
           {data.actual_days !== undefined && data.requested_days !== undefined
             && data.actual_days < data.requested_days && (
             <Card className="flex items-start gap-3 border-info-200 bg-info-50">
-              <InfoCircle weight="Bold" className="mt-0.5 h-5 w-5 shrink-0 text-info-700" />
+              <AppIcons.infoCircle weight="Bold" className="mt-0.5 h-5 w-5 shrink-0 text-info-700" />
               <p className="text-body text-muted-700">
                 طُلب {formatNumber(data.requested_days)} يوماً وتوفّر{" "}
                 {formatNumber(data.actual_days)} — الحزمة المجانية في Cloudflare
@@ -241,30 +239,30 @@ export default function TrafficPage() {
               والأيقونة والفجوة)، فيُقصّ حتى «١١٧٫٨ ألف». قِسته بـ`scrollWidth`
               مقابل `clientWidth` بدل تخمين الحجم. */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="المشاهدات" value={<V>{compact(t.page_views)}</V>} icon={asIcon(ChartSquare)}
+            <StatCard label="المشاهدات" value={<V>{compact(t.page_views)}</V>} icon={asIcon(AppIcons.chartSquare)}
                       sub={formatNumber(t.page_views)} />
-            <StatCard label="الطلبات" value={<V>{compact(t.requests)}</V>} icon={asIcon(ServerSquare)}
+            <StatCard label="الطلبات" value={<V>{compact(t.requests)}</V>} icon={asIcon(AppIcons.serverSquare)}
                       sub={formatNumber(t.requests)} />
-            <StatCard label="زوّار فريدون" value={<V>{compact(t.uniques)}</V>} icon={asIcon(UsersGroupTwoRounded)}
+            <StatCard label="زوّار فريدون" value={<V>{compact(t.uniques)}</V>} icon={asIcon(AppIcons.usersGroupTwoRounded)}
                       sub={`${formatNumber(t.uniques)} · مجموع العدّ اليوميّ`} />
-            <StatCard label="تهديدات محجوبة" value={<V>{compact(t.threats)}</V>} icon={asIcon(Shield)} />
+            <StatCard label="تهديدات محجوبة" value={<V>{compact(t.threats)}</V>} icon={asIcon(AppIcons.shield)} />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="الحركة" value={<V>{GB(t.bytes)}</V>} icon={asIcon(Bill)} sub="جيجابايت" />
+            <StatCard label="الحركة" value={<V>{GB(t.bytes)}</V>} icon={asIcon(AppIcons.bill)} sub="جيجابايت" />
             <StatCard label="من الكاش"
                       value={<V>{t.cache_hit_pct === null ? "—" : `${formatNumber(t.cache_hit_pct)}٪`}</V>}
-                      icon={asIcon(ServerSquare)} sub="خدمته الحافّة بلا خادمنا" />
-            <StatCard label="أيام مقيسة" value={<V>{formatNumber(data.actual_days ?? 0)}</V>} icon={asIcon(Global)}
+                      icon={asIcon(AppIcons.serverSquare)} sub="خدمته الحافّة بلا خادمنا" />
+            <StatCard label="أيام مقيسة" value={<V>{formatNumber(data.actual_days ?? 0)}</V>} icon={asIcon(AppIcons.global)}
                       sub={`طُلب ${formatNumber(data.requested_days ?? 0)}`} />
             <StatCard
               label="متوسّط يوميّ"
               value={<V>{compact(Math.round(t.page_views / Math.max(1, data.actual_days ?? 1)))}</V>}
-              icon={asIcon(ChartSquare)} sub="مشاهدة/يوم"
+              icon={asIcon(AppIcons.chartSquare)} sub="مشاهدة/يوم"
             />
           </div>
 
-          <ChartCard title="مشاهدات الصفحات يومياً" icon={asIcon(ChartSquare)} height={260}
+          <ChartCard title="مشاهدات الصفحات يومياً" icon={asIcon(AppIcons.chartSquare)} height={260}
                      subtitle="القياس عند الحافّة — يشمل الزواحف"
                      empty={series.length === 0}>
             {/* ⚠️ **`ChartCard` يغلّف أبناءه بـ`ResponsiveContainer` من Recharts.**
@@ -273,11 +271,11 @@ export default function TrafficPage() {
             <AreaChart data={series} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="pv" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#403B9B" stopOpacity={0.55} />
-                  <stop offset="100%" stopColor="#403B9B" stopOpacity={0.04} />
+                  <stop offset="0%" stopColor={AppColors.chart[0]} stopOpacity={0.55} />
+                  <stop offset="100%" stopColor={AppColors.chart[0]} stopOpacity={0.04} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke={AppLightColors.divider} />
               <XAxis dataKey="date" tick={axisTick} tickLine={false} axisLine={false}
                      tickFormatter={(d) => String(d).slice(5)} minTickGap={18} />
               <YAxis tick={axisTick} tickLine={false} axisLine={false} width={52}
@@ -286,24 +284,24 @@ export default function TrafficPage() {
                 labelFormatter={(d) => String(d)}
                 formatter={(v) => [formatNumber(Number(v)), "مشاهدة"]}
                 contentStyle={{ fontFamily: "IBM Plex Sans Arabic", fontSize: 12,
-                                borderRadius: 12, border: "1px solid #E5E7EB" }}
+                                borderRadius: 12, border: `1px solid ${AppLightColors.divider}` }}
               />
-              <Area type="monotone" dataKey="page_views" stroke="#403B9B" strokeWidth={2}
+              <Area type="monotone" dataKey="page_views" stroke={AppColors.chart[0]} strokeWidth={2}
                     fill="url(#pv)" />
             </AreaChart>
           </ChartCard>
 
           <div className="grid gap-4 lg:grid-cols-3">
-            <Breakdown title="الدول" icon={asIcon(Global)} rows={data.countries ?? []}
+            <Breakdown title="الدول" icon={asIcon(AppIcons.global)} rows={data.countries ?? []}
                        label={(n) => COUNTRY[n] ?? n} />
-            <Breakdown title="المتصفّحات والزواحف" icon={asIcon(UsersGroupTwoRounded)}
+            <Breakdown title="المتصفّحات والزواحف" icon={asIcon(AppIcons.usersGroupTwoRounded)}
                        rows={data.browsers ?? []} />
-            <Breakdown title="رموز الاستجابة" icon={asIcon(ServerSquare)} rows={data.statuses ?? []} />
+            <Breakdown title="رموز الاستجابة" icon={asIcon(AppIcons.serverSquare)} rows={data.statuses ?? []} />
           </div>
 
           {/* ⚠️ الفرق بين الرقمين ليس خطأً — يُشرح في مكانه لا في ذهن القارئ. */}
           <Card className="flex items-start gap-3">
-            <InfoCircle weight="Bold" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <AppIcons.infoCircle weight="Bold" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <div className="text-body leading-relaxed text-muted-700">
               <p className="font-bold text-ink">لماذا يختلف هذا عن صفحة «التحليلات»؟</p>
               <p className="mt-1">

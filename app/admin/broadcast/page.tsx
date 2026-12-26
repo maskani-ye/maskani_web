@@ -11,14 +11,14 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { toast } from "sonner";
-import { Bell, UsersGroupRounded, Shield, Settings } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const TARGETS: { value: string; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { value: "all",                label: "كل المستخدمين",  icon: UsersGroupRounded },
-  { value: "admins",             label: "المشرفون",       icon: Shield },
-  { value: "service_providers",  label: "مزودو الخدمة",   icon: Settings },
+  { value: "all",                label: "كل المستخدمين",  icon: AppIcons.usersGroupRounded },
+  { value: "admins",             label: "المشرفون",       icon: AppIcons.shield },
+  { value: "service_providers",  label: "مزودو الخدمة",   icon: AppIcons.settings },
 ];
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -56,7 +56,7 @@ export default function AdminBroadcastPage() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
       {/* Header */}
       <div className="mb-6">
-        <PageHeader icon={<Bell />} title="تعميم جماعي"
+        <PageHeader icon={<AppIcons.bell />} title="تعميم جماعي"
           subtitle="إرسال إشعار لكل المستخدمين أو لشريحة محددة" />
       </div>
 
@@ -106,7 +106,7 @@ export default function AdminBroadcastPage() {
 
         <div className="flex justify-end pt-2">
           <Button onClick={handleSend} loading={sending} disabled={!title.trim() || !body.trim()}>
-            <Bell className="h-4 w-4" /> إرسال التعميم
+            <AppIcons.bell className="h-4 w-4" /> إرسال التعميم
           </Button>
         </div>
       </Card>

@@ -27,6 +27,9 @@ interface CityRow {
   name_en?: string;
   image?: string | null;
   image_popout?: string | null;
+  latitude?: string | null;
+  longitude?: string | null;
+  properties_count?: number;
 }
 
 interface CityContextType {

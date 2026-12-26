@@ -1,12 +1,18 @@
 "use client";
 
+import { toast } from "sonner";
+import { api, getErrorMessage } from "@/lib/api";
+import { useAuthGate } from "@/context/AuthGate";
+import { titleAndPlace } from "@/lib/propertyTitle";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { formatPrice, offerTypeLabels, propertyTypeName, PRICE_ON_REQUEST, NUMERIC_LOCALE } from "@/lib/utils";
-import {
-  Buildings2, Heart, MapPoint, Bed, Bath, Ruler, CheckCircle,
-} from "@solar-icons/react";
+import { westernDigits } from "@/lib/digits";
+import { formatNumber, offerTypeLabels, priceParts, propertyTypeName, PRICE_ON_REQUEST } from "@/lib/utils";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { propertyPhoto } from "@/lib/propertyPhotos";
+import { Tag } from "@/components/ui/Tag";
+import { cn } from "@/lib/utils";
 
 /** بيانات بطاقة العقار — الحدّ الأدنى الذي تحتاجه البطاقة (متوافق بنيوياً مع كائنات العقار في الصفحات). */
 export interface PropertyCardData {
@@ -18,229 +24,159 @@ export interface PropertyCardData {
   property_type?: unknown;
   city_name?: string | null;
   neighborhood?: string | null;
+  neighborhood_name?: string | null;
   main_image?: string | null;
+  images?: { image?: string | null }[];
   rooms?: number | null;
   bathrooms?: number | null;
   area?: string | number | null;
   views_count?: number;
+  is_favorited?: boolean;
   is_promoted?: boolean;
   price_reduced?: boolean;
   user_verified?: boolean;
 }
 
-/**
- * بطاقة عرض عقار موحّدة — مصدر واحد لكل الصفحات (القائمة/الرئيسية/المفضّلة/
- * البروفايل/المدينة). ❌ لا تُكرّرها.
- *
- * ─── ما أُصلح في مراجعة 2026-08-24 ولماذا ────────────────────────────────
- * • **التراتبية كانت مقلوبة**: العنوان 14px والسعر 16px — فرقٌ لا تراه العين،
- *   فتتحوّل البطاقة إلى كتلة نصٍّ متساوٍ. السعر هو محور المسح البصري في كل
- *   منصّة عقارية (زيلو/بيوت يجعلانه 20–24px)، فصار `text-price` وصار العنوان
- *   `text-body` تحته.
- * • **العنوان بسطرين لا سطر**: عناوين العقارات العربية طويلة («شقة ٣ غرف
- *   للإيجار في شارع الستين») و`line-clamp-1` كان يبترها دائماً.
- * • **لون واحد للأكسنت**: كانت خمسة ألوان تتنافس (بنفسجي · ذهبي · أحمران ·
- *   رماديان) وثلاث فقاعات عائمة فوق صورة واحدة. الانضباط اللوني هو ما يجعل
- *   البطاقة تبدو مصقولة.
- * • **نصف القطر المتداخل صحيح رياضياً**: الحاوية 16px والحشو 8px ← الصورة
- *   8px (كان 12px، أي ضِعف الصحيح، فيُنتج انحناءً «مشدوداً» يشعر به المستخدم
- *   ولا يعرف مصدره).
- * • **حدّ يفصلها عن الصفحة**: خلفية الصفحة #F6F6FB والبطاقة بيضاء — فرقٌ لا
- *   يكاد يُرى، والظلّ وحده بشفافية 8% لم يكن يفصلها.
- * • **شارة توثيق مصمَّمة**: كانت `· موثّق ✓` — محرف Unicode بحجم 12px وشفافية
- *   70%. التوثيق جوهر قيمة المنصّة، فلا يجوز أن يكون محرفاً.
- * • **سعر المتر**: مشتقّ من السعر والمساحة (بلا تغيير في الـAPI) — معيار في
- *   المنصّات المحترفة لأنه وحدة المقارنة الحقيقية بين عقارين.
- */
-/**
- * سطح بديل الصورة — مُشترَك بين كل البطاقات التي قد تأتي بلا وسائط.
- *
- * ⚠️ كان لوحاً بتدرّج بنفسجيّ **مشبع** وأيقونة بيضاء بحجم 56 بكسل: أربع بطاقات
- * متجاورة تصير أربعة طوب بنفسجية تسحق ما حولها. المعالجة ليست حذف الكتلة —
- * الكتلة تمنح البطاقة حضورها وتُحاذيها مع بطاقات الصور — بل **تهدئتها**: سطح
- * فاتح من عائلة اللون، نقشٌ قطريّ خفيف يمنحه عمقاً، وأيقونة صغيرة باهتة.
- */
-export function PlaceholderSurface({
-  Icon,
-  tone = "primary",
-}: {
-  Icon: React.ComponentType<{ className?: string; weight?: "Bold" | "Linear" }>;
-  tone?: "primary" | "gold";
-}) {
-  const surface = tone === "gold" ? "bg-gold-50" : "bg-primary-50";
-  const ink = tone === "gold" ? "text-gold-700/45" : "text-primary/30";
-  const stripe = tone === "gold" ? "rgba(255,160,0,.10)" : "rgba(23,21,57,.08)";
+/** الخادم يضع صورة العلامة لعقارٍ بلا صور — وهي ليست صورة للعقار. */
+export const hasPhoto = (url?: string | null): url is string => !!url && !/\/placeholder\.(webp|png|jpe?g)/.test(url);
+
+const MEDIA = "relative overflow-hidden rounded-2xl bg-divider";
+/** بجانب الخريطة أقصر قليلاً */
+const PHOTO = { row: "h-photo", list: "h-photo-md" } as const;
+const TEXT = "px-1.5 pt-3";
+
+/** «5 غرف · حمّامان · 309 م²» — جمعٌ عربيّ صحيح بدل «2 حمّام». */
+const rooms = (n: number) => (n === 1 ? "غرفة" : n === 2 ? "غرفتان" : `${formatNumber(n)} ${n <= 10 ? "غرف" : "غرفة"}`);
+const baths = (n: number) => (n === 1 ? "حمّام" : n === 2 ? "حمّامان" : `${formatNumber(n)} ${n <= 10 ? "حمّامات" : "حمّامًا"}`);
+
+export function propertySpecs(p: PropertyCardData): string[] {
+  const area = Number(p.area) || 0;
+  const list = [p.rooms ? rooms(p.rooms) : "", p.bathrooms ? baths(p.bathrooms) : "", area ? `${formatNumber(area)} م²` : ""].filter(Boolean);
+  const note = p.title.match(/\(([^)]+)\)/)?.[1];
+  if (note) list.push(westernDigits(note));
+  if (list.length < 2) list.push(propertyTypeName(p.property_type).split(" أو ")[0]);
+  if (list.length < 2 && p.offer_type) list.push(offerTypeLabels[p.offer_type] ?? "");
+  return list.filter(Boolean);
+}
+
+/** المواصفات بينها نقطة خافتة. */
+export function Specs({ list, className }: { list: string[]; className?: string }) {
   return (
-    <div className={`relative w-full h-full ${surface} flex items-center justify-center`}>
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          backgroundImage: `repeating-linear-gradient(135deg, ${stripe} 0 1px, transparent 1px 10px)`,
-        }}
-      />
-      <Icon weight="Linear" className={`relative h-9 w-9 ${ink}`} />
-    </div>
+    <p className={cn("line-clamp-1 text-caption text-textSecondary", className)}>
+      {list.map((s, i) => <span key={s}>{i > 0 && <span aria-hidden className="opacity-45"> · </span>}{s}</span>)}
+    </p>
   );
 }
 
+/** صورة العقار، أو صورة توضيحية من نوعه بوسمها. مصدر واحد لكل مكان يعرض عقاراً. */
+export function PropertyMedia({ property, sizes, priority, mini }: {
+  property: PropertyCardData; sizes: string; priority?: boolean;
+  /** مصغّرة لا تتّسع لوسم */
+  mini?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  const cover = [property.main_image, ...(property.images ?? []).map((i) => i.image)].find(hasPhoto);
+  const type = propertyTypeName(property.property_type);
+  const own = cover && !failed ? cover : null;
+  return (
+    <>
+      <Image
+        src={own ?? propertyPhoto(property.id, type)}
+        alt={own ? `${property.title}، ${type}${property.city_name ? ` في ${property.city_name}` : ""}` : `صورة توضيحية: ${type}`}
+        fill
+        priority={priority}
+        sizes={sizes}
+        className="object-cover transition-transform duration-500 group-hover:scale-105"
+        onError={() => setFailed(true)}
+      />
+      {!own && !mini && <Tag className="absolute bottom-3 start-3">صورة توضيحية</Tag>}
+    </>
+  );
+}
+
+export function PriceLine({ property, className }: { property: PropertyCardData; className?: string }) {
+  const price = priceParts(property.price, property.currency, property.offer_type);
+  return (
+    <p className={cn("text-h3 text-textPrimary", className)}>
+      {price ? (
+        <>
+          <bdi>{price.amount}</bdi> <span className="text-caption font-medium opacity-85">{price.unit}</span>
+        </>
+      ) : (
+        PRICE_ON_REQUEST
+      )}
+    </p>
+  );
+}
+
+/**
+ * بطاقة العقار — مصدر واحد لكل الصفحات. ❌ لا تُكرّرها.
+ *
+ * الترتيب: السعر، العنوان، المكان، المواصفات. ولا شارات فوق الصورة إلا ما يغيّر
+ * القرار (انخفاض السعر). وهيكلها العظميّ من الملفّ نفسه فلا يفترقان.
+ */
 export function PropertyCard({
   property,
   favorited,
   onToggleFavorite,
-  variant = "default",
+  photo = "row",
 }: {
   property: PropertyCardData;
+  photo?: keyof typeof PHOTO;
   favorited?: boolean;
+  /** تُدير البطاقة مفضلتها بنفسها ما لم تتولَّها القائمة */
   onToggleFavorite?: (id: number, e: React.MouseEvent) => void;
-  /** `featured` = بطاقة الصدارة في الشبكة التحريرية (صورة أطول وسعر أكبر) */
-  variant?: "default" | "featured";
 }) {
-  const featured = variant === "featured";
-  const area = typeof property.area === "string" ? parseFloat(property.area) : property.area;
-  const price = typeof property.price === "string" ? parseFloat(property.price) : property.price;
-  // سعر المتر يُعرض فقط حين يكون له معنى: بيعٌ بمساحة معلومة. حسابه على إيجار
-  // شهري يُنتج رقماً مضلّلاً لا مقارنة.
-  const perMeter =
-    property.offer_type === "sale" && price && area && area > 0
-      ? formatPrice(Math.round(price / area), property.currency)
-      : null;
-
-  const priceText = formatPrice(property.price, property.currency);
-
-  // ⚠️ رابط صورة معطوب (رصدنا 404 على R2 لأحد العقارات) كان يسكب النصّ البديل
-  // عبر البطاقة — سطران من الوصف فوق مساحة فارغة. الفشل يسقط إلى نفس عنصر
-  // «بلا صورة» فيبقى الصفّ متّسقاً مهما تعطّل رابط.
-  const [imageFailed, setImageFailed] = useState(false);
-  const showImage = !!property.main_image && !imageFailed;
-
-  const specs = [
-    property.rooms != null && { Icon: Bed, value: property.rooms, label: "غرف" },
-    property.bathrooms != null && { Icon: Bath, value: property.bathrooms, label: "حمّامات" },
-    // ⚠️ الأرقام: الأسعار تخرج من Intl بأرقام هندية (٣٥٠٠) والمساحة كانت خامّاً
-    // (3111م²) — نظامان على البطاقة نفسها. التوطين هنا يوحّدهما.
-    area != null && {
-      Icon: Ruler,
-      value: `${area.toLocaleString(NUMERIC_LOCALE)}م²`,
-      label: "المساحة",
-    },
-  ].filter(Boolean) as Array<{ Icon: typeof Bed; value: React.ReactNode; label: string }>;
+  const { requireAuth } = useAuthGate();
+  const [mine, setMine] = useState<boolean | null>(null);
+  const saved = favorited ?? mine ?? property.is_favorited ?? false;
+  const toggle = onToggleFavorite ?? (async (id: number) => {
+    if (!requireAuth()) return;
+    try {
+      const { data } = await api.post<{ favorited: boolean }>(`/social/favorites/${id}/toggle/`);
+      setMine(data.favorited);
+    } catch (err) { toast.error(getErrorMessage(err)); }
+  });
+  const { title, place } = titleAndPlace(property);
 
   return (
-    <Link href={`/properties/${property.id}`} className="group block h-full">
-      <article className="h-full flex flex-col bg-white rounded-2xl p-2 ring-1 ring-ink/[0.06] shadow-e1 hover:shadow-e3 hover:ring-ink/[0.10] transition-[box-shadow,transform] duration-200 group-hover:-translate-y-0.5">
-        {/* ─── الوسائط ─────────────────────────────────────────── */}
-        <div className={`relative ${featured ? "aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[280px]" : "aspect-[3/2]"} rounded-lg overflow-hidden bg-primary-50`}>
-          {showImage ? (
-            <Image
-              src={property.main_image!}
-              alt={`${property.title} — ${propertyTypeName(property.property_type)}${property.city_name ? " في " + property.city_name : ""}`}
-              fill
-              sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 320px"
-              className="object-cover group-hover:scale-[1.04] transition-transform duration-500"
-              onError={() => setImageFailed(true)}
-            />
-          ) : (
-            <PlaceholderSurface Icon={Buildings2} tone="primary" />
-          )}
-
-          {/* تدرّج سفليّ خفيف: يضمن قراءة الشارة فوق أي صورة مهما كانت فاتحة. */}
-          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink/45 to-transparent pointer-events-none" />
-
-          {/* شارة نوع العرض — محايدة عمداً: البنفسجي محجوز للسعر وحده. */}
-          {property.offer_type && (
-            <span className="absolute bottom-2 start-2 text-caption font-bold px-2.5 py-1 rounded-md bg-white/95 text-ink backdrop-blur-sm">
-              {offerTypeLabels[property.offer_type]}
-            </span>
-          )}
-
-          {property.price_reduced && (
-            <span className="absolute bottom-2 end-2 text-caption font-bold px-2.5 py-1 rounded-md bg-danger text-white">
-              انخفض السعر
-            </span>
-          )}
-
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              onToggleFavorite?.(property.id, e);
-            }}
-            className="absolute top-2 start-2 w-9 h-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-e1 hover:scale-110 active:scale-95 transition-transform"
-            aria-label={favorited ? "إزالة من المفضّلة" : "أضِف إلى المفضّلة"}
-            aria-pressed={!!favorited}
-          >
-            <Heart
-              weight={favorited ? "Bold" : "Linear"}
-              className={`h-5 w-5 ${favorited ? "text-danger" : "text-muted"}`}
-            />
-          </button>
+    <article className="group relative h-full">
+      <Link href={`/properties/${property.id}`} className="block rounded-3xl">
+        <div className={cn(MEDIA, PHOTO[photo])}>
+          <PropertyMedia property={property} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 330px" />
+          {property.price_reduced && <Tag className="absolute start-3 top-3 text-danger">انخفض السعر</Tag>}
         </div>
-
-        {/* ─── المحتوى ─────────────────────────────────────────── */}
-        {/* ⚠️ في بطاقة الصدارة **الصورة** تمتصّ الارتفاع الزائد لا المحتوى: حين
-            كان للاثنين `flex-1` اقتسما الفراغ، فيهبط صفّ التذييل إلى القاع
-            تاركاً ٢٥٠ بكسل بياضاً وسط البطاقة. */}
-        <div className={`px-1.5 pt-3 pb-1 flex flex-col ${featured ? "" : "flex-1"}`}>
-          {/* السعر أوّلاً — هو ما تبحث عنه العين، لا العنوان. */}
-          <div className="flex items-baseline justify-between gap-2">
-            {/* ⚠️ حين لا سعر معلن يعود `formatPrice` بجملة «السعر عند التواصل».
-                عرضها بمقاس السعر (22px بنفسجي ثقيل) يجعل **غياب** المعلومة أبرز
-                ما في البطاقة — رأيناها تبتلع بطاقتين من ثلاث. الغياب يُعرض
-                هامساً: مقاس الجسد ولونٌ محايد. */}
-            {priceText === PRICE_ON_REQUEST ? (
-              <span className={`${featured ? "text-body-lg" : "text-body"} font-semibold text-muted`}>
-                {priceText}
-              </span>
-            ) : (
-              <span className={`${featured ? "text-h2" : "text-price"} text-primary`}>
-                {priceText}
-              </span>
-            )}
-            {perMeter && (
-              <span className="text-caption text-muted whitespace-nowrap">
-                {perMeter}/م²
-              </span>
-            )}
-          </div>
-
-          <h3 className={`${featured ? "text-h3" : "text-body font-semibold"} text-ink mt-1.5 line-clamp-2 leading-snug`}>
-            {property.title}
-          </h3>
-
-          <div className="flex items-center gap-1.5 text-caption text-muted mt-1.5">
-            <MapPoint className="h-4 w-4 flex-shrink-0" />
-            <span className="line-clamp-1">
-              {property.city_name}
-              {property.neighborhood && ` — ${property.neighborhood}`}
-            </span>
-          </div>
-
-          {/* المواصفات في صفّها الخاصّ: كانت محشورة مع النوع وشارة التوثيق في
-              صفٍّ واحد بـ12 بكسل — درجٌ للمهملات لا تراتبية. */}
-          <div className="mt-auto pt-2.5 flex items-center gap-3 border-t border-ink/[0.06]">
-            <span className="text-caption font-bold text-primary">
-              {propertyTypeName(property.property_type)}
-            </span>
-            {specs.length > 0 && (
-              <span className="ms-auto flex items-center gap-3 text-caption text-muted">
-                {specs.map(({ Icon, value, label }) => (
-                  <span key={label} className="flex items-center gap-1" title={label}>
-                    <Icon className="h-4 w-4" aria-hidden />
-                    <span className="tabular-nums">{value}</span>
-                  </span>
-                ))}
-              </span>
-            )}
-          </div>
-
-          {property.user_verified && (
-            <span className="mt-2 inline-flex items-center gap-1 self-start rounded-md bg-success-50 px-2 py-0.5 text-caption font-bold text-success-700">
-              <CheckCircle weight="Bold" className="h-3.5 w-3.5" />
-              مالك موثّق
-            </span>
-          )}
+        <div className={TEXT}>
+          <PriceLine property={property} />
+          <h3 className="line-clamp-1 text-body font-semibold text-textPrimary">{title}</h3>
+          <p className="line-clamp-1 text-caption text-textSecondary">{place || propertyTypeName(property.property_type)}</p>
+          <Specs list={propertySpecs(property)} />
         </div>
-      </article>
-    </Link>
+      </Link>
+      <button
+        type="button"
+        onClick={(e) => toggle(property.id, e)}
+        aria-label={saved ? "إزالة من المفضّلة" : "أضِف إلى المفضّلة"}
+        aria-pressed={saved}
+        className="absolute end-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface/85 text-textPrimary backdrop-blur-xl transition-colors hover:bg-surface"
+      >
+        <AppIcons.heart weight={saved ? "Bold" : "Linear"} className={cn("h-5 w-5", saved && "text-gold")} />
+      </button>
+    </article>
   );
 }
+
+export function PropertyCardSkeleton({ photo = "row" }: { photo?: keyof typeof PHOTO }) {
+  return (
+    <div className="animate-pulse" aria-hidden>
+      <div className={cn(MEDIA, PHOTO[photo])} />
+      <div className={cn(TEXT, "space-y-2")}>
+        <div className="h-5 w-1/2 rounded-full bg-divider" />
+        <div className="h-4 w-3/4 rounded-full bg-divider" />
+        <div className="h-3.5 w-2/5 rounded-full bg-divider" />
+      </div>
+    </div>
+  );
+}
+
+export default PropertyCard;

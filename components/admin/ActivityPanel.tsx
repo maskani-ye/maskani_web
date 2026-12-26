@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
-import { History, Refresh, AltArrowLeft, AltArrowRight } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 /**
  * لوحة العمليات الجانبية — ثابتة في كل تبويبات لوحة التحكّم.
@@ -144,9 +144,9 @@ export default function ActivityPanel() {
       <aside className="hidden xl:flex w-11 shrink-0 bg-white border-s border-muted-100 sticky top-0 h-screen flex-col items-center pt-4 gap-3">
         <button type="button" onClick={toggle} title="إظهار سجلّ العمليات"
           className="p-2 rounded-lg text-muted-500 hover:bg-muted-100">
-          <AltArrowRight className="h-4 w-4" />
+          <AppIcons.altArrowRight className="h-4 w-4" />
         </button>
-        <History className="h-5 w-5 text-primary/60" />
+        <AppIcons.history className="h-5 w-5 text-primary/60" />
       </aside>
     );
   }
@@ -154,15 +154,15 @@ export default function ActivityPanel() {
   return (
     <aside className="hidden xl:flex w-72 shrink-0 bg-white border-s border-muted-100 sticky top-0 h-screen flex-col">
       <div className="flex items-center gap-2 px-4 h-14 border-b border-muted-100 shrink-0">
-        <History className="h-4 w-4 text-primary" />
+        <AppIcons.history className="h-4 w-4 text-primary" />
         <span className="text-body font-bold text-ink">آخر العمليات</span>
         <button type="button" onClick={load} title="تحديث"
           className="ms-auto p-1.5 rounded-lg text-muted hover:bg-muted-100 hover:text-primary">
-          <Refresh className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          <AppIcons.refresh className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
         </button>
         <button type="button" onClick={toggle} title="طيّ"
           className="p-1.5 rounded-lg text-muted hover:bg-muted-100">
-          <AltArrowLeft className="h-3.5 w-3.5" />
+          <AppIcons.altArrowLeft className="h-3.5 w-3.5" />
         </button>
       </div>
 

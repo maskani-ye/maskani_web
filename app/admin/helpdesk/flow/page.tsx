@@ -13,7 +13,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Dialog } from "@/components/ui/Dialog";
-import { AddCircle, Diskette, Play, Server, TrashBinMinimalistic, Routing, Star } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors, AppLightColors } from "@/lib/core/themes/app_colors";
 import { toast } from "sonner";
 
 // ── الأنواع ──────────────────────────────────────────────────────────────────
@@ -41,7 +42,7 @@ const NODE_TYPES = [
   { value: "end", label: "إنهاء" },
 ];
 const TYPE_COLOR: Record<string, string> = {
-  message: "#403B9B", list: "#FFC107", handoff: "#8b5cf6", end: "#6b7280",
+  message: AppColors.chart[0], list: AppColors.chart[1], handoff: AppColors.chart[2], end: AppLightColors.textSecondary,
 };
 
 let _tmp = 1;
@@ -50,13 +51,13 @@ const tmpId = (p: string) => `${p}-tmp-${_tmp++}`;
 // ── عقدة مخصّصة ───────────────────────────────────────────────────────────────
 function FlowNodeBox({ data, selected }: { data: FlowData; selected: boolean }) {
   const n = data.node;
-  const color = TYPE_COLOR[n.node_type] || "#403B9B";
+  const color = TYPE_COLOR[n.node_type] || AppColors.chart[0];
   return (
     <div className={`rounded-xl bg-white border-2 shadow-sm min-w-[210px] ${selected ? "ring-2 ring-primary" : ""}`}
       style={{ borderColor: color }}>
       <Handle type="target" position={Position.Left} style={{ background: color, width: 10, height: 10 }} />
       <div className="px-3 py-2 rounded-t-[10px] text-white flex items-center gap-1.5" style={{ background: color }}>
-        {n.is_start && <Star className="h-3.5 w-3.5" />}
+        {n.is_start && <AppIcons.star className="h-3.5 w-3.5" />}
         <span className="text-caption font-bold flex-1 truncate">{n.title || n.key}</span>
         <span className="text-micro opacity-80">{NODE_TYPES.find((t) => t.value === n.node_type)?.label}</span>
       </div>
@@ -172,12 +173,12 @@ function FlowEditor() {
     <div className="h-[calc(100vh-64px)] flex flex-col">
       {/* شريط الأدوات */}
       <div className="flex items-center gap-2 px-4 py-2.5 border-b border-muted-100 bg-white flex-wrap">
-        <div className="flex items-center gap-1.5 font-bold text-ink"><Routing className="h-5 w-5 text-primary" /> محرّر الفلو</div>
+        <div className="flex items-center gap-1.5 font-bold text-ink"><AppIcons.routing className="h-5 w-5 text-primary" /> محرّر الفلو</div>
         <div className="flex-1" />
-        <Button size="sm" variant="outline" onClick={addNode}><AddCircle className="h-4 w-4" /> عقدة</Button>
-        <Button size="sm" variant="outline" onClick={() => setActionsOpen(true)}><Server className="h-4 w-4" /> الإجراءات ({actions.length})</Button>
-        <Link href="/help" target="_blank"><Button size="sm" variant="outline"><Play className="h-4 w-4" /> معاينة</Button></Link>
-        <Button size="sm" loading={saving} onClick={save}><Diskette className="h-4 w-4" /> حفظ</Button>
+        <Button size="sm" variant="outline" onClick={addNode}><AppIcons.addCircle className="h-4 w-4" /> عقدة</Button>
+        <Button size="sm" variant="outline" onClick={() => setActionsOpen(true)}><AppIcons.server className="h-4 w-4" /> الإجراءات ({actions.length})</Button>
+        <Link href="/help" target="_blank"><Button size="sm" variant="outline"><AppIcons.play className="h-4 w-4" /> معاينة</Button></Link>
+        <Button size="sm" loading={saving} onClick={save}><AppIcons.diskette className="h-4 w-4" /> حفظ</Button>
       </div>
 
       <div className="flex-1 flex min-h-0">
@@ -193,7 +194,7 @@ function FlowEditor() {
               fitView proOptions={{ hideAttribution: true }} dir="ltr">
               <Background />
               <Controls />
-              <MiniMap nodeColor={(n) => TYPE_COLOR[(n.data as FlowData)?.node?.node_type] || "#403B9B"} />
+              <MiniMap nodeColor={(n) => TYPE_COLOR[(n.data as FlowData)?.node?.node_type] || AppColors.chart[0]} />
             </ReactFlow>
           )}
         </div>
@@ -235,7 +236,7 @@ function NodeInspector({ node, nodeOptions, actionOptions, onChange, onDelete }:
     <div className="w-80 border-r border-muted-100 bg-white overflow-y-auto p-4 space-y-3 shrink-0">
       <div className="flex items-center justify-between">
         <h3 className="font-bold text-ink text-body">خصائص العقدة</h3>
-        <button onClick={onDelete} title="حذف العقدة" className="text-danger-500 hover:bg-danger-50 rounded p-1"><TrashBinMinimalistic className="h-4 w-4" /></button>
+        <button onClick={onDelete} title="حذف العقدة" className="text-danger-500 hover:bg-danger-50 rounded p-1"><AppIcons.trashBinMinimalistic className="h-4 w-4" /></button>
       </div>
       <Input label="العنوان" value={node.title} onChange={(e) => onChange({ title: e.target.value })} />
       <Input label="المعرّف (key) — تلقائي إن فارغ" value={node.key} onChange={(e) => onChange({ key: e.target.value })} dir="ltr" />
@@ -255,14 +256,14 @@ function NodeInspector({ node, nodeOptions, actionOptions, onChange, onDelete }:
       <div className="pt-2 border-t border-muted-100">
         <div className="flex items-center justify-between mb-2">
           <h4 className="font-bold text-muted-700 text-body">الأزرار</h4>
-          <button onClick={addBtn} className="text-caption text-primary font-semibold flex items-center gap-1"><AddCircle className="h-4 w-4" /> زرّ</button>
+          <button onClick={addBtn} className="text-caption text-primary font-semibold flex items-center gap-1"><AppIcons.addCircle className="h-4 w-4" /> زرّ</button>
         </div>
         <div className="space-y-3">
           {node.buttons.map((b) => (
             <div key={b.id} className="rounded-lg border border-muted-100 p-2.5 space-y-2 bg-muted-50/50">
               <div className="flex items-center gap-1">
                 <input className={`${field} flex-1`} value={b.label} placeholder="نص الزرّ" onChange={(e) => setBtn(b.id, { label: e.target.value })} />
-                <button onClick={() => delBtn(b.id)} className="text-danger-500 hover:text-danger-600 p-1"><TrashBinMinimalistic className="h-3.5 w-3.5" /></button>
+                <button onClick={() => delBtn(b.id)} className="text-danger-500 hover:text-danger-600 p-1"><AppIcons.trashBinMinimalistic className="h-3.5 w-3.5" /></button>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 <select className={field} value={b.target_node ?? ""} onChange={(e) => setBtn(b.id, { target_node: e.target.value || null })}>
@@ -355,7 +356,7 @@ function ActionsDrawer({ open, onClose, actions, onReload }: {
         {/* القائمة */}
         <div className="flex items-center justify-between">
           <span className="text-body text-muted-500">{actions.length} إجراء</span>
-          <Button size="sm" onClick={() => openEdit({ ...(EMPTY_ACTION as unknown as HdAction), id: "" })}><AddCircle className="h-4 w-4" /> إجراء جديد</Button>
+          <Button size="sm" onClick={() => openEdit({ ...(EMPTY_ACTION as unknown as HdAction), id: "" })}><AppIcons.addCircle className="h-4 w-4" /> إجراء جديد</Button>
         </div>
         <div className="space-y-1.5">
           {actions.map((a) => (
@@ -365,7 +366,7 @@ function ActionsDrawer({ open, onClose, actions, onReload }: {
                 <p className="text-micro text-muted truncate" dir="ltr">{a.method} {a.url_template}</p>
               </div>
               <button onClick={() => openEdit(a)} className="text-caption text-primary font-medium">تعديل</button>
-              <button onClick={() => delAction(a)} className="text-danger-500 p-1"><TrashBinMinimalistic className="h-3.5 w-3.5" /></button>
+              <button onClick={() => delAction(a)} className="text-danger-500 p-1"><AppIcons.trashBinMinimalistic className="h-3.5 w-3.5" /></button>
             </div>
           ))}
         </div>
@@ -403,7 +404,7 @@ function ActionsDrawer({ open, onClose, actions, onReload }: {
             {testResult && <p className="text-caption rounded-lg bg-white border border-muted-200 p-2 text-muted-700" dir="ltr">{testResult}</p>}
             <div className="flex gap-2 pt-1">
               <Button size="sm" variant="outline" onClick={() => openEdit(null)}>إلغاء</Button>
-              {editing.id && <Button size="sm" variant="outline" onClick={testAction}><Play className="h-4 w-4" /> اختبار</Button>}
+              {editing.id && <Button size="sm" variant="outline" onClick={testAction}><AppIcons.play className="h-4 w-4" /> اختبار</Button>}
               <Button size="sm" loading={saving} onClick={saveAction}>حفظ</Button>
             </div>
           </div>

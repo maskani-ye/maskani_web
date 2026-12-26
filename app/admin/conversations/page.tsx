@@ -19,10 +19,7 @@ import {
   ChatPanelHeader, ChatScroll, ChatScrollEmpty, ChatScrollSkeleton, ChatComposer,
 } from "@/components/admin/chat/ChatWorkspace";
 import { toast } from "sonner";
-import {
-  ChatRoundDots, Magnifer, CloseCircle, User,
-  AltArrowLeft, AltArrowRight, TrashBinTrash, ShieldCheck,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 const LIMIT = 20;
 const MSG_LIMIT = 50;
@@ -38,7 +35,7 @@ function Avatar({ p, small = false }: { p: ChatParticipant; small?: boolean }) {
   }
   return (
     <div className={`${cls} rounded-full bg-primary/10 flex items-center justify-center shrink-0`}>
-      <User className={small ? "h-3.5 w-3.5 text-primary" : "h-4 w-4 text-primary"} />
+      <AppIcons.user className={small ? "h-3.5 w-3.5 text-primary" : "h-4 w-4 text-primary"} />
     </div>
   );
 }
@@ -174,7 +171,7 @@ export default function AdminConversationsPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <PageHeader icon={<ChatRoundDots />} title="المحادثات"
+        <PageHeader icon={<AppIcons.chatRoundDots />} title="المحادثات"
           subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} محادثة إجمالاً`} />
       </div>
 
@@ -183,10 +180,10 @@ export default function AdminConversationsPage() {
           placeholder="بحث باسم أحد الطرفين أو الهاتف..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          startIcon={<Magnifer className="h-4 w-4" />}
+          startIcon={<AppIcons.magnifer className="h-4 w-4" />}
           endIcon={search ? (
             <button onClick={() => setSearch("")}>
-              <CloseCircle className="h-4 w-4 text-muted" />
+              <AppIcons.closeCircle className="h-4 w-4 text-muted" />
             </button>
           ) : undefined}
         />
@@ -198,7 +195,7 @@ export default function AdminConversationsPage() {
           <ChatListCard
             loading={loading}
             isEmpty={conversations.length === 0}
-            emptyIcon={<ChatRoundDots />}
+            emptyIcon={<AppIcons.chatRoundDots />}
             emptyText="لا توجد محادثات"
           >
             {conversations.map((c) => (
@@ -225,7 +222,7 @@ export default function AdminConversationsPage() {
                   <div className="text-left shrink-0">
                     <p className="text-caption text-muted">{formatRelativeTime(c.updated_at)}</p>
                     <p className="text-caption text-muted mt-1 flex items-center gap-1 justify-end">
-                      <ChatRoundDots className="h-3 w-3" /> {c.messages_count}
+                      <AppIcons.chatRoundDots className="h-3 w-3" /> {c.messages_count}
                     </p>
                   </div>
                 </div>
@@ -239,11 +236,11 @@ export default function AdminConversationsPage() {
               <div className="flex gap-2">
                 <Button variant="outline" disabled={offset === 0}
                   onClick={() => fetchConversations(offset - LIMIT)}>
-                  <AltArrowRight className="h-4 w-4" /> السابق
+                  <AppIcons.altArrowRight className="h-4 w-4" /> السابق
                 </Button>
                 <Button variant="outline" disabled={offset + LIMIT >= total}
                   onClick={() => fetchConversations(offset + LIMIT)}>
-                  التالي <AltArrowLeft className="h-4 w-4" />
+                  التالي <AppIcons.altArrowLeft className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -253,7 +250,7 @@ export default function AdminConversationsPage() {
         {/* ── الدردشة ── */}
         <ChatPanel>
           {!selected ? (
-            <ChatPanelEmpty icon={<ChatRoundDots />} text="اختر محادثة لعرض رسائلها" />
+            <ChatPanelEmpty icon={<AppIcons.chatRoundDots />} text="اختر محادثة لعرض رسائلها" />
           ) : (
             <>
               <ChatPanelHeader
@@ -274,10 +271,10 @@ export default function AdminConversationsPage() {
                       className="p-1.5 rounded-lg hover:bg-danger-50 text-muted hover:text-danger-600 transition-colors"
                       title="حذف المحادثة"
                     >
-                      <TrashBinTrash className="h-4 w-4" />
+                      <AppIcons.trashBinTrash className="h-4 w-4" />
                     </button>
                     <button onClick={() => setSelected(null)} className="p-1.5 rounded-lg hover:bg-muted-100">
-                      <CloseCircle className="h-4 w-4 text-muted" />
+                      <AppIcons.closeCircle className="h-4 w-4 text-muted" />
                     </button>
                   </>
                 }
@@ -296,7 +293,7 @@ export default function AdminConversationsPage() {
                 {loadingMsgs && messages.length === 0 ? (
                   <ChatScrollSkeleton />
                 ) : displayMessages.length === 0 ? (
-                  <ChatScrollEmpty icon={<ChatRoundDots />} text="لا توجد رسائل" />
+                  <ChatScrollEmpty icon={<AppIcons.chatRoundDots />} text="لا توجد رسائل" />
                 ) : (
                   displayMessages.map((m) => {
                     // ⚠️ المُرسِل قد يكون **ثالثاً**: مشرفاً ردّ من هنا. تمييزه
@@ -322,7 +319,7 @@ export default function AdminConversationsPage() {
                           className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded text-muted hover:text-danger-600"
                           title="حذف الرسالة"
                         >
-                          <TrashBinTrash className="h-3 w-3" />
+                          <AppIcons.trashBinTrash className="h-3 w-3" />
                         </button>
                       </div>
                     );
@@ -332,7 +329,7 @@ export default function AdminConversationsPage() {
                         <div key={m.id} className="group flex justify-center">
                           <div className="max-w-[85%] rounded-2xl border border-primary/25 bg-primary/5 px-3.5 py-2">
                             <div className="flex items-center gap-1.5 text-micro font-semibold text-primary mb-1">
-                              <ShieldCheck className="h-3.5 w-3.5" /> إدارة مسكني
+                              <AppIcons.shieldCheck className="h-3.5 w-3.5" /> إدارة مسكني
                             </div>
                             <p className={`text-body break-words whitespace-pre-wrap ${m.is_deleted ? "text-muted italic" : "text-ink"}`}>
                               {body}

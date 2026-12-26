@@ -7,7 +7,8 @@ import { ServiceShell, type ServiceData } from "@/components/admin/ServiceShell"
 import {
   Gauge, Metric, MetricGrid, Note, Panel, Series, StatePill, Table, formatBytes, formatNumber, timeAgo,
 } from "@/components/admin/service-metrics";
-import { ServerSquare } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { AppColors } from "@/lib/core/themes/app_colors";
 
 interface Instance {
   name: string; id: string; type: string; state: string;
@@ -28,7 +29,7 @@ interface Aws extends ServiceData {
 
 export default function AwsPage() {
   return (
-    <ServiceShell<Aws> serviceKey="aws" icon={ServerSquare}>
+    <ServiceShell<Aws> serviceKey="aws" icon={AppIcons.serverSquare}>
       {(d) => {
         const m = d.metrics ?? {};
         const h = d.host ?? {};
@@ -80,8 +81,8 @@ export default function AwsPage() {
 
             <div className="grid lg:grid-cols-2 gap-4">
               <Series title="المعالج — 24 ساعة" points={m.cpu?.points} unit="%" />
-              <Series title="الشبكة الواردة" points={m.network_in?.points} unit="بايت" color="#0ea5e9" />
-              <Series title="الشبكة الصادرة" points={m.network_out?.points} unit="بايت" color="#10b981" />
+              <Series title="الشبكة الواردة" points={m.network_in?.points} unit="بايت" color={AppColors.chart[2]} />
+              <Series title="الشبكة الصادرة" points={m.network_out?.points} unit="بايت" color={AppColors.chart[0]} />
             </div>
 
             <Panel title="المثيلات">

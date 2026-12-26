@@ -6,7 +6,7 @@
 // usage: <DataTable columns={cols} rows={data} getRowId={(r)=>r.id} onRowClick={open} />
 
 import { cn } from "@/lib/utils";
-import { AltArrowUp, AltArrowDown } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { Skeleton } from "./Skeleton";
 import { KeyboardEvent, ReactNode } from "react";
 
@@ -158,9 +158,9 @@ export function DataTable<T>({
                       {col.header}
                       {col.sortable && active && (
                         sort!.direction === "asc" ? (
-                          <AltArrowUp className="h-3.5 w-3.5" />
+                          <AppIcons.altArrowUp className="h-3.5 w-3.5" />
                         ) : (
-                          <AltArrowDown className="h-3.5 w-3.5" />
+                          <AppIcons.altArrowDown className="h-3.5 w-3.5" />
                         )
                       )}
                     </span>

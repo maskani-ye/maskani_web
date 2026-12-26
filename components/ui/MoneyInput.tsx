@@ -1,5 +1,6 @@
 "use client";
 import { toEnglishDigits } from "@/lib/digits";
+import { FIELD } from "@/components/ui/field";
 
 /**
  * حقل إدخال مبلغ مالي — يبسّط إدخال الأرقام الكبيرة (مثل الريال اليمني):
@@ -48,13 +49,11 @@ export function MoneyInput({
   className?: string;
 }) {
   const hint = magnitudeHint(value);
-  const inputCls =
-    "w-full border border-muted-200 rounded-xl px-4 py-3 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary";
   return (
     <div>
       <div className="relative">
         <input
-          className={`${inputCls} ${className}`}
+          className={`${FIELD} ${symbol ? "pl-19" : ""} ${className}`}
           type="text"
           inputMode="numeric"
           dir="ltr"
@@ -63,10 +62,10 @@ export function MoneyInput({
           onChange={(e) => onChange(toEnglishDigits(e.target.value).replace(/\D/g, ""))}
         />
         {symbol && (
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body text-muted">{symbol}</span>
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body text-textSecondary">{symbol}</span>
         )}
       </div>
-      {hint && <p className="text-caption text-muted mt-1.5">≈ {hint}</p>}
+      {hint && <p className="mt-1.5 text-caption text-textSecondary">≈ {hint}</p>}
     </div>
   );
 }

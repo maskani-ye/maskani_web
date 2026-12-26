@@ -39,14 +39,14 @@ export function EmptyState({
       )}
     >
       {Icon && (
-        <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 text-primary mb-4">
-          <Icon className="h-7 w-7" />
+        <span className="inline-flex items-center justify-center mb-5 h-17 w-17 rounded-2xl bg-primary-100 text-primary">
+          <Icon className="h-8 w-8" />
         </span>
       )}
-      <h3 className="font-bold text-ink text-body-lg">{title}</h3>
-      {message && <p className="text-body text-muted-500 mt-1.5 max-w-sm">{message}</p>}
+      <h3 className="text-h2 text-textPrimary">{title}</h3>
+      {message && <p className="mt-1.5 max-w-search text-body-lg text-textSecondary">{message}</p>}
       {actionLabel && onAction && (
-        <Button variant="primary" size="sm" className="mt-5" onClick={onAction}>
+        <Button variant="gold" className="mt-6" onClick={onAction}>
           {actionLabel}
         </Button>
       )}

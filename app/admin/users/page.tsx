@@ -13,10 +13,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { toast } from "sonner";
-import {
-  UsersGroupRounded, Magnifer, CloseCircle, CheckCircle,
-  DangerCircle, TrashBinTrash, UserCheck, Shield, Eye,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -149,7 +146,7 @@ export default function AdminUsersPage() {
 
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <PageHeader icon={<UsersGroupRounded />} title="إدارة المستخدمين"
+        <PageHeader icon={<AppIcons.usersGroupRounded />} title="إدارة المستخدمين"
           subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} مستخدم`} />
       </div>
 
@@ -157,7 +154,7 @@ export default function AdminUsersPage() {
       <div className="bg-white rounded-2xl card-shadow p-4 mb-6 flex flex-wrap gap-3 items-center">
         {/* Search */}
         <div className="relative flex-1 min-w-48">
-          <Magnifer className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+          <AppIcons.magnifer className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
           <input
             value={search}
             onChange={(e) => setSearch(toEnglishDigits(e.target.value))}
@@ -166,7 +163,7 @@ export default function AdminUsersPage() {
           />
           {search && (
             <button onClick={() => setSearch("")} className="absolute left-3 top-1/2 -translate-y-1/2">
-              <CloseCircle className="h-4 w-4 text-muted" />
+              <AppIcons.closeCircle className="h-4 w-4 text-muted" />
             </button>
           )}
         </div>
@@ -208,7 +205,7 @@ export default function AdminUsersPage() {
             </div>
           ) : users.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-muted">
-              <UsersGroupRounded className="h-10 w-10 mb-3 opacity-30" />
+              <AppIcons.usersGroupRounded className="h-10 w-10 mb-3 opacity-30" />
               <p className="text-body">لا يوجد مستخدمون</p>
             </div>
           ) : (
@@ -260,15 +257,15 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-4 py-3 hidden sm:table-cell">
                       {u.is_active
-                        ? <span className="text-caption text-success-600 font-medium flex items-center gap-1"><CheckCircle className="h-3.5 w-3.5" />نشط</span>
-                        : <span className="text-caption text-danger-500 font-medium flex items-center gap-1"><DangerCircle className="h-3.5 w-3.5" />موقوف</span>}
+                        ? <span className="text-caption text-success-600 font-medium flex items-center gap-1"><AppIcons.checkCircle className="h-3.5 w-3.5" />نشط</span>
+                        : <span className="text-caption text-danger-500 font-medium flex items-center gap-1"><AppIcons.dangerCircle className="h-3.5 w-3.5" />موقوف</span>}
                     </td>
                     <td className="px-4 py-3">
                       <button
                         onClick={(e) => { e.stopPropagation(); openDetail(u); }}
                         className="p-1.5 rounded-lg hover:bg-muted-100 text-muted hover:text-primary transition-colors"
                       >
-                        <Eye className="h-4 w-4" />
+                        <AppIcons.eye className="h-4 w-4" />
                       </button>
                     </td>
                   </tr>
@@ -375,7 +372,7 @@ export default function AdminUsersPage() {
                 variant="outline" fullWidth size="sm"
                 disabled={selected.role === "admin"}
               >
-                <UserCheck className="h-4 w-4" />
+                <AppIcons.userCheck className="h-4 w-4" />
                 {selected.is_service_provider ? "إلغاء ترقية مزود الخدمة" : "ترقية لمزود خدمة"}
               </Button>
               <Button
@@ -383,7 +380,7 @@ export default function AdminUsersPage() {
                 variant="outline" fullWidth size="sm"
                 disabled={selected.role === "admin"}
               >
-                <Shield className="h-4 w-4" />
+                <AppIcons.shield className="h-4 w-4" />
                 {selected.is_verified ? "إلغاء التوثيق" : "توثيق الحساب"}
               </Button>
               <Button
@@ -393,15 +390,15 @@ export default function AdminUsersPage() {
                 disabled={selected.role === "admin"}
               >
                 {selected.is_active
-                  ? <><DangerCircle className="h-4 w-4" /> تعليق الحساب</>
-                  : <><CheckCircle className="h-4 w-4" /> تفعيل الحساب</>}
+                  ? <><AppIcons.dangerCircle className="h-4 w-4" /> تعليق الحساب</>
+                  : <><AppIcons.checkCircle className="h-4 w-4" /> تفعيل الحساب</>}
               </Button>
               {selected.role !== "admin" && (
                 <Button
                   onClick={() => setDeleteTarget(selected)}
                   variant="danger" fullWidth size="sm"
                 >
-                  <TrashBinTrash className="h-4 w-4" /> حذف المستخدم
+                  <AppIcons.trashBinTrash className="h-4 w-4" /> حذف المستخدم
                 </Button>
               )}
             </div>

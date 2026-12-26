@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { ServerSquare, Refresh, AltArrowRight } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import type { ServiceStatus } from "../page";
 
@@ -102,13 +102,13 @@ export default function ServiceDetailPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       <Link href="/admin/infrastructure" className="text-body text-muted-500 flex items-center gap-1 mb-4">
-        <AltArrowRight className="h-4 w-4" /> كل الخدمات
+        <AppIcons.altArrowRight className="h-4 w-4" /> كل الخدمات
       </Link>
 
       <div className="flex items-center justify-between mb-6">
-        <PageHeader icon={<ServerSquare />} title={data.name} subtitle={data.role} />
+        <PageHeader icon={<AppIcons.serverSquare />} title={data.name} subtitle={data.role} />
         <Button variant="outline" onClick={() => load(true)} loading={refreshing}>
-          <Refresh className="h-4 w-4" /> تحديث
+          <AppIcons.refresh className="h-4 w-4" /> تحديث
         </Button>
       </div>
 

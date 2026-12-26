@@ -4,7 +4,8 @@ import { useState } from "react";
 import { api } from "@/lib/api";
 import { getPushToken } from "@/lib/push";
 import { toast } from "sonner";
-import { Bell, CheckCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { buttonClass } from "@/components/ui/buttonClass";
 
 // اشتراك الزائر في تنبيهات مدينة — بلا تسجيل دخول.
 //
@@ -37,24 +38,10 @@ export default function CityAlertButton({
     }
   }
 
-  if (state === "done") {
-    return (
-      <span className="inline-flex items-center gap-2 rounded-xl bg-success-50 px-4 py-2.5 text-body font-semibold text-success-700">
-        <CheckCircle weight="Bold" className="h-4 w-4" />
-        التنبيه مُفعَّل لـ{cityName}
-      </span>
-    );
-  }
-
   return (
-    <button
-      type="button"
-      onClick={subscribe}
-      disabled={state === "busy"}
-      className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-2.5 text-body font-semibold text-primary hover:bg-primary/10 transition-colors disabled:opacity-60"
-    >
-      <Bell className="h-4 w-4" />
-      {state === "busy" ? "جارٍ التفعيل…" : `نبّهني بأي عقار جديد في ${cityName}`}
+    <button type="button" onClick={subscribe} disabled={state !== "idle"} className={buttonClass({ variant: "white", className: "shadow-e2 disabled:opacity-100" })}>
+      {state === "done" ? <AppIcons.checkCircle weight="Bold" className="h-5 w-5 text-success" /> : <AppIcons.bell className="h-5 w-5" />}
+      {state === "done" ? "سننبّهك بالجديد" : state === "busy" ? "نفعّل التنبيه…" : "نبّهني بالجديد"}
     </button>
   );
 }

@@ -12,14 +12,11 @@ import { formatPrice, formatRelativeTime } from "@/lib/utils";
 import type { PaginatedResponse } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { ServiceCard, type ServiceCardData } from "@/components/services/ServiceCard";
-import { Stars } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { MoneyInput } from "@/components/ui/MoneyInput";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import {
-  Settings, MapPoint, Dollar, ClockCircle, User, CheckCircle,
-  Phone, AltArrowRight, ChatRound, ChatRoundDots,
-} from "@solar-icons/react";
+
 import { toast } from "sonner";
 import { YouTubePlayer } from "@/components/ui/YouTubePlayer";
 import { ShareButton } from "@/components/ui/ShareButton";
@@ -169,7 +166,7 @@ export default function JobDetailClient({ id, initialRequest }: { id: string; in
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex items-center gap-2 text-body text-muted mb-6">
         <MarketLink href="/jobs" className="hover:text-primary">طلبات الخدمات</MarketLink>
-        <AltArrowRight className="h-3.5 w-3.5" />
+        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
         <span className="text-muted-700 font-medium">تفاصيل الطلب</span>
         <ShareButton title={request.title} text={`طلب خدمة على مسكني: ${request.title}`} className="mr-auto w-9 h-9 bg-muted-50 rounded-lg flex items-center justify-center hover:bg-primary/10 transition-colors" />
       </div>
@@ -186,12 +183,12 @@ export default function JobDetailClient({ id, initialRequest }: { id: string; in
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-cream rounded-xl p-3">
-            <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><MapPoint className="h-3.5 w-3.5" /> المدينة</div>
+            <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><AppIcons.mapPoint className="h-3.5 w-3.5" /> المدينة</div>
             <p className="text-body font-bold text-ink">{request.city_name}</p>
           </div>
           {(request.budget_min || request.budget_max) && (
             <div className="bg-cream rounded-xl p-3">
-              <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><Dollar className="h-3.5 w-3.5" /> الميزانية</div>
+              <div className="flex items-center gap-1 text-caption text-muted mb-0.5"><AppIcons.dollar className="h-3.5 w-3.5" /> الميزانية</div>
               <p className="text-body font-bold text-ink">
                 {request.budget_min ? formatPrice(request.budget_min, request.currency) : "—"}{" - "}
                 {request.budget_max ? formatPrice(request.budget_max, request.currency) : "—"}
@@ -216,7 +213,7 @@ export default function JobDetailClient({ id, initialRequest }: { id: string; in
         )}
 
         <div className="flex items-center gap-3 pt-3 border-t border-muted-100 text-caption text-muted">
-          <span className="flex items-center gap-1"><ClockCircle className="h-3.5 w-3.5" /> {formatRelativeTime(request.created_at)}</span>
+          <span className="flex items-center gap-1"><AppIcons.clockCircle className="h-3.5 w-3.5" /> {formatRelativeTime(request.created_at)}</span>
           <span className="mr-auto font-bold text-primary">{request.offers_count} عرض</span>
         </div>
 
@@ -226,7 +223,7 @@ export default function JobDetailClient({ id, initialRequest }: { id: string; in
           )
         ) : (
           <Button className="mt-4" fullWidth variant="primary" onClick={startChat} loading={startingChat}>
-            <ChatRoundDots className="h-4 w-4" /> مراسلة صاحب الطلب
+            <AppIcons.chatRoundDots className="h-4 w-4" /> مراسلة صاحب الطلب
           </Button>
         )}
       </div>
@@ -235,7 +232,7 @@ export default function JobDetailClient({ id, initialRequest }: { id: string; in
       <div className="bg-white rounded-2xl card-shadow p-6 mt-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-bold text-ink flex items-center gap-1.5">
-            <Stars className="h-5 w-5 text-primary" /> مزوّدون مطابقون (ذكاء اصطناعي)
+            <AppIcons.stars className="h-5 w-5 text-primary" /> مزوّدون مطابقون (ذكاء اصطناعي)
           </h2>
           {(!matchesLoaded || matches.length > 0) && (
             <Button variant="outline" size="sm" onClick={fetchMatches} loading={matchesLoading}>
@@ -269,22 +266,22 @@ export default function JobDetailClient({ id, initialRequest }: { id: string; in
       {isOwner ? (
         <div className="bg-white rounded-2xl card-shadow p-6 mt-6">
           <h2 className="font-bold text-ink mb-4 flex items-center gap-1.5">
-            <ChatRound className="h-5 w-5 text-primary" /> العروض المستلمة ({offers.length})
+            <AppIcons.chatRound className="h-5 w-5 text-primary" /> العروض المستلمة ({offers.length})
           </h2>
           {offers.length === 0 ? (
-            <EmptyState icon={asIcon(Settings)} title="لا توجد عروض بعد" message="سيظهر هنا كل مزوّد يقدّم عرضاً على طلبك" />
+            <EmptyState icon={asIcon(AppIcons.settings)} title="لا توجد عروض بعد" message="سيظهر هنا كل مزوّد يقدّم عرضاً على طلبك" />
           ) : (
             <div className="space-y-4">
               {offers.map((offer) => (
                 <div key={offer.id} className="border border-muted-100 rounded-2xl p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
-                      {offer.provider_avatar ? <img src={offer.provider_avatar} className="w-full h-full object-cover" alt="" /> : <User className="h-4 w-4 text-primary" />}
+                      {offer.provider_avatar ? <img src={offer.provider_avatar} className="w-full h-full object-cover" alt="" /> : <AppIcons.user className="h-4 w-4 text-primary" />}
                     </div>
                     <div>
                       <p className="font-semibold text-body text-ink flex items-center gap-1">
                         {offer.provider_name}
-                        {offer.provider_verified && <CheckCircle className="h-3.5 w-3.5 text-primary" />}
+                        {offer.provider_verified && <AppIcons.checkCircle className="h-3.5 w-3.5 text-primary" />}
                       </p>
                       <p className="text-caption text-muted">{formatRelativeTime(offer.created_at)}</p>
                     </div>
@@ -294,7 +291,7 @@ export default function JobDetailClient({ id, initialRequest }: { id: string; in
                   {offer.price && <p className="text-body font-bold text-gold mb-2">السعر المقترح: {formatPrice(offer.price, offer.currency)}</p>}
                   {offer.offerer_phone && (
                     <a href={`tel:${offer.offerer_phone}`} className="inline-flex items-center gap-1 text-body text-primary font-semibold" dir="ltr">
-                      <Phone className="h-3.5 w-3.5" /> {offer.offerer_phone}
+                      <AppIcons.phone className="h-3.5 w-3.5" /> {offer.offerer_phone}
                     </a>
                   )}
                   {request.is_active && !offer.is_accepted && (
@@ -336,7 +333,7 @@ export default function JobDetailClient({ id, initialRequest }: { id: string; in
                 </div>
               </div>
               <Button onClick={submitOffer} loading={submitting} fullWidth>
-                <Settings className="h-4 w-4" /> إرسال العرض
+                <AppIcons.settings className="h-4 w-4" /> إرسال العرض
               </Button>
             </div>
           )}

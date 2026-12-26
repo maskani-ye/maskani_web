@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Stars } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 /**
  * زرّ «مساعد مسكني» العائم — المدخل الأقصر إلى البحث بالكلام من أيّ صفحة.
@@ -20,9 +20,9 @@ export function FloatingAssistant() {
       href="/assistant"
       aria-label="مساعد مسكني — ابحث بكلامك"
       title="مساعد مسكني"
-      className="pointer-events-auto flex items-center gap-2 rounded-full bg-ink text-white shadow-lg shadow-ink/30 px-4 h-12 hover:bg-ink/90 transition-colors"
+      className="pointer-events-auto inline-flex h-12 items-center gap-2 rounded-full bg-primary px-4 text-onPrimary shadow-float transition-colors hover:bg-primaryLight"
     >
-      <Stars className="h-5 w-5 text-gold" />
+      <AppIcons.stars className="h-5 w-5 text-gold" />
       <span className="text-body font-semibold">اسأل المساعد</span>
     </Link>
   );

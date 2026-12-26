@@ -6,7 +6,7 @@
 
 import { Card } from "./Card";
 import { cn } from "@/lib/utils";
-import { AltArrowUp, AltArrowDown } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { ComponentType, ReactNode } from "react";
 
 interface SolarIconProps {
@@ -40,7 +40,7 @@ export function StatCard({ label, value, icon: Icon, trend, sub, className }: St
                 up ? "text-success-600" : "text-danger-600"
               )}
             >
-              {up ? <AltArrowUp className="h-3.5 w-3.5" /> : <AltArrowDown className="h-3.5 w-3.5" />}
+              {up ? <AppIcons.altArrowUp className="h-3.5 w-3.5" /> : <AppIcons.altArrowDown className="h-3.5 w-3.5" />}
               {trend.value}
             </span>
           )}

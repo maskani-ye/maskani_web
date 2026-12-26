@@ -7,7 +7,7 @@
 // بلطف عبر toast. الأعمدة تُحسب من AnalyserNode.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Microphone, Plain, TrashBinMinimalistic } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import { formatClock } from "@/lib/chatAttachments";
 
@@ -172,7 +172,7 @@ export function VoiceRecorder({ onSend, onRecordingChange, disabled }: VoiceReco
         aria-label="تسجيل رسالة صوتية"
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-primary transition-colors hover:bg-primary-50 disabled:opacity-50"
       >
-        <Microphone className="h-5 w-5" />
+        <AppIcons.microphone className="h-5 w-5" />
       </button>
     );
   }
@@ -185,7 +185,7 @@ export function VoiceRecorder({ onSend, onRecordingChange, disabled }: VoiceReco
         aria-label="إلغاء التسجيل"
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-danger-600 hover:bg-danger-50"
       >
-        <TrashBinMinimalistic className="h-5 w-5" />
+        <AppIcons.trashBinMinimalistic className="h-5 w-5" />
       </button>
       <span className="shrink-0 text-caption font-medium tabular-nums text-primary">{formatClock(elapsed / 1000)}</span>
       <div className="flex h-8 flex-1 items-center gap-[2px] overflow-hidden">
@@ -203,7 +203,7 @@ export function VoiceRecorder({ onSend, onRecordingChange, disabled }: VoiceReco
         aria-label="إرسال التسجيل"
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary-600"
       >
-        <Plain className="h-4 w-4" />
+        <AppIcons.plain className="h-4 w-4" />
       </button>
     </div>
   );

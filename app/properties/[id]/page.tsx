@@ -51,15 +51,34 @@ async function getProperty(id: string): Promise<Property | "NOT_FOUND" | null> {
   }
 }
 
+const NEARBY = 4;
+
+/** ما يشبهه في المدينة، وإن قلّ عن صفٍّ كامل أُكمل بأحدث ما فيها. */
+async function getNearby(p: Property): Promise<Property[]> {
+  const list = async (path: string): Promise<Property[]> => {
+    try {
+      const res = await fetch(`${API}${path}`, { next: { revalidate: 600 } });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : data.results ?? [];
+    } catch {
+      return [];
+    }
+  };
+  const [similar, city] = await Promise.all([list(`/properties/${p.id}/similar/`), list(`/properties/?city=${p.city}&limit=${NEARBY + 4}&offset=0`)]);
+  return [...similar, ...city.filter((c) => c.id !== p.id && !similar.some((x) => x.id === c.id))];
+}
+
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const property = await getProperty(id);
   if (property === "NOT_FOUND") notFound(); // 404 حقيقي (عقار محذوف/غير موجود)
-  // بعد notFound()، النوع هنا Property | null — خطأ شبكة عابر يمرّر null وتتكفّل
+  // بعد notFound()، النوع هنا Property | null: خطأ شبكة عابر يمرّر null وتتكفّل
   // الجزيرة بإعادة المحاولة عميلًا.
-  // الإعلان يُجلب في الخادم ويُمرَّر عقدةً جاهزة — الجزيرة عميلٌ لا يجلب بنفسه.
+  const nearby = property ? await getNearby(property) : [];
+  // الإعلان يُجلب في الخادم ويُمرَّر عقدةً جاهزة: الجزيرة عميلٌ لا يجلب بنفسه.
   const campaign = property ? (
-    <CampaignSlot placement="property_detail" city={property.city} topic={[property.title]} />
+    <CampaignSlot key="campaign" placement="property_detail" city={property.city} topic={[property.title]} />
   ) : null;
-  return <PropertyDetailClient id={id} initialProperty={property} campaign={campaign} />;
+  return <PropertyDetailClient id={id} initialProperty={property} nearby={nearby} campaign={campaign} />;
 }

@@ -6,12 +6,6 @@
    في app/layout.tsx (لا تكرّره هنا). القواعد أدناه تخصّ عناصر تُرسم خارج
    شجرة React (Leaflet) فلا يصلها متغيّر الخطّ. */
 
-:root {
-  --primary: #171539; /* كحليّ‑بنفسجيّ — اللون السائد في البوّابة (مقاس) */
-  --gold: #FFC107; /* أكسنت كهرماني */
-  --cream: #F6F6FB;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -19,13 +13,8 @@
 html {
   direction: rtl;
 
-  /* ⚠️ **الناف بار اللاصق كان يبتلع العنوان المقفوز إليه.**
-     شريط التنقّل `sticky top-0` بارتفاع 65 بكسلاً (مقيسٌ على الجوّال وسطح
-     المكتب معاً)، فأيّ قفزةٍ إلى مِرساة — رابط `#قسم`، أو `scrollIntoView`
-     بعد فتح نتيجة — تضع العنوان **تحته** فيصل الزائر ولا يرى ما جاء لأجله.
-     `scroll-padding-top` يُزيح مقصد التمرير كلّه بارتفاع الشريط وزيادة
-     تنفّس، فيُصلح كل مِرساة في الموقع دفعةً واحدة بدل تعقّبها واحدةً واحدة. */
-  scroll-padding-top: 5.25rem;
+  /* مسافة تنفّس فوق كل مِرساة يُقفَز إليها. */
+  scroll-padding-top: 1.5rem;
   /* والقفزة تصير انتقالاً مرئياً: الوثبة المفاجئة تُفقد الزائر موضعه. */
   scroll-behavior: smooth;
   /* ⚠️ **`overflow-x: hidden` على الجسم وحده حيلةٌ تفشل حيث يهمّ.**
@@ -45,9 +34,7 @@ html {
 }
 
 body {
-  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  background-color: var(--cream);
-  color: #050536;
+  font-family: theme("fontFamily.arabic");
   min-height: 100vh;
   /* حماية من التمرير الأفقي — على `html` **و**الجسم معاً (انظر أعلاه). */
   overflow-x: clip;
@@ -55,15 +42,15 @@ body {
 
 /* ─── Scrollbar ─────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #17153940; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #171539; }
+::-webkit-scrollbar-track { background: rgb(var(--background)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--primary) / 0.25); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--primary)); }
 
 /* ─── Selection ──────────────────────────────────────────────────── */
-::selection { background-color: #17153920; }
+::selection { background-color: rgb(var(--primary) / 0.13); }
 
 /* ─── Focus outline ─────────────────────────────────────────────── */
-:focus-visible { outline: 2px solid #403B9B; outline-offset: 2px; }
+:focus-visible { outline: 2px solid rgb(var(--primary-400)); outline-offset: 2px; }
 
 /* ─── Utilities ──────────────────────────────────────────────────── */
 @layer utilities {
@@ -71,103 +58,125 @@ body {
   .scrollbar-none::-webkit-scrollbar { display: none; }
   .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
   .glass {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgb(var(--surface) / 0.85);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
-  /* ⚠️ مصدرٌ واحد للارتفاع: هذه الأدوات تُكرّر `shadow-e2` في Tailwind، وكان
-     الاثنان يختلفان في اللون (بنفسجي هنا وأخضر ميّت هناك) فتتجاور بطاقات
-     بظلال مختلفة الحرارة. الآن كلاهما يقرأ القيمة نفسها — أبقيناها لأن 52
-     ملفاً يستعملها، وحذفها تغييرٌ واسع بلا مكسب. */
-  .card-shadow {
-    box-shadow:
-      0 2px 4px rgba(5, 5, 54, 0.04),
-      0 4px 12px rgba(23, 21, 57, 0.08);
-  }
-  .card-shadow-hover {
-    box-shadow:
-      0 4px 8px rgba(5, 5, 54, 0.05),
-      0 12px 24px rgba(23, 21, 57, 0.1);
-  }
+  /* الظلّ من AppShadows وحده (lib/core/themes/app_shadows.ts). */
+  .card-shadow { box-shadow: var(--sh-card); }
+  .card-shadow-hover { box-shadow: var(--sh-float); }
 }
 
-/* ─── Leaflet Map (ألوان مسكني + RTL) ────────────────────────────── */
-.maskani-map { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
-.leaflet-container { font-family: inherit; background: #e8eef0; }
+/* ─── خريطة الترويسة: السوق البارز يقع يسار العنوان مهما اتّسعت الشاشة ─── */
+.sea-map { width: 2800px; left: calc(50% - 1400px); }
+.sea-open { left: calc(50% - 2060px); }
+@media (max-width: 1440px) { .sea-map:not(.sea-open) { left: -680px; } }
+@media (max-width: 1100px) { .sea-map { left: -760px; } }
+@media (max-width: 767px) { .sea-map { left: -1150px; } }
 
-/* أيقونة العلامة المخصّصة — بلا خلفية */
-.maskani-marker { background: transparent; border: none; }
-.maskani-marker svg { filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
+/* ─── عمود مقارنة: طوله قيمته ─── */
+.bar { display: block; width: 100%; height: 12px; appearance: none; border: 0; border-radius: 12px; overflow: hidden; background: rgb(var(--background)); color: rgb(var(--primary)); }
+.bar::-webkit-progress-bar { background: rgb(var(--background)); border-radius: 12px; }
+.bar::-webkit-progress-value { background: currentColor; border-radius: 12px; }
+.bar::-moz-progress-bar { background: currentColor; border-radius: 12px; }
+.bar-lg { height: 16px; }
+.bar-gold { color: rgb(var(--gold)); }
 
-/* تجمّعات العلامات بلون العلامة التجارية */
-.marker-cluster-small,
-.marker-cluster-medium,
-.marker-cluster-large { background-color: rgba(23, 21, 57, 0.25); }
-.marker-cluster-small div,
-.marker-cluster-medium div,
-.marker-cluster-large div {
-  background-color: #171539;
-  color: #fff;
-  font-weight: 700;
-  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+/* ─── الخريطة البارزة: دولة على البحر ومدينة ترتفع منها ─── */
+.relief { --z: 1; position: relative; height: 480px; overflow: hidden; border-radius: 28px; background: theme("backgroundImage.seaGradient"); }
+.relief-at { position: absolute; left: 50%; top: 250px; width: 0; height: 0; transform: scale(var(--z)); }
+.relief-at > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.relief-move, .relief-rise > g { transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.25, 1); }
+.relief-plates { fill: rgb(var(--surface)); stroke: rgb(var(--landLine)); stroke-width: 1.2; stroke-linejoin: round; transition: fill 0.2s; }
+.relief-pick { cursor: pointer; }
+.relief-pick:hover { fill: rgb(var(--primary-100)); }
+.relief-rise { filter: drop-shadow(0 22px 16px rgb(var(--primary) / 0.36)); animation: relief-up 0.5s ease-out; }
+.relief-names { display: none; font-size: calc(15px / var(--z)); font-weight: 600; text-anchor: middle; pointer-events: none; fill: rgb(var(--textSecondary)); }
+.relief-around { font-weight: 500; fill: rgb(var(--primaryLight)); }
+.relief-pin { position: absolute; transform: scale(calc(1 / var(--z))); transform-origin: 0 0; }
+.relief-pin i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: rgb(var(--gold)); border: 4px solid rgb(var(--primary)); box-shadow: 0 0 0 7px rgb(var(--gold) / 0.28); }
+.relief-pin b { position: absolute; bottom: 22px; left: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; white-space: nowrap; background: rgb(var(--surface)); color: rgb(var(--textPrimary)); font-size: 1rem; font-weight: 700; box-shadow: var(--sh-float); }
+.relief-pin b::after { content: ""; position: absolute; bottom: -5px; left: 50%; width: 12px; height: 12px; margin-left: -6px; background: rgb(var(--surface)); transform: rotate(45deg); }
+.relief-pin small { font-size: 0.8125rem; font-weight: 600; color: rgb(var(--primaryLight)); }
+@keyframes relief-up { from { transform: translateY(14px); opacity: 0; } }
+@media (min-width: 1440px) { .relief-xl { display: inline; } }
+@media (min-width: 1021px) and (max-width: 1439px) { .relief-l { display: inline; } }
+@media (min-width: 600px) and (max-width: 1020px) { .relief-m { display: inline; } }
+@media (max-width: 599px) { .relief-s { display: inline; } }
+@media (max-width: 1020px) { .relief { --z: 0.8; height: 340px; } .relief-at { top: 180px; } }
+@media (max-width: 599px) { .relief { --z: 0.6; height: 280px; border-radius: 24px; } .relief-at { top: 150px; } }
+@media (prefers-reduced-motion: reduce) { .relief-move, .relief-rise > g { transition: none; } .relief-rise { animation: none; } }
+
+/* ─── بوّابة الأسواق: خريطة بمقاس ثابت، تكبر مع الشاشات الواسعة وتصغر فوق القائمة على الجوّال ─── */
+.markets { position: relative; height: 900px; overflow: hidden; background: theme("backgroundImage.marketsSea"); }
+.markets-map { position: absolute; top: 0; left: calc(50% - 720px); width: 1440px; height: 900px; }
+.markets-map > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.markets-plate { cursor: pointer; fill: rgb(var(--surface)); stroke: rgb(var(--landLine)); stroke-width: 1.1; filter: drop-shadow(0 2px 1px rgb(var(--primary) / 0.1)); transition: opacity 0.35s; }
+.markets-name { fill: rgb(var(--primary)); font-size: 17px; font-weight: 600; text-anchor: middle; pointer-events: none; transition: opacity 0.3s; }
+.markets-city { fill: rgb(var(--surface)); font-size: 13px; font-weight: 600; }
+.markets-active, .markets-photo { opacity: 0; pointer-events: none; transition: opacity 0.35s, transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.markets-active[data-on] { opacity: 1; transform: translateY(-10px); }
+.markets-slab { fill: rgb(var(--primary)); filter: drop-shadow(0 2px 0 rgb(var(--primaryDark))) drop-shadow(0 4px 0 rgb(var(--primaryDark))) drop-shadow(0 6px 0 rgb(var(--primaryDark))) drop-shadow(0 22px 20px rgb(var(--primary) / 0.34)); }
+.markets-photo { transform: translateY(14px); }
+.markets-photo[data-on] { opacity: 1; transform: none; }
+.markets-photo figure { overflow: hidden; border-radius: 20px; background: rgb(var(--surface)); color: rgb(var(--textPrimary)); box-shadow: 0 18px 44px rgb(var(--primary) / 0.22); }
+.markets-credit { position: absolute; left: 40px; bottom: 14px; }
+@media (min-width: 1700px) { .markets { height: 990px; } .markets-map { top: 45px; transform: scale(1.1); } }
+@media (min-width: 1900px) { .markets { height: 1080px; } .markets-map { top: 90px; transform: scale(1.2); } }
+@media (min-width: 2300px) { .markets { height: 1260px; } .markets-map { top: 180px; transform: scale(1.4); } }
+@media (max-width: 1020px) {
+  .markets { height: auto; padding-bottom: 28px; }
+  .markets-map { left: calc(50% - 284px); top: 64px; transform: scale(0.58); transform-origin: 0 0; }
+  .markets-name { font-size: 27px; } .markets-city { font-size: 21px; } .markets-photo { display: none; }
+  .markets-credit { left: 20px; bottom: 6px; }
 }
+@media (max-width: 599px) { .markets-name-om { display: none; } }
 
-/* نافذة العلامة (popup) */
-.leaflet-popup-content-wrapper { border-radius: 1rem; box-shadow: 0 8px 32px rgba(23,21,57,0.16); }
-.leaflet-popup-content { margin: 0.5rem; }
-
-/* الإسناد + أدوات التحكّم بمحاذاة RTL-aware */
-.leaflet-control-attribution { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; font-size: 10px; direction: ltr; }
-
-/* ─── محتوى مقال المدونة (article-body) ─────────────────────────────── */
-.article-body h2 { font-size: 1.3rem; font-weight: 800; color: #050536; margin: 1.9rem 0 0.6rem; }
-.article-body p { margin: 0.85rem 0; }
-.article-body ul, .article-body ol { margin: 0.85rem 0; padding-inline-start: 1.5rem; }
-.article-body ul { list-style: disc; }
-.article-body ol { list-style: decimal; }
-.article-body li { margin: 0.4rem 0; }
-.article-body a { color: #403B9B; text-decoration: underline; font-weight: 600; }
-.article-body a:hover { color: #171539; }
-.article-body strong { color: #050536; font-weight: 700; }
-
-/* ⚠️ **سهمٌ فوق الدبّوس** — إضافة `@tailwindcss/forms` تضع سهماً في **خلفية**
-   كل `<select>` عند حافته اليمنى. وواجهتنا RTL، فاليمين هو حافة **البداية**
-   حيث نضع أيقونتنا الصريحة (دبّوس المدينة، كرة الدولة…) — فيتراكب سهم الإضافة
-   على الأيقونة ويقرأهما العين شكلاً واحداً مشوّهاً (بدا كعدسة مكبّرة بذيل).
-   ولأن السهم في الخلفية لا في الترميز، لم يكشفه فحص العناصر ولا `elementsFromPoint`
-   ولا إخفاء كل الـ`<svg>` — ظهر فقط حين صُوِّرت المنطقة بعد إخفاء الأيقونات.
-   كل قوائمنا `appearance-none` ولها سهمها الصريح، فخلفية الإضافة زائدة دائماً. */
-select {
-  background-image: none;
+/* ─── اختيار المدينة: السوق بارزاً ملء الشاشة، والقائمة لوحة فوقه ─── */
+.location { position: relative; height: 900px; overflow: hidden; background: theme("backgroundImage.seaGradient"); }
+.location .relief { position: absolute; inset: 0; height: auto; border-radius: 0; background: none; }
+.location .relief-at { left: calc(50% - 226px); top: 490px; }
+.location-panel { position: absolute; top: 96px; right: 40px; width: 412px; }
+.location-list { display: flex; flex-direction: column; gap: 2px; height: 516px; overflow-y: auto; scrollbar-width: thin; }
+@media (min-width: 1700px) { .location { height: 1000px; } .location .relief { --z: 1.15; } .location .relief-at { top: 520px; } .location-list { height: 590px; } }
+@media (min-width: 2300px) { .location { height: 1260px; } .location .relief { --z: 1.5; } .location .relief-at { top: 640px; } .location-list { height: 886px; } }
+@media (max-width: 1020px) {
+  .location { height: auto; padding-bottom: 24px; }
+  .location .relief-at { left: 50%; top: 236px; }
+  .location-panel { position: relative; inset: auto; width: 100%; margin-top: 310px; }
+  .location-list { height: auto; overflow: visible; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .location-list > :first-child { grid-column: 1 / -1; }
 }
+@media (max-width: 700px) { .location .relief { --z: 0.56; } .location-panel { margin-top: 280px; } .location-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .markets-active, .markets-photo, .markets-plate, .markets-name { transition: none; } }
 
-/* علامة السعر على الخريطة — قرصٌ داكن يُقرأ فوق أي بلاطة، بذيلٍ صغير يشير
-   إلى الموقع. الحجم من المحتوى فيتّسع للسعر مهما طال. */
-.maskani-price-marker {
-  width: auto !important;
-  height: auto !important;
+/* ─── الخريطة الحيّة: دبابيس الأسعار وأدواتها ─── */
+.live-map .maplibregl-map, .live-map { font-family: theme("fontFamily.arabic"); }
+.map-price {
+  direction: rtl; min-height: 40px; padding: 0 13px; border-radius: 14px; white-space: nowrap; cursor: pointer;
+  background: rgb(var(--surface)); color: rgb(var(--textPrimary)); font-size: 0.8125rem; font-weight: 700; box-shadow: var(--sh-float);
 }
-.maskani-price-marker span {
-  display: inline-block;
-  transform: translate(-50%, -100%);
-  background: #171539;
-  color: #fff;
-  font-weight: 700;
-  font-size: 12px;
-  line-height: 1;
-  padding: 6px 10px;
-  border-radius: 9999px;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(5, 5, 54, 0.35);
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+.map-price::after {
+  content: ""; position: absolute; z-index: -1; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px;
+  background: inherit; border-radius: 0 0 3px; transform: rotate(45deg);
 }
-.maskani-price-marker:hover span { background: #403B9B; }
+.map-price:hover, .map-price:focus-visible, .map-price[data-active] { background: rgb(var(--primary)); color: rgb(var(--onPrimary)); z-index: 2; }
+.live-map .maplibregl-ctrl-group { border-radius: 14px; overflow: hidden; box-shadow: var(--sh-float); background: rgb(var(--surface)); }
+.live-map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+.live-map .maplibregl-ctrl-attrib { font-size: 0.6875rem; background: rgb(var(--surface) / 0.85); }
+
 
 /* أنماط النصّ القانونيّ — كانت مكرّرة داخل <style> في صفحتَي الشروط
    والخصوصية. مكانها هنا: تُعرَّف مرّة وتُستعمل في أي صفحة قانونية قادمة. */
-.legal-body h2 { color: #171539; font-weight: 700; font-size: 1.25rem; margin: 1.5rem 0 0.5rem; }
-.legal-body h3 { color: #050536; font-weight: 700; margin: 1rem 0 0.35rem; }
+.legal-body h2 { color: rgb(var(--primary)); font-weight: 700; font-size: 1.25rem; margin: 1.5rem 0 0.5rem; }
+.legal-body h3 { color: rgb(var(--textPrimary)); font-weight: 700; margin: 1rem 0 0.35rem; }
 .legal-body p { margin: 0.5rem 0; }
-.legal-body a { color: #403B9B; text-decoration: underline; font-weight: 600; }
+.legal-body a { color: rgb(var(--primary-400)); text-decoration: underline; font-weight: 600; }
 .legal-body ul { list-style: disc; padding-inline-start: 1.25rem; }
 .legal-body li { margin: 0.25rem 0; }
+
+/* الورقة تصعد فوق أسفل الخريطة، فتُرفع حقوق البيانات فوقها. */
+.map-under-sheet .maplibregl-ctrl-bottom-left, .map-under-sheet .maplibregl-ctrl-bottom-right { bottom: 1.75rem; }
+.city-live .map-note { bottom: auto; top: 1rem; inset-inline-start: auto; inset-inline-end: 1rem; }
+.map-under-sheet .map-note { bottom: 2.6rem; inset-inline-start: auto; inset-inline-end: 3rem; }
+@media (max-width: 1100px) { .city-live .map-note { top: auto; bottom: 1rem; } .map-note { bottom: auto; top: 1rem; } .map-under-sheet .map-note { bottom: auto; top: 15.75rem; inset-inline-end: 1rem; } }

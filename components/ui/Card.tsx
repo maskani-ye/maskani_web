@@ -13,8 +13,8 @@ export function Card({ children, className, hover, onClick }: CardProps) {
     <div
       onClick={onClick}
       className={cn(
-        "bg-white rounded-2xl card-shadow p-5",
-        hover && "hover:card-shadow-hover transition-shadow duration-200 cursor-pointer",
+        "rounded-2xl border border-divider bg-surface p-5",
+        hover && "cursor-pointer transition-shadow duration-200 hover:shadow-float",
         className
       )}
     >

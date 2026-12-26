@@ -7,7 +7,7 @@ import {
   Metric, MetricGrid, Note, Panel, StatePill, Table, formatNumber, timeAgo,
 } from "@/components/admin/service-metrics";
 import { Badge } from "@/components/ui/Badge";
-import { Global } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 interface Domain {
   domain: string; expires: string; days_left: number | null;
@@ -25,7 +25,7 @@ function isAuto(v: Domain["auto_renew"]): boolean {
 
 export default function PorkbunPage() {
   return (
-    <ServiceShell<Pb> serviceKey="porkbun" icon={Global}>
+    <ServiceShell<Pb> serviceKey="porkbun" icon={AppIcons.global}>
       {(d) => (
         <>
           <MetricGrid>

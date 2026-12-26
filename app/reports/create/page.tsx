@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { PhoneField } from "@/components/ui/PhoneField";
 import { Select } from "@/components/ui/Select";
-import { ShieldWarning, CloudUpload, CloseCircle } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthGate } from "@/context/AuthGate";
@@ -71,7 +71,7 @@ export default function CreateFraudReportPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
       <div className="mb-6">
-        <PageHeader icon={<ShieldWarning />} title="رفع بلاغ احتيال"
+        <PageHeader icon={<AppIcons.shieldWarning />} title="رفع بلاغ احتيال"
           subtitle="ساعد الآخرين على تجنّب الاحتيال العقاري" />
       </div>
 
@@ -102,7 +102,7 @@ export default function CreateFraudReportPage() {
         <div>
           <label className="text-body font-semibold text-muted-700 mb-1.5 block">أدلة وصور (حتى 5 صور)</label>
           <label className="flex items-center justify-center gap-2 h-24 border-2 border-dashed border-muted-200 rounded-xl cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors">
-            <CloudUpload className="h-5 w-5 text-muted" />
+            <AppIcons.cloudUpload className="h-5 w-5 text-muted" />
             <span className="text-body text-muted">اضغط لرفع الصور</span>
             <input type="file" multiple accept="image/*" onChange={handleImages} className="hidden" />
           </label>
@@ -112,7 +112,7 @@ export default function CreateFraudReportPage() {
                 <div key={i} className="relative w-16 h-14 rounded-xl overflow-hidden">
                   <img src={URL.createObjectURL(img)} alt="" className="w-full h-full object-cover" />
                   <button type="button" onClick={() => setImages((p) => p.filter((_, j) => j !== i))} className="absolute top-0.5 right-0.5 w-5 h-5 bg-danger-500 rounded-full flex items-center justify-center">
-                    <CloseCircle className="h-3 w-3 text-white" />
+                    <AppIcons.closeCircle className="h-3 w-3 text-white" />
                   </button>
                 </div>
               ))}
@@ -121,7 +121,7 @@ export default function CreateFraudReportPage() {
         </div>
 
         <Button type="submit" fullWidth loading={loading} size="lg" variant="danger">
-          <ShieldWarning className="h-4 w-4" />
+          <AppIcons.shieldWarning className="h-4 w-4" />
           نشر البلاغ
         </Button>
       </form>

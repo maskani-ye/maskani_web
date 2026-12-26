@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
-import { CheckCircle, CloseCircle, DocumentAdd, Upload } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // استيراد جماعيّ لعقارات المكاتب.
 //
@@ -129,7 +129,7 @@ export default function BulkImportPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <PageHeader
-        icon={<DocumentAdd />}
+        icon={<AppIcons.documentAdd />}
         title="استيراد عقارات جماعي"
         subtitle="جدول واحد من المكتب العقاري بدل عشرين تسجيلاً"
       />
@@ -137,7 +137,7 @@ export default function BulkImportPage() {
       <Card className="p-6">
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <label className="inline-flex items-center gap-2 rounded-xl border border-muted-200 px-3.5 py-2 text-body font-semibold text-muted-700 cursor-pointer hover:border-primary">
-            <Upload className="h-4 w-4" /> اختر ملف CSV
+            <AppIcons.upload className="h-4 w-4" /> اختر ملف CSV
             <input type="file" accept=".csv,.txt,text/csv" onChange={onFile} className="hidden" />
           </label>
           <button
@@ -230,8 +230,8 @@ export default function BulkImportPage() {
               <div key={r.row} className="flex items-start gap-3 py-2.5">
                 <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                   r.ok ? "bg-success-50 text-success-600" : "bg-danger-50 text-danger-600"}`}>
-                  {r.ok ? <CheckCircle weight="Bold" className="h-4 w-4" />
-                        : <CloseCircle weight="Bold" className="h-4 w-4" />}
+                  {r.ok ? <AppIcons.checkCircle weight="Bold" className="h-4 w-4" />
+                        : <AppIcons.closeCircle weight="Bold" className="h-4 w-4" />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-body font-semibold text-ink truncate">

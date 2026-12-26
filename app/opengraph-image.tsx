@@ -1,15 +1,10 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { AppBrand } from "@/lib/core/themes/app_brand";
 
 /**
  * صورة المشاركة — تُولَّد من الكود لا من ملفٍّ مرسوم.
- *
- * ⚠️ **الصورة الثابتة انفصلت عن العلامة مرّتين ولم يُلاحَظ.** `public/og.webp`
- * رُسمت في أغسطس فبقيت بالبنفسجيّ القديم بعد توحيد اللون، **وبقيت تقول «المنصّة
- * العقارية الاجتماعية في اليمن»** بعد أن صارت المنصّة ستّة أسواق. وهي أوّل ما
- * يراه من تصله رابطٌ في واتساب أو تويتر — أكثر سطحٍ ظهوراً وأقلّه مراجعةً،
- * لأنّها **صورة**: لا `grep` يقرأ نصّها ولا حارس يقيس لونها.
  *
  * توليدها من الكود يربطها بالثيم: يتغيّر اللون في مكانٍ واحد فتتبعه.
  */
@@ -17,9 +12,6 @@ export const alt = "مسكني — منصّة عقارية في ستّة أسو�
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const INK = "#050536";
-const PRIMARY = "#171539";
-const GOLD = "#FFC107";
 
 /**
  * سطرٌ عربيّ في `satori`.
@@ -45,7 +37,7 @@ export default async function Image() {
   const [bold, regular, logo] = await Promise.all([
     readFile(join(dir, "Plex-Bold.ttf")),
     readFile(join(dir, "Plex-Regular.ttf")),
-    readFile(join(process.cwd(), "public", "brand", "logo-white.png")),
+    readFile(join(process.cwd(), "public", "brand", "logo-on-dark.png")),
   ]);
 
   return new ImageResponse(
@@ -54,20 +46,17 @@ export default async function Image() {
         style={{
           width: "100%", height: "100%", display: "flex", flexDirection: "column",
           alignItems: "center", justifyContent: "center",
-          background: `linear-gradient(135deg, ${PRIMARY} 0%, ${INK} 100%)`,
+          background: AppBrand.heroGradient,
           fontFamily: "Plex", position: "relative", direction: "rtl",
         }}
       >
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 10, background: GOLD }} />
-        {/* الشعار كما صُمّم — صورةٌ واحدة بالرمز والاسم والعبارة.
-            ⚠️ كان هنا مسار SVG مرسوم يدوياً يحاكي الشعار القديم؛ محاكاةٌ
-            تنفصل عن الأصل عند أوّل تغيير. صار يُقرأ من ملفّ العلامة نفسه
-            فيتبعه أيّ تحديثٍ لاحق بلا لمس هذا الملفّ. */}
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 10, background: AppBrand.gold }} />
+        {/* الشعار من ملف العلامة نفسه لا مرسومًا هنا، فيتبع أي تحديث. */}
         <img src={`data:image/png;base64,${logo.toString("base64")}`}
-             width={560} height={560}
-             style={{ width: 560, height: 560, objectFit: "contain", marginBottom: 8 }} />
+             width={720} height={270}
+             style={{ width: 720, height: 270, objectFit: "contain", marginBottom: 8 }} />
         <Rtl text="بيع · إيجار · خدمات · طلبات"
-             style={{ fontSize: 30, color: GOLD, marginTop: 26 }} />
+             style={{ fontSize: 30, color: AppBrand.gold, marginTop: 26 }} />
       </div>
     ),
     {

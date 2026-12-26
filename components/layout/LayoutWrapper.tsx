@@ -2,9 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { Navbar } from "./Navbar";
-import { BottomNav } from "./BottomNav";
+import { SeaBand } from "./SeaBand";
 import { Footer } from "./Footer";
-import { FloatingActions } from "./FloatingActions";
 import { GoogleOneTap } from "@/components/auth/GoogleOneTap";
 import { LocationGate } from "@/components/city/LocationGate";
 import { ProfileCompletionBanner } from "@/components/account/ProfileCompletionBanner";
@@ -12,6 +11,7 @@ import { CampaignSlot } from "@/components/campaigns/CampaignSlot";
 import { CampaignSpotlight } from "@/components/campaigns/CampaignSpotlight";
 import { splitMarket } from "@/lib/markets";
 import { useCountry } from "@/context/CountryContext";
+import { cn } from "@/lib/utils";
 
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -34,33 +34,33 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
 
   if (isBare) return <>{children}</>;
 
+  // `/ye` يُصيَّر على الخادم من `/market/ye` (إعادة كتابة) — والنمط يقبل الاثنين.
+  // الرئيسية وبوّابة الموقع تفرشان خريطتهما خلف الترويسة، فلا بحر عامّ فوقها.
+  const isMarketHome = /^\/(market\/)?[a-z]{2}$/i.test(pathname);
+  const isLocation = pathname === "/location";
+  const ownBackdrop = isMarketHome || isLocation;
+
   return (
-    <div className={`flex flex-col min-h-screen ${isChatConversation ? "" : "pb-16 lg:pb-0"}`}>
+    <div className="relative flex min-h-screen flex-col">
       {/* نافذة Google One Tap تلقائياً للزوّار غير المسجّلين */}
       <GoogleOneTap />
-      {/* بلا مدينة على شاشة تعتمد على السوق → تحويل إلى `/location` ثم عودة.
-          حلّ محلّ المودال الذي كان يحجب الرئيسية بلا شرح ويُضيّع السياق: من
-          يصل من جوجل إلى /properties يعود إليها لا إلى الرئيسية. */}
+      {/* بلا مدينة على شاشة تعتمد على السوق → تحويل إلى `/location` ثم عودة:
+          من يصل من جوجل إلى /properties يعود إليها لا إلى الرئيسية. */}
       <LocationGate />
-      <Navbar />
+      {!ownBackdrop && <SeaBand />}
+      {!isLocation && <Navbar floating={isMarketHome} />}
       {/* ترغيب لطيف (لا إجبار) لإكمال الهاتف/المدينة للمستخدم المسجّل غير المكتمل */}
       <ProfileCompletionBanner />
-      <main className="flex-1">{children}</main>
+      <main className="relative flex flex-1 flex-col">{children}</main>
       {/* إعلان «كل الصفحات» — فوق التذييل، لا في المحادثة ولا في بوّابة الموقع. */}
-      {!isChatConversation && pathname !== "/location" && (
-        <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 pb-8">
-          <CampaignSlot placement="site_wide" siteWide country={splitMarket(pathname).market ?? country?.code} />
-        </div>
+      {!isChatConversation && !isLocation && (
+        <CampaignSlot placement="site_wide" siteWide country={splitMarket(pathname).market ?? country?.code} shell />
       )}
       {/* النافذة المنبثقة — لا فوق محادثة ولا فوق بوّابة الموقع */}
-      {!isChatConversation && pathname !== "/location" && (
+      {!isChatConversation && !isLocation && (
         <CampaignSpotlight pathname={pathname} country={splitMarket(pathname).market ?? country?.code} />
       )}
-      {!isAssistant && <Footer />}
-      {/* الزرّان العائمان (المساعد + المساعدة) مكدّسان في طرف واحد */}
-      <FloatingActions />
-      {/* شريط تنقّل سفلي app-like — جوّال فقط (يُخفى في المحادثة المفتوحة) */}
-      {!isChatConversation && <BottomNav />}
+      {!isChatConversation && !isLocation && <Footer />}
     </div>
   );
 }

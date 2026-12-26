@@ -13,7 +13,7 @@ import { FloatingAssistant } from "./FloatingAssistant";
  */
 export function FloatingActions() {
   return (
-    <div className="fixed z-40 bottom-20 md:bottom-6 left-4 md:left-6 flex flex-col items-end gap-3 pointer-events-none">
+    <div className="fixed bottom-20 end-4 z-40 flex flex-col items-end gap-2.5 xl:bottom-6 xl:end-6 pointer-events-none">
       <FloatingHelp />
       <FloatingAssistant />
     </div>

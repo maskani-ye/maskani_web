@@ -16,6 +16,9 @@ export interface MapProperty {
   main_image: string | null;
 }
 
+/** نقطة على الخريطة: نوعها كائنٌ من القوائم أو معرّفٌ من نقاط الخريطة. */
+export type MapPoint = Omit<MapProperty, "property_type"> & { property_type: unknown };
+
 export interface MapResponse {
   count: number;
   truncated: boolean;
@@ -25,6 +28,10 @@ export interface MapResponse {
 /** المركز الافتراضي — صنعاء، اليمن */
 export const YEMEN_CENTER: [number, number] = [15.3694, 44.191];
 export const DEFAULT_ZOOM = 12;
+/** تقريب الشوارع والمعالم: خريطة الرئيسية وصفحات المدينة */
+export const STREET_ZOOM = 16.2;
+/** البيوت حول عقار واحد */
+export const HOUSE_ZOOM = 17.4;
 
 /** مراكز المدن اليمنية الرئيسية (مفاتيح عربية + إنجليزية) */
 export const CITY_COORDS: Record<string, [number, number]> = {

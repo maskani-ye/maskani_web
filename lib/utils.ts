@@ -2,6 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import { formatDistanceToNow, format } from "date-fns";
 import { ar } from "date-fns/locale";
+import { AppTypography } from "@/lib/core/themes/app_typography";
 
 /**
  * ⚠️ **`twMerge` كان يبتلع لون النصّ.**
@@ -19,17 +20,8 @@ import { ar } from "date-fns/locale";
  * فالمقاسات تُعرَّف هنا صراحةً لتُصنَّف `font-size` لا `text-color`.
  */
 const twMergeWithScale = extendTailwindMerge({
-  extend: {
-    classGroups: {
-      "font-size": [{
-        text: [
-          "hero", "display", "h1", "h2", "h3",
-          "body-lg", "body", "caption", "micro",
-          "price", "price-sm",
-        ],
-      }],
-    },
-  },
+  // من الثيم نفسه: كل دور يُضاف هناك يُعرَّف هنا، فلا يُحسب لوناً ويُسقَط.
+  extend: { classGroups: { "font-size": [{ text: Object.keys(AppTypography.fontSize) }] } },
 });
 
 export function cn(...inputs: ClassValue[]) {
@@ -79,16 +71,16 @@ export const DEFAULT_CURRENCY = "YER";
 export const PRICE_ON_REQUEST = "السعر عند التواصل";
 
 /**
- * تنسيق عدد بالأرقام العربية-الهندية — **مصدر واحد** لكل رقم في المنصّة.
+ * تنسيق عدد بالأرقام 1234 — **مصدر واحد** لكل رقم في المنصّة.
  *
  * ⚠️ `toLocaleString("ar")` بلا إقليم يُنتج نتيجتين مختلفتين:
  *   Node (SSR):     (1234).toLocaleString("ar") → "1,234"   أرقام غربية
  *   Chrome (عميل):  (1234).toLocaleString("ar") → "١٬٢٣٤"   أرقام هندية
  * فكل رقم يُرسَم على الخادم ثم يُرطَّب في المتصفّح يختلف بين النسختين — عدم
  * تطابق ترطيب صامت، وأرقام مختلطة على الشاشة الواحدة. والوسم بالإقليم يحسم
- * الأمر في البيئتين.
+ * الأمر في البيئتين، و`nu-latn` يثبّت الأرقام 1234 في كل سوق.
  */
-export const NUMERIC_LOCALE = "ar-EG";
+export const NUMERIC_LOCALE = "ar-EG-u-nu-latn";
 
 export function formatNumber(
   n: number | string | null | undefined,
@@ -99,27 +91,49 @@ export function formatNumber(
   return num.toLocaleString(NUMERIC_LOCALE, options);
 }
 
+/** السعر ووحدته منفصلين — الرقم كبير والوحدة صغيرة بجانبه. `null` حين لا سعر معلن. */
+export function priceParts(
+  price: string | number | null | undefined,
+  currency?: string | null,
+  offerType?: string | null,
+): { amount: string; unit: string } | null {
+  const num = typeof price === "string" ? parseFloat(price) : price;
+  // الصفر والفراغ يعنيان «لم يُذكر» لا «مجّاناً».
+  if (num == null || isNaN(num) || num <= 0) return null;
+  const cur = (currency || DEFAULT_CURRENCY).toUpperCase();
+  const period = { rent_monthly: "شهريًا", rent_yearly: "سنويًا", rent_daily: "يوميًا" }[offerType ?? ""];
+  return {
+    amount: formatNumber(num, { maximumFractionDigits: 0 }),
+    unit: [CURRENCY_SYMBOLS[cur] ?? cur, period].filter(Boolean).join(" "),
+  };
+}
+
+/**
+ * السعر نصّاً واحداً: «100,000 ر.ي».
+ *
+ * ⚠️ الرمز من `CURRENCY_SYMBOLS` لا من `Intl`: الأخير يكتب رمزاً مختلفاً لكل بيئة،
+ * ويطبع «YEA» لاتينياً لأن ريال عدن رمزٌ داخليّ ليس ISO.
+ */
 export function formatPrice(price: string | number | null | undefined, currency?: string | null): string {
   const num = typeof price === "string" ? parseFloat(price) : price;
   if (num == null || isNaN(num)) return PRICE_ON_REQUEST;
-  // عملة غير صالحة/فارغة → افتراضي YER (تفادي: "Currency code is required with currency style").
-  const cur = (currency || "YER").toUpperCase();
-  const localeMap: Record<string, string> = { SAR: "ar-SA", JOD: "ar-JO", EGP: "ar-EG", IQD: "ar-IQ", OMR: "ar-OM", YER: "ar-YE", USD: "en-US" };
-  // ⚠️ YEA (ريال عدن) رمزٌ داخليّ ليس ISO. كان التعليق يفترض أن Intl يرمي عنده فيسقط
-  // إلى `catch` — لكنه يقبل أيّ ثلاثة أحرف ويطبع «YEA» لاتينياً، فظهر كل سعرٍ بريال
-  // عدن «١٬٠٠٠ YEA» (2026-11-21). العملات خارج الخريطة تُصاغ بالرمز صراحةً.
-  if (!localeMap[cur]) return `${formatNumber(num, { maximumFractionDigits: 0 })} ${CURRENCY_SYMBOLS[cur] ?? cur}`;
-  const locale = localeMap[cur];
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: cur,
-      maximumFractionDigits: 0,
-    }).format(num);
-  } catch {
-    // رمز عملة غير معياري (ISO) → صيغة رقمية بسيطة + الرمز.
-    return `${formatNumber(num, { maximumFractionDigits: 0 })} ${CURRENCY_SYMBOLS[cur] ?? cur}`;
-  }
+  const cur = (currency || DEFAULT_CURRENCY).toUpperCase();
+  return `${formatNumber(num, { maximumFractionDigits: 0 })} ${CURRENCY_SYMBOLS[cur] ?? cur}`;
+}
+
+/** سعر قصير لدبّوس الخريطة: «80 ألف» · «14 مليون». */
+export function formatPriceShort(price: string | number | null | undefined): string | null {
+  const num = typeof price === "string" ? parseFloat(price) : price;
+  if (num == null || isNaN(num) || num <= 0) return null;
+  if (num >= 1_000_000) return `${formatNumber(num / 1_000_000, { maximumFractionDigits: 1 })} مليون`;
+  if (num >= 10_000) return `${formatNumber(num / 1000, { maximumFractionDigits: 0 })} ألف`;
+  return formatNumber(num, { maximumFractionDigits: 0 });
+}
+
+/** الميزانية كما تُقال: «60,000 ر.ي»، و«12 مليون ر.ي» حين تكون بالملايين. */
+export function formatBudget(amount: string | number, currency?: string | null): string {
+  const code = (currency || DEFAULT_CURRENCY).toUpperCase();
+  return Number(amount) >= 1_000_000 ? `${formatPriceShort(amount)} ${CURRENCY_SYMBOLS[code] ?? code}` : formatPrice(amount, currency);
 }
 
 export function formatRelativeTime(date: string): string {
@@ -215,3 +229,11 @@ export const roleLabels: Record<string, string> = {
   user: "مستخدم",
   admin: "مشرف",
 };
+
+/** عددٌ ومعدوده بصيغته العربية: [مفرد، مثنّى، جمع 3-10، تمييز 11 فأكثر]. */
+export function countText(n: number, [one, two, few, many]: [string, string, string, string]): string {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  const tail = n % 100;
+  return `${formatNumber(n)} ${tail >= 3 && tail <= 10 ? few : many}`;
+}

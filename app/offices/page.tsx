@@ -4,10 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbList, SITE_URL } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NUMERIC_LOCALE } from "@/lib/utils";
-import {
-  Buildings2, ChartSquare, ShieldCheck, Wallet, Phone,
-  CheckCircle, AltArrowLeft, ClipboardList,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 /**
  * صفحة عرض للمكاتب العقارية والدلّالين — أقصر طريق إلى المخزون.
@@ -56,22 +53,22 @@ const PROOF = [
 
 const VALUE = [
   {
-    Icon: Wallet,
+    Icon: AppIcons.wallet,
     title: "مجّاناً بلا عمولة",
     body: "لا رسوم نشر ولا نسبة من الصفقة. الباحث يصلك على رقمك، والاتفاق بينكما وحدكما.",
   },
   {
-    Icon: ClipboardList,
+    Icon: AppIcons.clipboardList,
     title: "نستورد قائمتك دفعةً واحدة",
     body: "عندك عشرون عقاراً؟ أرسل جدولاً واحداً ونحن ننشرها كلّها — لا تسجيل عشرين مرّة.",
   },
   {
-    Icon: ChartSquare,
+    Icon: AppIcons.chartSquare,
     title: "تعرف أداء كل إعلان",
     body: "كم شاهد إعلانك، وكم حاول الاتصال بك، وأيّ عقار يجذب أكثر — أرقام لا تعطيها لك مجموعة واتساب.",
   },
   {
-    Icon: ShieldCheck,
+    Icon: AppIcons.shieldCheck,
     title: "توثيق يرفع ثقة الباحث",
     body: "مكتبك موثّق على المنصّة، وإشارات الثقة تظهر على كل إعلان — فيفرّقك الباحث عن المجهول.",
   },
@@ -107,7 +104,7 @@ export default async function OfficesPage() {
           />
           <div className="max-w-3xl mt-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/20 px-3.5 py-1.5 text-caption font-bold">
-              <Buildings2 weight="Bold" className="h-4 w-4 text-gold" />
+              <AppIcons.buildings2 weight="Bold" className="h-4 w-4 text-gold" />
               للمكاتب العقارية والدلّالين
             </span>
             <h1 className="text-h1 md:text-display mt-5 text-balance">
@@ -126,7 +123,7 @@ export default async function OfficesPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-body font-bold text-ink hover:bg-white/90 transition-colors"
                 >
-                  <Phone weight="Bold" className="h-5 w-5" />
+                  <AppIcons.phone weight="Bold" className="h-5 w-5" />
                   راسلنا على واتساب
                 </a>
               )}
@@ -135,7 +132,7 @@ export default async function OfficesPage() {
                 className="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/25 px-6 py-3 text-body font-bold text-white hover:bg-white/20 transition-colors"
               >
                 أو انشر عقاراً بنفسك
-                <AltArrowLeft className="h-4 w-4" />
+                <AppIcons.altArrowLeft className="h-4 w-4" />
               </Link>
             </div>
           </div>
@@ -214,7 +211,7 @@ export default async function OfficesPage() {
               "تعديل أو حذف أي إعلان متى شئت",
             ].map((t) => (
               <li key={t} className="flex items-center gap-2 text-body text-white/90">
-                <CheckCircle weight="Bold" className="h-5 w-5 text-gold flex-shrink-0" />
+                <AppIcons.checkCircle weight="Bold" className="h-5 w-5 text-gold flex-shrink-0" />
                 {t}
               </li>
             ))}
@@ -226,7 +223,7 @@ export default async function OfficesPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-body font-bold text-primary mt-8 hover:bg-white/90 transition-colors"
             >
-              <Phone weight="Bold" className="h-5 w-5" />
+              <AppIcons.phone weight="Bold" className="h-5 w-5" />
               ابدأ الآن على واتساب
             </a>
           )}

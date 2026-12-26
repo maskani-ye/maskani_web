@@ -14,10 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { formatBytes, formatNumber, timeAgo } from "@/components/admin/service-metrics";
-import {
-  ServerSquare, Refresh, AltArrowLeft, CheckCircle, CloseCircle, Database, Folder,
-  Shield, Global, CodeSquare, Bell, Smartphone, MagniferBug, DangerTriangle, Wallet,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import type { ComponentType } from "react";
 
@@ -32,9 +29,9 @@ export interface ServiceStatus {
 }
 
 const ICONS: Record<string, ComponentType<{ className?: string }>> = {
-  oracle: Database, aws: ServerSquare, r2: Folder, neon: Database,
-  cloudflare: Shield, porkbun: Global, github: CodeSquare, firebase: Bell,
-  play: Smartphone, gsc: MagniferBug, sentry: DangerTriangle, adsense: Wallet,
+  oracle: AppIcons.database, aws: AppIcons.serverSquare, r2: AppIcons.folder, neon: AppIcons.database,
+  cloudflare: AppIcons.shield, porkbun: AppIcons.global, github: AppIcons.codeSquare, firebase: AppIcons.bell,
+  play: AppIcons.smartphone, gsc: AppIcons.magniferBug, sentry: AppIcons.dangerTriangle, adsense: AppIcons.wallet,
 };
 
 /** الأقسام تعكس دور الخدمة في المنصّة لا اسم مزوّدها. */
@@ -108,7 +105,7 @@ function summarize(s: ServiceStatus): string {
 }
 
 function ServiceCard({ s }: { s: ServiceStatus }) {
-  const Icon = ICONS[s.key] ?? ServerSquare;
+  const Icon = ICONS[s.key] ?? AppIcons.serverSquare;
   return (
     <Link
       href={`/admin/infrastructure/${s.key}`}
@@ -125,16 +122,16 @@ function ServiceCard({ s }: { s: ServiceStatus }) {
         <p className="font-bold text-ink flex items-center gap-2">
           {s.name}
           {s.ok ? (
-            <CheckCircle className="h-4 w-4 text-success-600" />
+            <AppIcons.checkCircle className="h-4 w-4 text-success-600" />
           ) : (
-            <CloseCircle className="h-4 w-4 text-danger-500" />
+            <AppIcons.closeCircle className="h-4 w-4 text-danger-500" />
           )}
           {s.cached && <Badge variant="default">مخزَّن</Badge>}
         </p>
         <p className="text-caption text-muted">{s.role}</p>
         <p className={`text-body mt-1 truncate ${s.ok ? "text-muted-600" : "text-danger-600"}`}>{summarize(s)}</p>
       </div>
-      <AltArrowLeft className="h-4 w-4 text-muted-200 shrink-0 mt-1" />
+      <AppIcons.altArrowLeft className="h-4 w-4 text-muted-200 shrink-0 mt-1" />
     </Link>
   );
 }
@@ -182,12 +179,12 @@ export default function InfrastructurePage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex items-center justify-between gap-3 mb-6">
         <PageHeader
-          icon={<ServerSquare />}
+          icon={<AppIcons.serverSquare />}
           title="الخدمات"
           subtitle={loading ? "جارٍ الفحص…" : `${healthy} من ${services.length} خدمة سليمة`}
         />
         <Button variant="outline" onClick={() => load(true)} loading={refreshing}>
-          <Refresh className="h-4 w-4" /> تحديث
+          <AppIcons.refresh className="h-4 w-4" /> تحديث
         </Button>
       </div>
 

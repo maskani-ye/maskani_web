@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/Badge";
 import { toast } from "sonner";
-import { ChatRoundDots, User as UserIcon } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 const LIMIT = 20;
 const POLL_MS = 15000;
@@ -56,7 +56,7 @@ export default function ChatListPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <PageHeader icon={<ChatRoundDots />} title="المحادثات" subtitle="رسائلك المباشرة" />
+        <PageHeader icon={<AppIcons.chatRoundDots />} title="المحادثات" subtitle="رسائلك المباشرة" />
       </div>
 
       <div className="bg-white rounded-2xl card-shadow overflow-hidden">
@@ -74,7 +74,7 @@ export default function ChatListPage() {
           </div>
         ) : conversations.length === 0 ? (
           <EmptyState
-            icon={asIcon(ChatRoundDots)}
+            icon={asIcon(AppIcons.chatRoundDots)}
             title="لا توجد محادثات"
             message="ابدأ محادثة من صفحة عقار أو ملف مستخدم"
           />
@@ -93,7 +93,7 @@ export default function ChatListPage() {
                       {other?.avatar ? (
                         <img src={other.avatar} alt="" className="w-full h-full object-cover" />
                       ) : (
-                        <UserIcon className="h-6 w-6 text-primary" />
+                        <AppIcons.user className="h-6 w-6 text-primary" />
                       )}
                     </div>
                     {other?.is_online && (

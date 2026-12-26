@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HeadphonesRound } from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 /** زرّ عائم لمركز المساعدة — موضعه تملكه `FloatingActions` (فوق زرّ المساعد). */
 export function FloatingHelp() {
@@ -16,10 +16,9 @@ export function FloatingHelp() {
       href="/help"
       aria-label="مركز المساعدة"
       title="مركز المساعدة"
-      className="pointer-events-auto flex items-center justify-center gap-2 rounded-full bg-primary text-white shadow-lg shadow-primary/30 px-3.5 sm:px-4 h-12 hover:bg-primary/90 transition-colors"
+      className="pointer-events-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-surface text-primary shadow-float transition-shadow hover:shadow-panel"
     >
-      <HeadphonesRound className="h-5 w-5" />
-      <span className="text-body font-semibold hidden sm:inline">المساعدة</span>
+      <AppIcons.headphonesRound className="h-6 w-6" />
     </Link>
   );
 }

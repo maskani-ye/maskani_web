@@ -14,9 +14,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ServiceIcon } from "@/lib/serviceIcons";
 import { IconPicker } from "@/components/ui/IconPicker";
 import { toast } from "sonner";
-import {
-  Widget, AddCircle, CloseCircle, TrashBinTrash,
-} from "@solar-icons/react";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // ─── Form ───────────────────────────────────────────────────────────────────
 
@@ -157,10 +155,10 @@ export default function AdminServiceCategoriesPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <PageHeader icon={<Widget />} title="أصناف الخدمات"
+        <PageHeader icon={<AppIcons.widget />} title="أصناف الخدمات"
           subtitle={`${total.toLocaleString(NUMERIC_LOCALE)} صنف`} />
         <Button onClick={openAdd}>
-          <AddCircle className="h-4 w-4" />
+          <AppIcons.addCircle className="h-4 w-4" />
           إضافة صنف
         </Button>
       </div>
@@ -174,7 +172,7 @@ export default function AdminServiceCategoriesPage() {
         </div>
       ) : categories.length === 0 ? (
         <div className="text-center py-16 text-muted">
-          <Widget className="h-12 w-12 mx-auto mb-3 opacity-30" />
+          <AppIcons.widget className="h-12 w-12 mx-auto mb-3 opacity-30" />
           <p>لا توجد أصناف بعد</p>
         </div>
       ) : (
@@ -316,7 +314,7 @@ export default function AdminServiceCategoriesPage() {
           </p>
           <div className="flex gap-3">
             <Button variant="danger" fullWidth loading={deleting} onClick={confirmDelete}>
-              <TrashBinTrash className="h-4 w-4" /> حذف
+              <AppIcons.trashBinTrash className="h-4 w-4" /> حذف
             </Button>
             <Button variant="outline" fullWidth onClick={() => setDeleteTarget(null)}>إلغاء</Button>
           </div>
@@ -335,7 +333,7 @@ function Modal({ title, children, onClose }: { title: string; children: React.Re
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-bold text-ink text-h3">{title}</h2>
           <button onClick={onClose} className="text-muted hover:text-muted-600">
-            <CloseCircle className="h-5 w-5" />
+            <AppIcons.closeCircle className="h-5 w-5" />
           </button>
         </div>
         {children}
