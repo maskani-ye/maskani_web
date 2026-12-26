@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 
 const SIZES = {
   city: { photo: "h-city rounded-2xl", name: "text-title" },
-  // صفحة الدولة: ثلاث كبيرة ثم صفوف من ثمان
-  first: { photo: "h-50 rounded-2xl md:h-42.5 lg:h-62.5", name: "text-h3" },
-  big: { photo: "h-35 rounded-2xl md:h-42.5 lg:h-62.5", name: "text-h3" },
-  small: { photo: "h-35 rounded-tile md:h-42.5 lg:h-33", name: "text-label" },
+  // صفحة الدولة: ثلاث كبيرة ثم صفوف من ثمان، ومن أربع على ما دون 1180
+  first: { photo: "h-50 rounded-2xl md:h-62.5", name: "text-h3" },
+  big: { photo: "h-35 rounded-2xl md:h-62.5", name: "text-h3" },
+  small: { photo: "h-35 rounded-tile md:h-42.5 min-[1181px]:h-33", name: "text-label" },
 };
 
 /** مدينة بشكلها على الخريطة واسمها. الخانة الكبيرة عريضة، فلها رسم عريض من `public/cities`. */

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /** صاحب الصفحة على البحر: صورته واسمه وسطر عنه، ثم أفعاله. */
 export function ProfileHead({ name, avatar, verified, note, children, large = false }: { name: string; avatar?: string | null; verified?: boolean; note: string; children?: ReactNode; /** اسم صاحب الحساب في صفحته */ large?: boolean }) {
   return (
-    <section className="flex flex-wrap items-center gap-x-11 gap-y-5">
+    <section className="flex flex-wrap items-center gap-x-11 gap-y-5 md:max-xl:max-w-headline-md">
       <div className="flex min-w-0 flex-wrap items-center gap-5">
         <Avatar src={avatar} name={name} className="h-25 w-25 border-4 border-surface shadow-e2" />
         <div className="min-w-0">

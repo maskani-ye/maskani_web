@@ -225,10 +225,10 @@ export default async function CountryLandingPage(
       ])} />
       {items.length > 0 && <JsonLd key="list" data={itemList(`عقارات في ${country.name_ar}`, items.map((l) => `/properties/${l.id}`))} />}
 
-      <div key="cities" className="grid grid-cols-2 gap-x-3 gap-y-4.5 md:grid-cols-12 md:gap-x-4 md:gap-y-5.5 lg:grid-cols-24">
+      <div key="cities" className="grid grid-cols-2 gap-x-3 gap-y-4.5 md:grid-cols-24 md:gap-x-4 md:gap-y-5.5">
         {shapes.map((c, i) => (
           <CityCard key={c.id} city={c} href={href(c)} note={c.properties_count ? countText(c.properties_count, SHORT) : undefined}
-            size={i === 0 ? "first" : i < BIG ? "big" : "small"} className={i < BIG ? "max-md:first:col-span-2 md:col-span-4 lg:col-span-8" : "md:col-span-3"} />
+            size={i === 0 ? "first" : i < BIG ? "big" : "small"} className={i < BIG ? "max-md:first:col-span-2 md:col-span-8" : "md:col-span-6 min-[1181px]:col-span-3"} />
         ))}
       </div>
 

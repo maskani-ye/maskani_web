@@ -77,7 +77,7 @@ export default function FavoritesPage() {
         <Section title="مفضلتك على الخريطة" href="/properties" linkLabel="افتح الخريطة">
           <div className="relative h-panorama overflow-hidden rounded-3xl bg-mapLand">
             <LiveMap center={center} zoom={STREET_ZOOM} points={map.points} fit={map.fit} controls={false} gentle />
-            {map.approximate && <span className="map-note pointer-events-none absolute bottom-4 start-4 rounded-full bg-surface px-4 py-2 text-caption font-semibold text-textPrimary shadow-e2">المواقع تقريبية</span>}
+            {map.approximate && <span className="pointer-events-none absolute bottom-4 start-4 rounded-full bg-surface px-4 py-2 text-caption font-semibold text-textPrimary shadow-e2">المواقع تقريبية</span>}
           </div>
         </Section>
       )}
