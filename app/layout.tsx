@@ -125,7 +125,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${plex.variable} ${plexLatin.variable} ${alexandria.variable}`}>
+    <html lang="ar" dir="rtl" data-scroll-behavior="smooth" className={`${plex.variable} ${plexLatin.variable} ${alexandria.variable}`}>
       <body className="font-arabic antialiased bg-background min-h-screen">
         <Analytics />
         <VisitTracker />

@@ -7,7 +7,7 @@ const SKIP = ["lib/core/themes", "__tests__"];
 const RULES = [
   ["لون مكتوب باليد", /#[0-9a-fA-F]{6}\b|rgba?\(\s*\d/],
   ["مقاس خط مكتوب باليد", /text-\[[\d.]+(px|rem)\]/],
-  ["أيقونة من الحزمة مباشرة", /from ["']@solar-icons\/react["']/],
+  ["أيقونة من الحزمة مباشرة", /^(?!\s*import type).*from ["']@solar-icons\/react["']/],
 ];
 
 const walk = (dir) =>
