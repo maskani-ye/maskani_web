@@ -61,7 +61,7 @@ export abstract class AppLightTheme {
       textPrimary: v('textPrimary'), textSecondary: v('textSecondary'), textHint: v('textHint'), divider: v('divider'),
       onPrimary: v('onPrimary'), onGold: v('onGold'),
       mapLand: v('mapLand'), mapNight: v('mapNight'), track: v('track'), mapRoad: v('mapRoad'), mapRoof: v('mapRoof'), mapWall: v('mapWall'), mapWallDeep: v('mapWallDeep'),
-      error: v('error'), sea: v('sea'), land: v('land'), landLine: v('landLine'), onDark: v('onDark'), onDarkHigh: v('onDarkHigh'), whatsapp: AppLightColors.whatsapp, facebook: AppLightColors.facebook, telegram: AppLightColors.telegram, switchOff: AppLightColors.switchOff,
+      error: v('error'), sea: v('sea'), land: v('land'), landLine: v('landLine'), onDark: v('onDark'), onDarkHigh: v('onDarkHigh'), whatsapp: AppLightColors.whatsapp, facebook: AppLightColors.facebook, telegram: AppLightColors.telegram, switchOff: AppLightColors.switchOff, starOff: AppLightColors.starOff,
 
       // ── توافق: الأسماء المكتوبة في الشاشات اليوم، تقرأ من نفس المصدر ──
       ink: { DEFAULT: v('textPrimary'), light: v('textSecondary') },
@@ -81,7 +81,7 @@ export abstract class AppLightTheme {
     gridAutoColumns: AppDecorationStyles.gridAutoColumns,
     gridTemplateColumns: AppDecorationStyles.gridTemplateColumns,
     gridTemplateRows: AppDecorationStyles.gridTemplateRows,
-    borderWidth: { 1.5: '1.5px' },
+    borderWidth: { 1.5: '1.5px', 3: '3px' },
     minHeight: AppDecorationStyles.minHeight,
     height: AppDecorationStyles.height,
     maxHeight: AppDecorationStyles.maxHeight,

@@ -9,9 +9,11 @@ interface ShareButtonProps {
   title: string;
   text?: string;
   className?: string;
+  /** نصّ بجانب الأيقونة حين يكون زرًّا بعرض اللوحة */
+  label?: string;
 }
 
-export function ShareButton({ title, text, className }: ShareButtonProps) {
+export function ShareButton({ title, text, className, label }: ShareButtonProps) {
   const onShare = async () => {
     if (typeof window === "undefined") return;
     const url = window.location.href;
@@ -34,10 +36,10 @@ export function ShareButton({ title, text, className }: ShareButtonProps) {
       aria-label="مشاركة"
       className={
         className ??
-        "w-10 h-10 bg-muted-50 rounded-xl flex items-center justify-center hover:bg-primary/10 transition-colors"
+        "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background text-textPrimary transition-colors hover:bg-primary-100"
       }
     >
-      <AppIcons.share className="h-5 w-5 text-muted" />
+      <AppIcons.share className="h-5 w-5" /> {label}
     </button>
   );
 }

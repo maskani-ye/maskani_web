@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
-import { formatDistanceToNow, format } from "date-fns";
+import { format } from "date-fns";
 import { ar } from "date-fns/locale";
 import { AppTypography } from "@/lib/core/themes/app_typography";
 
@@ -137,7 +137,17 @@ export function formatBudget(amount: string | number, currency?: string | null):
 }
 
 export function formatRelativeTime(date: string): string {
-  return formatDistanceToNow(new Date(date), { addSuffix: true, locale: ar });
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 60000));
+  if (minutes < 1) return "الآن";
+  if (minutes < 60) return `قبل ${countText(minutes, ["دقيقة", "دقيقتين", "دقائق", "دقيقة"])}`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `قبل ${countText(hours, ["ساعة", "ساعتين", "ساعات", "ساعة"])}`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "أمس";
+  if (days < 7) return `قبل ${countText(days, ["يوم", "يومين", "أيام", "يومًا"])}`;
+  if (days < 30) return `قبل ${countText(Math.floor(days / 7), ["أسبوع", "أسبوعين", "أسابيع", "أسبوعًا"])}`;
+  if (days < 365) return `قبل ${countText(Math.floor(days / 30), ["شهر", "شهرين", "أشهر", "شهرًا"])}`;
+  return `قبل ${countText(Math.floor(days / 365), ["سنة", "سنتين", "سنوات", "سنة"])}`;
 }
 
 export function formatDate(date: string): string {
@@ -192,10 +202,12 @@ export const statusColors: Record<string, string> = {
 
 export const fraudTypeLabels: Record<string, string> = {
   fake_property: "عقار وهمي",
-  scam: "احتيال / نصب",
-  fake_owner: "انتحال صفة المالك",
+  scam: "نصب واحتيال",
+  fake_owner: "منتحل صفة مالك",
   double_rent: "تأجير مزدوج",
-  deposit_theft: "سرقة عربون",
+  deposit_theft: "سرقة العربون",
+  fake_photos: "صور ليست للعقار",
+  forged_documents: "وثائق مزوّرة",
   other: "أخرى",
 };
 

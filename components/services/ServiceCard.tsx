@@ -28,7 +28,8 @@ const categoryName = (cat: unknown): string =>
       ? cat
       : "";
 
-const years = (n: number) => (n === 1 ? "خبرة سنة" : n === 2 ? "خبرة سنتين" : `خبرة ${formatNumber(n)} ${n <= 10 ? "سنوات" : "سنة"}`);
+/** «خبرة 20 سنة» */
+export const yearsOf = (n: number) => (n === 1 ? "خبرة سنة" : n === 2 ? "خبرة سنتين" : `خبرة ${formatNumber(n)} ${n <= 10 ? "سنوات" : "سنة"}`);
 
 /**
  * بطاقة مزوّد خدمة موحّدة — مصدر واحد لكل الصفحات. ❌ لا تُكرّرها.
@@ -39,7 +40,7 @@ const years = (n: number) => (n === 1 ? "خبرة سنة" : n === 2 ? "خبرة 
 /** بطاقة مزوّد خدمة. `person` تضيف صورته وتقييمه: لقائمة الخدمات لا للرئيسية. */
 export function ServiceCard({ provider: p, person = false }: { provider: ServiceCardData; person?: boolean }) {
   const cat = categoryName(p.category);
-  const about = [p.user_name, p.experience_years ? years(p.experience_years) : "", p.cities_names?.slice(0, 2).join(" و")].filter(Boolean).join("، ");
+  const about = [p.user_name, p.experience_years ? yearsOf(p.experience_years) : "", p.cities_names?.slice(0, 2).join(" و")].filter(Boolean).join("، ");
 
   return (
     <Link href={`/services/${p.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-divider bg-surface transition-shadow hover:shadow-float md:rounded-3xl">

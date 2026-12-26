@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { AddTile } from "@/components/cards/AddTile";
 import { PhotoHalf } from "@/components/cards/PhotoCta";
 import { Grid, PageShell, Section } from "@/components/layout/PageShell";
-import { cityCoords, YEMEN_CENTER } from "@/components/map/constants";
 import { PropertyCard, PropertyCardSkeleton } from "@/components/properties/PropertyCard";
 import { SavedSearchCard } from "@/components/properties/SavedSearchCard";
 import { useCity } from "@/context/CityContext";
@@ -87,7 +86,6 @@ export default function SavedSearchesPage() {
           {items.map((s) => {
             const found = matches[s.id];
             const city = cities.find((c) => String(c.id) === String(s.filters.city));
-            const lat = Number(city?.latitude), lng = Number(city?.longitude);
             const query = new URLSearchParams(Object.entries(s.filters).filter(([, v]) => `${v ?? ""}` !== "").map(([k, v]) => [k, `${v}`]));
             return (
               <SavedSearchCard
@@ -97,7 +95,7 @@ export default function SavedSearchesPage() {
                 count={found?.count ?? null}
                 noun={searchNoun(s, types)}
                 matches={found?.results ?? []}
-                center={lat && lng ? [lat, lng] : cityCoords(city?.name_ar) ?? YEMEN_CENTER}
+                cityId={s.filters.city}
                 notify={s.notify}
                 onNotify={(on) => setNotify(s, on)}
                 onRemove={() => remove(s)}

@@ -41,10 +41,10 @@ describe("cn — مقاسات السُلّم الطباعيّ ليست ألوا�
 });
 
 describe("formatNumber", () => {
-  it("أرقام عربية-هندية بإقليمٍ مثبّت في الخادم أيضاً (لا عدم تطابق ترطيب)", () => {
-    expect(formatNumber(1234)).toBe("١٬٢٣٤");
-    expect(formatNumber("1500.5")).toBe("١٬٥٠٠٫٥");
-    expect(formatNumber(0)).toBe("٠");
+  it("أرقام غربية بإقليمٍ مثبّت في الخادم أيضاً (لا عدم تطابق ترطيب)", () => {
+    expect(formatNumber(1234)).toBe("1,234");
+    expect(formatNumber("1500.5")).toBe("1,500.5");
+    expect(formatNumber(0)).toBe("0");
   });
 
   it("الفارغ وغير الرقميّ نصٌّ فارغ لا NaN", () => {
@@ -52,15 +52,15 @@ describe("formatNumber", () => {
   });
 
   it("يمرّر خيارات Intl", () => {
-    expect(formatNumber(1.236, { maximumFractionDigits: 1 })).toBe("١٫٢");
+    expect(formatNumber(1.236, { maximumFractionDigits: 1 })).toBe("1.2");
   });
 });
 
 describe("formatPrice", () => {
   it("ريال عدن (رمز داخليّ ليس ISO) يظهر برمزه العربي لا «YEA» اللاتيني", () => {
     // كان Intl يقبل «YEA» فيطبعه لاتينياً، وفرع الرمز العربي لا يُبلَغ أبداً.
-    expect(formatPrice(1000, "YEA")).toBe("١٬٠٠٠ ر.ي (عدن)");
-    expect(formatPrice("2500", "yea")).toBe("٢٬٥٠٠ ر.ي (عدن)");
+    expect(formatPrice(1000, "YEA")).toBe("1,000 ر.ي (عدن)");
+    expect(formatPrice("2500", "yea")).toBe("2,500 ر.ي (عدن)");
     expect(formatPrice(1000, "YEA")).not.toContain("YEA");
   });
 
@@ -70,7 +70,7 @@ describe("formatPrice", () => {
 
   it("الصفر سعرٌ لا غياب", () => {
     expect(formatPrice(0, "SAR")).not.toBe(PRICE_ON_REQUEST);
-    expect(formatPrice(0, "SAR")).toContain("٠");
+    expect(formatPrice(0, "SAR")).toContain("0");
   });
 
   it("العملة الفارغة تقع على YER ولا ترمي، وحالة الأحرف لا تهمّ", () => {
@@ -81,7 +81,7 @@ describe("formatPrice", () => {
 
   it("بلا كسور، والسعر النصّي يُقرأ رقماً", () => {
     expect(formatPrice("150000.6", "SAR")).toBe(formatPrice(150001, "SAR"));
-    expect(formatPrice(1500, "USD")).toBe("$1,500");
+    expect(formatPrice(1500, "USD")).toBe("1,500 $");
   });
 
   it("رمز عملةٍ غير صالح لـIntl يسقط إلى رقمٍ ورمز بلا استثناء", () => {
@@ -98,10 +98,16 @@ describe("formatDate / formatRelativeTime", () => {
     expect(formatDate("2026-01-15T12:00:00Z")).toBe("15 يناير 2026");
   });
 
-  it("الزمن النسبيّ بلاحقة عربية", () => {
+  it("الزمن النسبيّ بصيغه العربية", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-21T12:00:00Z"));
-    expect(formatRelativeTime("2026-11-21T09:00:00Z")).toMatch(/^منذ .*ساعات/);
+    const at = (iso: string) => formatRelativeTime(iso);
+    expect(at("2026-11-21T11:59:40Z")).toBe("الآن");
+    expect(at("2026-11-21T09:00:00Z")).toBe("قبل 3 ساعات");
+    expect(at("2026-11-20T10:00:00Z")).toBe("أمس");
+    expect(at("2026-11-19T10:00:00Z")).toBe("قبل يومين");
+    expect(at("2026-11-07T10:00:00Z")).toBe("قبل أسبوعين");
+    expect(at("2025-09-01T10:00:00Z")).toBe("قبل سنة");
   });
 });
 

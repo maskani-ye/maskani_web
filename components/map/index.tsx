@@ -62,16 +62,21 @@ export function BrowseMap({ filters, listings, narrow, ...map }: Omit<LiveMapPro
   );
 }
 
-/** مركز المدينة المختارة كما سجّلها الخادم. */
+/** مركز مدينة بمعرّفها كما سجّله الخادم، ثم باسمها، ثم العاصمة. */
+export function useCenterOf(cityId?: number | string | null, name?: string | null): [number, number] {
+  const { cities } = useCity();
+  const city = cities.find((c) => String(c.id) === String(cityId));
+  const lat = Number(city?.latitude), lng = Number(city?.longitude);
+  return useMemo(
+    () => (lat && lng ? [lat, lng] : cityCoords(city?.name_ar ?? name, city?.name_en) ?? YEMEN_CENTER),
+    [lat, lng, city, name],
+  );
+}
+
+/** مركز المدينة المختارة، أو أولى مدن السوق. */
 export function useCityCenter(): [number, number] {
   const { cityId, cities } = useCity();
-  const city = cities.find((c) => String(c.id) === cityId) ?? cities[0];
-  return useMemo(() => {
-    const lat = Number(city?.latitude);
-    const lng = Number(city?.longitude);
-    if (lat && lng) return [lat, lng];
-    return cityCoords(city?.name_ar, city?.name_en) ?? YEMEN_CENTER;
-  }, [city]);
+  return useCenterOf(cityId || cities[0]?.id);
 }
 
 /** خريطة المدينة المختارة خلف لوحة أو رسالة: مشهد لا أداة. */

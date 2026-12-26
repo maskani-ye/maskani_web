@@ -1,168 +1,102 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { MarketLink } from "@/components/nav/MarketLink";
-import { useRouter } from "next/navigation";
-import Link from "@/components/nav/MarketLink";
-import { api, getErrorMessage } from "@/lib/api";
-import { useAuth } from "@/context/AuthContext";
-import { useAuthGate } from "@/context/AuthGate";
-import { useCity } from "@/context/CityContext";
-import { Button } from "@/components/ui/Button";
-import { PhoneField } from "@/components/ui/PhoneField";
-import { MoneyInput } from "@/components/ui/MoneyInput";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { CategorySelect } from "@/components/forms/CategorySelect";
-import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
 import { ImproveTextButton } from "@/components/ai/ImproveTextButton";
-import { toEnglishDigits } from "@/lib/digits";
+import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
+import { PhotoPanel } from "@/components/cards/PhotoPanel";
+import { Budget, budgetMax, FieldGroup, PhotoDrop, PhotoThumb, Textarea } from "@/components/forms/fields";
+import { FIRST_CATEGORIES, PickTiles, useServiceCategories } from "@/components/forms/PickTiles";
+import { PostingFields, usePosting } from "@/components/forms/PostingFields";
+import { Grid, PageShell, Panel, PanelTitle, Split } from "@/components/layout/PageShell";
+import Link from "@/components/nav/MarketLink";
+import { Button } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/buttonClass";
+import { Tiles } from "@/components/ui/Choice";
+import { Done } from "@/components/ui/Done";
+import { FIELD_LABEL } from "@/components/ui/field";
+import { Input } from "@/components/ui/Input";
+import { useAuthGate } from "@/context/AuthGate";
+import { api, getErrorMessage } from "@/lib/api";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { compressImage } from "@/lib/imageCompression";
+import { getTradeIcon } from "@/lib/serviceIcons";
 
-interface ServiceCategory { id: number; name_ar: string }
-interface CityItem { id: number; name_ar?: string; name?: string }
+/** متى يحتاجه، وهي مدّة بقاء الطلب مفتوحًا بالأيام. */
+const WHEN = [{ value: 1, label: "اليوم" }, { value: 7, label: "هذا الأسبوع" }, { value: 30, label: "لا أستعجل" }];
 
 export default function CreateJobPage() {
-  const { user, loading: authLoading } = useAuth();
   const { requireAuth } = useAuthGate();
-  const { cityId: globalCityId } = useCity();
-  const router = useRouter();
-  const [categories, setCategories] = useState<ServiceCategory[]>([]);
-  const [cities, setCities] = useState<CityItem[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({
-    category: "" as number | "",
-    title: "",
-    description: "",
-    video_url: "",
-    city: "" as number | "",
-    budget_min: "",
-    budget_max: "",
-    currency: "YER",
-    duration_days: 30,
-    contact_phone: "",
-  });
+  const posting = usePosting();
+  const categories = useServiceCategories();
+  const [category, setCategory] = useState("");
+  const [title, setTitle] = useState("");
+  const [about, setAbout] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [days, setDays] = useState(1);
+  const [budget, setBudget] = useState<string | null>(null);
+  const [state, setState] = useState<"idle" | "busy" | number>("idle");
+  const preview = useMemo(() => photo && URL.createObjectURL(photo), [photo]);
+  const max = budget ?? String(budgetMax(posting.currency, "job") / 8);
 
-  useEffect(() => {
-    if (!authLoading && !user) requireAuth(undefined, () => router.push("/"));
-  }, [user, authLoading, router]);
-
-  useEffect(() => {
-    api.get("/services/categories/").then((r) => setCategories(r.data.results ?? r.data ?? [])).catch(() => {});
-    api.get("/cities/").then((r) => setCities(r.data.results ?? [])).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    if (user?.phone && !form.contact_phone) setForm((f) => ({ ...f, contact_phone: user.phone }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
-
-  // المدينة الافتراضية: المدينة العالمية ثم مدينة المستخدم (قابلة للتغيير).
-  useEffect(() => {
-    setForm((f) => {
-      if (f.city) return f;
-      const def = globalCityId ? Number(globalCityId) : (user?.city ? Number(user.city) : "");
-      return def ? { ...f, city: def } : f;
-    });
-  }, [user, globalCityId]);
-
-  const save = async () => {
-    if (!form.title.trim() || !form.category || !form.city || !form.description.trim()) {
-      toast.error("يرجى تعبئة العنوان والتخصص والمدينة والوصف");
-      return;
-    }
-    setSaving(true);
+  const send = async () => {
+    setState("busy");
     try {
-      const body: Record<string, unknown> = {
-        category: form.category,
-        title: form.title,
-        description: form.description,
-        video_url: form.video_url || undefined,
-        city: form.city,
-        currency: form.currency,
-        duration_days: form.duration_days,
-        contact_phone: form.contact_phone,
-      };
-      if (form.budget_min) body.budget_min = form.budget_min;
-      if (form.budget_max) body.budget_max = form.budget_max;
-      const { data } = await api.post<{ id: number }>("/jobs/create/", body);
-      toast.success("تم نشر طلبك");
-      router.push(`/jobs/${data.id}`);
-    } catch (err) { toast.error(getErrorMessage(err)); }
-    finally { setSaving(false); }
+      const body = new FormData();
+      const fields = { category, title, description: about, city: posting.city, currency: posting.currency, duration_days: String(days), contact_phone: posting.phone, video_url: posting.video, budget_max: Number(max) > 0 ? max : "" };
+      Object.entries(fields).forEach(([k, v]) => { if (v) body.append(k, v); });
+      if (photo) body.append("image", await compressImage(photo));
+      const { data } = await api.post<{ id: number }>("/jobs/create/", body, { headers: { "Content-Type": "multipart/form-data" } });
+      setState(data.id);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      setState("idle");
+    }
+  };
+  const submit = () => {
+    if (!category) return void toast.error("اختر من تحتاج");
+    if (!title.trim() || !about.trim()) return void toast.error("اكتب العنوان والتفاصيل");
+    if (!posting.city) return void toast.error("اختر المدينة");
+    if (requireAuth(() => { void send(); })) void send();
   };
 
-  const field = "w-full border border-muted-200 rounded-xl px-4 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary";
-
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <div className="flex items-center gap-2 text-body text-muted mb-6">
-        <MarketLink href="/jobs" className="hover:text-primary">طلبات الخدمات</MarketLink>
-        <span>/</span><span className="text-muted-700 font-medium">طلب جديد</span>
-      </div>
-
-      <div className="bg-white rounded-2xl card-shadow p-5 space-y-4">
-        <div>
-          <label className="block text-body font-medium text-muted-700 mb-1.5">عنوان الطلب *</label>
-          <input className={field} value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} placeholder="مثال: أحتاج سبّاكاً لإصلاح تسريب" />
-        </div>
-        <CategorySelect
-          required
-          value={form.category === "" ? "" : String(form.category)}
-          onChange={(v) => setForm((f) => ({ ...f, category: v ? Number(v) : "" }))}
-        />
-        <div>
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <label className="block min-w-0 truncate text-body font-medium text-muted-700">الوصف *</label>
-            <SuggestDescriptionButton kind="job" title={form.title} fields={{ "المدينة": form.city }} onSuggest={(d) => setForm((f) => ({ ...f, description: d }))} />
-            {form.description?.trim().length >= 10 && (
-              <ImproveTextButton kind="job" text={form.description} onImprove={(d) => setForm((f) => ({ ...f, description: d }))} />
-            )}
-          </div>
-          <textarea rows={4} className={`${field} resize-none`} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} placeholder="صف الخدمة التي تحتاجها بالتفصيل..." />
-        </div>
-        <div>
-          <label className="block text-body font-medium text-muted-700 mb-1.5">رابط فيديو يوتيوب (اختياري)</label>
-          <input
-            className={field}
-            dir="ltr"
-            placeholder="https://youtu.be/..."
-            value={form.video_url}
-            onChange={(e) => setForm((f) => ({ ...f, video_url: e.target.value }))}
-          />
-        </div>
-        <div>
-          <label className="block text-body font-medium text-muted-700 mb-1.5">المدينة *</label>
-          <select className={`${field} h-11 bg-white`} value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value ? Number(e.target.value) : "" }))}>
-            <option value="">اختر المدينة</option>
-            {cities.map((c) => <option key={c.id} value={c.id}>{c.name_ar ?? c.name}</option>)}
-          </select>
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          <div>
-            <label className="block text-body font-medium text-muted-700 mb-1.5">أدنى ميزانية</label>
-            <MoneyInput value={form.budget_min} onChange={(raw) => setForm((f) => ({ ...f, budget_min: raw }))} placeholder="اختياري" />
-          </div>
-          <div>
-            <label className="block text-body font-medium text-muted-700 mb-1.5">أقصى ميزانية</label>
-            <MoneyInput value={form.budget_max} onChange={(raw) => setForm((f) => ({ ...f, budget_max: raw }))} placeholder="اختياري" />
-          </div>
-          <div>
-            <label className="block text-body font-medium text-muted-700 mb-1.5">العملة</label>
-            <select className={`${field} h-11 bg-white`} value={form.currency} onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value }))}>
-              <option value="YER">ريال يمني</option>
-              <option value="SAR">ريال سعودي</option>
-              <option value="USD">دولار</option>
-            </select>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-body font-medium text-muted-700 mb-1.5">مدة الطلب (أيام)</label>
-            <input type="number" min={1} max={90} className={field} value={form.duration_days} onChange={(e) => setForm((f) => ({ ...f, duration_days: Number(toEnglishDigits(e.target.value)) || 30 }))} />
-          </div>
-          <PhoneField label="رقم التواصل" value={form.contact_phone} onChange={(v) => setForm((f) => ({ ...f, contact_phone: v }))} />
-        </div>
-        <Button onClick={save} loading={saving} fullWidth>نشر الطلب</Button>
-      </div>
-    </div>
+    <PageShell title="صف العمل، وتصلك العروض" lead="تختار أنت من ينفّذ، بعد أن ترى السعر." crumbs={[{ label: "الطلبات", href: "/requests" }, { label: "اطلب خدمة" }]}>
+      {typeof state === "number" ? (
+        <Done title="نُشر طلبك" text="يصلك إشعار مع كل عرض، وتختار أنت من ينفّذ."><Link href={`/jobs/${state}`} className={buttonClass({ fullWidth: true })}>تابع طلبي</Link></Done>
+      ) : (
+        <Split
+          aside={
+            <PhotoPanel photo="worker">
+              <PanelTitle>أعلى ما تدفعه</PanelTitle>
+              <div className="mt-3"><Budget label="أعلى ما تدفعه" value={max} onChange={setBudget} currency={posting.currency} kind="job" /></div>
+              <Button variant="gold" size="lg" fullWidth className="mt-4" loading={state === "busy"} onClick={submit}>نشر الطلب</Button>
+            </PhotoPanel>
+          }
+        >
+          <Panel className="flex-1">
+            <PickTiles title="من تحتاج؟" cols={8} small first={FIRST_CATEGORIES} more="تخصص آخر" value={category} onChange={setCategory}
+              options={categories.map((c) => ({ value: String(c.id), label: c.name_ar, Icon: getTradeIcon(c.icon) }))} />
+            <Grid cols={2} className="mt-5.5 gap-4">
+              <div>
+                <Input label="العنوان" placeholder="مثال: إصلاح تسريب في الحمّام" value={title} onChange={(e) => setTitle(e.target.value)} />
+                <Textarea className="mt-4" label="التفاصيل" placeholder="متى ظهرت المشكلة؟ وأين؟" rows={4} value={about} onChange={(e) => setAbout(e.target.value)}
+                  tools={about.trim().length >= 10
+                    ? <ImproveTextButton kind="job" text={about} onImprove={setAbout} />
+                    : <SuggestDescriptionButton kind="job" title={title} fields={{ "المدينة": posting.cityName }} onSuggest={setAbout} />} />
+              </div>
+              <div className="flex flex-col">
+                <p className={`${FIELD_LABEL} mb-1.5`}>صورة المشكلة</p>
+                {preview
+                  ? <PhotoThumb src={preview} alt="صورة المشكلة" onRemove={() => setPhoto(null)} className="min-h-45 flex-1" />
+                  : <PhotoDrop title="صوّر المشكلة" note="صورة واحدة تغني عن شرح طويل" Icon={AppIcons.camera} onFiles={([f]) => setPhoto(f)} className="min-h-45 flex-1" />}
+              </div>
+            </Grid>
+            <FieldGroup title="متى تحتاجه؟"><Tiles label="متى تحتاجه؟" options={WHEN} value={days} onChange={setDays} /></FieldGroup>
+            <PostingFields posting={posting} title="المدينة والعملة ورقم التواصل" />
+          </Panel>
+        </Split>
+      )}
+    </PageShell>
   );
 }

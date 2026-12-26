@@ -228,7 +228,7 @@ export interface ServiceReview {
 }
 
 // ─── Fraud Reports ────────────────────────────────────────────────────────
-export type FraudType = "fake_property" | "scam" | "fake_owner" | "double_rent" | "deposit_theft" | "other";
+export type FraudType = "fake_property" | "scam" | "fake_owner" | "double_rent" | "deposit_theft" | "fake_photos" | "forged_documents" | "other";
 export type ReportStatus = "pending" | "verified" | "rejected";
 
 export interface FraudReport {
@@ -303,6 +303,8 @@ export interface RequestOffer {
   property: number | null;
   property_details?: Property;
   message: string;
+  price: string | null;
+  currency: Currency;
   contact_phone: string;
   is_read: boolean;
   is_accepted: boolean;

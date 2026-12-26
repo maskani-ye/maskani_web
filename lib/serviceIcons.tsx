@@ -4,10 +4,12 @@
 // الـ backend يُرسل `icon` كنص (Solar icon-key) مثل: "buildings" | "waterdrop"
 // نحوّل المفتاح إلى مكوّن Solar المطابق. أي مفتاح غير معروف → أيقونة افتراضية.
 
+import type { IconProps } from "@solar-icons/react";
+import type { ComponentType } from "react";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 
 // كل أيقونات Solar تشترك في نفس نوع الـ props
-type SolarIcon = typeof AppIcons.buildings2;
+type SolarIcon = ComponentType<IconProps>;
 
 const DEFAULT_ICON: SolarIcon = AppIcons.widget;
 
@@ -104,6 +106,10 @@ export function getServiceIcon(key?: string | null): SolarIcon {
   const normalized = key.trim().toLowerCase().replace(/[\s_]+/g, "-");
   return ICON_MAP[normalized] ?? DEFAULT_ICON;
 }
+
+/** ما يدلّ على مهنة لا على مبنى: «مقاول» مطرقة، و«تكييف» ميزان حرارة. */
+const TRADE: Record<string, SolarIcon> = { buildings: AppIcons.sledgehammer, wind: AppIcons.temperature, broom: AppIcons.homeSmile };
+export const getTradeIcon = (key?: string | null): SolarIcon => TRADE[key ?? ""] ?? getServiceIcon(key);
 
 /** مكوّن جاهز لعرض أيقونة الصنف مباشرةً من المفتاح. */
 export function ServiceIcon({ icon, className }: { icon?: string | null; className?: string }) {

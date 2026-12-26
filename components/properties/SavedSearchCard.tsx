@@ -1,7 +1,8 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "@/components/nav/MarketLink";
-import { LiveMap } from "@/components/map";
+import { LiveMap, useCenterOf } from "@/components/map";
 import { STREET_ZOOM } from "@/components/map/constants";
 import { spread, type Placeable } from "@/components/map/spread";
 import { Switch } from "@/components/ui/Switch";
@@ -11,16 +12,17 @@ import type { Noun } from "@/lib/savedSearch";
 import { countText } from "@/lib/utils";
 
 /** بحث محفوظ: ما يطابقه الآن على الخريطة، وعدده، وتنبيهاته. */
-export function SavedSearchCard({ title, detail, href, count, noun, matches, center, notify, onNotify, onRemove }: {
+export function SavedSearchCard({ title, detail, href, count, noun, matches, cityId, notify, onNotify, onRemove }: {
   title: string; detail: string; href: string;
   /** null ريثما يُعرف العدد */
   count: number | null;
   noun: Noun;
-  matches: Placeable[]; center: [number, number];
+  matches: Placeable[]; cityId?: number | string;
   notify: boolean; onNotify: (on: boolean) => void; onRemove: () => void;
 }) {
   const { ref, inView } = useInView<HTMLElement>();
-  const { points } = spread(matches.slice(0, 2), center, true);
+  const center = useCenterOf(cityId);
+  const points = useMemo(() => spread(matches.slice(0, 2), center, true).points, [matches, center]);
   return (
     <article ref={ref} className="relative flex flex-col rounded-2xl border border-divider bg-surface p-3 md:rounded-3xl">
       <Link href={href} aria-label={`اعرض نتائج ${title}`} className="relative block min-h-65 flex-1 overflow-hidden rounded-panel bg-mapLand">

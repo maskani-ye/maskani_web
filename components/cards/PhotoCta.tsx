@@ -1,4 +1,5 @@
 import Link from "@/components/nav/MarketLink";
+import { PhotoPanel } from "@/components/cards/PhotoPanel";
 import { buttonClass } from "@/components/ui/buttonClass";
 import { cn } from "@/lib/utils";
 
@@ -26,16 +27,13 @@ export function PhotoHalf({ photo, title, text, cta, href, onClick, dark = false
   );
 }
 
-/** دعوة عمودية بجانب القوائم: صورة فوق ونصٌّ تحتها، وتمتدّ بطول القائمة. */
+/** دعوة عمودية بجانب القوائم. */
 export function PhotoRail({ photo, title, text, cta, href, onClick, className }: Cta & { className?: string }) {
   return (
-    <section className={cn("flex flex-col overflow-hidden rounded-3xl bg-primary text-onPrimary", className)}>
-      <div className="relative min-h-50 flex-1"><Photo name={photo} /></div>
-      <div className="p-6.5">
-        <h2 className="text-h2">{title}</h2>
-        <p className="mb-5 mt-1.5 text-body text-onDark">{text}</p>
-        <Action cta={cta} href={href} onClick={onClick} className={buttonClass({ variant: "gold", fullWidth: true })} />
-      </div>
-    </section>
+    <PhotoPanel photo={photo} dark className={className}>
+      <h2 className="text-h2">{title}</h2>
+      <p className="mb-5 mt-1.5 text-body text-onDark">{text}</p>
+      <Action cta={cta} href={href} onClick={onClick} className={buttonClass({ variant: "gold", fullWidth: true })} />
+    </PhotoPanel>
   );
 }

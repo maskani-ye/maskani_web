@@ -4,12 +4,17 @@ import { cn, countText, formatBudget } from "@/lib/utils";
 
 export const offersText = (n: number) => (n ? countText(n, ["عرض واحد", "عرضان", "عروض", "عرضًا"]) : "لا عروض");
 
+/** «6 أيام» حتى الانتهاء، أو `null` حين انتهى أو لا تاريخ له. */
+export function daysTo(expiresAt?: string | null): string | null {
+  const days = expiresAt ? Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 86_400_000) : 0;
+  return days > 0 ? countText(days, ["يوم", "يومان", "أيام", "يومًا"]) : null;
+}
+
 /** «بقي 6 أيام» من تاريخ الانتهاء. */
 export function daysLeft(expiresAt?: string | null): string {
   if (!expiresAt) return "";
-  const days = Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 86_400_000);
-  if (days <= 0) return "انتهى";
-  return days === 1 ? "بقي يوم" : days === 2 ? "بقي يومان" : `بقي ${countText(days, ["يوم", "يومان", "أيام", "يومًا"])}`;
+  const days = daysTo(expiresAt);
+  return days ? `بقي ${days}` : "انتهى";
 }
 
 /** رقعة من خريطة ودائرة: «في هذه الناحية تقريباً». ستّ رقع، وكل طلب يثبت على واحدة. */

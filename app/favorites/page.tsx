@@ -4,12 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { PhotoHalf } from "@/components/cards/PhotoCta";
 import { Grid, PageShell, Section } from "@/components/layout/PageShell";
-import { LiveMap } from "@/components/map";
-import { cityCoords, STREET_ZOOM, YEMEN_CENTER } from "@/components/map/constants";
+import { LiveMap, useCenterOf } from "@/components/map";
+import { STREET_ZOOM } from "@/components/map/constants";
 import { spread } from "@/components/map/spread";
 import { PropertyCard, PropertyCardSkeleton } from "@/components/properties/PropertyCard";
 import { Pagination } from "@/components/ui/Pagination";
-import { useCity } from "@/context/CityContext";
 import { api, getErrorMessage } from "@/lib/api";
 import { useRequireUser } from "@/lib/hooks/useRequireUser";
 import { useWide } from "@/lib/hooks/useWide";
@@ -21,7 +20,6 @@ const LIMIT = 20;
 
 export default function FavoritesPage() {
   const user = useRequireUser();
-  const { cities } = useCity();
   const wide = useWide();
   const [list, setList] = useState<Property[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -52,18 +50,18 @@ export default function FavoritesPage() {
   };
 
   // الخريطة على مدينة أكثر المفضلة، ومعها ما له إحداثيات في غيرها.
+  const main = useMemo(() => {
+    const by = new Map<number, Property[]>();
+    list?.forEach((p) => by.set(p.city, [...(by.get(p.city) ?? []), p]));
+    return [...by.values()].sort((a, b) => b.length - a.length)[0]?.[0];
+  }, [list]);
+  const center = useCenterOf(main?.city, main?.city_name);
   const map = useMemo(() => {
-    if (!list?.length) return null;
-    const by = new Map<number, number>();
-    list.forEach((p) => by.set(p.city, (by.get(p.city) ?? 0) + 1));
-    const main = [...by].sort((a, b) => b[1] - a[1])[0][0];
-    const city = cities.find((c) => c.id === main);
-    const lat = Number(city?.latitude), lng = Number(city?.longitude);
-    const center: [number, number] = lat && lng ? [lat, lng] : cityCoords(list.find((p) => p.city === main)?.city_name) ?? YEMEN_CENTER;
-    const placed = spread(list.filter((p) => p.city === main || (p.latitude && p.longitude)), center, !wide);
-    const known = placed.points.filter((q) => list.some((p) => p.id === q.id && p.latitude)).map((q): [number, number] => [q.latitude, q.longitude]);
-    return { center, ...placed, fit: known.length > 1 ? known : undefined };
-  }, [list, cities, wide]);
+    if (!list || !main) return null;
+    const placed = spread(list.filter((p) => p.city === main.city || (p.latitude && p.longitude)), center, !wide);
+    const known = list.filter((p) => p.latitude && p.longitude).map((p): [number, number] => [Number(p.latitude), Number(p.longitude)]);
+    return { ...placed, fit: known.length > 1 ? known : undefined };
+  }, [list, main, center, wide]);
 
   return (
     <PageShell title="ما أعجبك حتى الآن" lead="نخبرك إذا انخفض سعر أيّ منها.">
@@ -78,7 +76,7 @@ export default function FavoritesPage() {
       {map && map.points.length > 0 && (
         <Section title="مفضلتك على الخريطة" href="/properties" linkLabel="افتح الخريطة">
           <div className="relative h-panorama overflow-hidden rounded-3xl bg-mapLand">
-            <LiveMap center={map.center} zoom={STREET_ZOOM} points={map.points} fit={map.fit} controls={false} gentle />
+            <LiveMap center={center} zoom={STREET_ZOOM} points={map.points} fit={map.fit} controls={false} gentle />
             {map.approximate && <span className="map-note pointer-events-none absolute bottom-4 start-4 rounded-full bg-surface px-4 py-2 text-caption font-semibold text-textPrimary shadow-e2">المواقع تقريبية</span>}
           </div>
         </Section>

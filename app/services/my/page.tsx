@@ -1,355 +1,220 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { api, getErrorMessage } from "@/lib/api";
-import { endpoints as ep } from "@/lib/endpoints";
-import { useAuth } from "@/context/AuthContext";
-import { useAuthGate } from "@/context/AuthGate";
-import { Button } from "@/components/ui/Button";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { PhoneField } from "@/components/ui/PhoneField";
-import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
 import { ImproveTextButton } from "@/components/ai/ImproveTextButton";
+import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
+import { PhotoPanel } from "@/components/cards/PhotoPanel";
+import { MoreFields, PhotoDrop, PhotoThumb, Textarea } from "@/components/forms/fields";
+import { FIRST_CATEGORIES, PickTiles, useServiceCategories } from "@/components/forms/PickTiles";
+import { Grid, PageShell, Panel, PanelTitle, Split } from "@/components/layout/PageShell";
+import { PageLoading } from "@/components/layout/PageState";
+import Link from "@/components/nav/MarketLink";
+import { Button } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/buttonClass";
+import { Tiles } from "@/components/ui/Choice";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Input } from "@/components/ui/Input";
+import { PhoneField } from "@/components/ui/PhoneField";
+import { Select } from "@/components/ui/Select";
+import { Tag } from "@/components/ui/Tag";
+import { useCity } from "@/context/CityContext";
+import { api, getErrorMessage } from "@/lib/api";
 import * as AppIcons from "@/lib/core/themes/app_icons";
+import { endpoints as ep } from "@/lib/endpoints";
+import { useRequireUser } from "@/lib/hooks/useRequireUser";
 import { compressImage } from "@/lib/imageCompression";
-import { toEnglishDigits } from "@/lib/digits";
+import { getTradeIcon, servicePhoto } from "@/lib/serviceIcons";
+import { countText } from "@/lib/utils";
+import type { User } from "@/types";
 
-interface ServiceCategory { id: number; name_ar: string; icon?: string | null }
-interface CityItem { id: number; name_ar?: string; name?: string }
 interface PortfolioItem { id: number; title?: string; image: string }
 interface MyService {
-  id: number;
-  title: string;
-  category: { id: number; name_ar?: string } | number | null;
-  description: string;
-  video_url: string;
-  experience_years: number | null;
-  contact_phone: string;
-  contact_whatsapp: string;
-  cities: number[];
-  portfolio?: PortfolioItem[];
+  id: number; title: string; category: { id: number; name_ar?: string } | number | null; description: string; video_url: string;
+  experience_years: number | null; contact_phone: string; contact_whatsapp: string; cities: number[]; cities_names?: string[]; is_active?: boolean; portfolio?: PortfolioItem[];
 }
 
-const emptyForm = {
-  title: "",
-  category: "" as number | "",
-  description: "",
-  video_url: "",
-  experience_years: "" as number | "",
-  contact_phone: "",
-  contact_whatsapp: "",
-  cities: [] as number[],
-};
-
-const field = "w-full border border-muted-200 rounded-xl px-4 py-2.5 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary";
+const CRUMBS = [{ label: "حسابي", href: "/profile" }, { label: "خدماتي" }];
+/** ما يقنع العميل من الصور، يظهر حتى تمتلئ أوّل أربع خانات. */
+const SHOTS = [{ title: "قبل العمل", Icon: AppIcons.camera }, { title: "أثناء التنفيذ", Icon: AppIcons.sledgehammer }, { title: "بعد التسليم", Icon: AppIcons.key }];
 
 export default function MyServicesPage() {
-  const { user, loading: authLoading } = useAuth();
-  const { requireAuth } = useAuthGate();
-  const router = useRouter();
+  const user = useRequireUser();
+  const [services, setServices] = useState<MyService[] | null>(null);
+  const [open, setOpen] = useState<number | "new">("new");
 
-  const [categories, setCategories] = useState<ServiceCategory[]>([]);
-  const [cities, setCities] = useState<CityItem[]>([]);
-  const [services, setServices] = useState<MyService[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const [showForm, setShowForm] = useState(false);
-  const [editing, setEditing] = useState<MyService | null>(null);
-  const [form, setForm] = useState(emptyForm);
-  const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
-  const [confirmTarget, setConfirmTarget] = useState<MyService | null>(null);
-
-  useEffect(() => {
-    if (!authLoading && !user) requireAuth(undefined, () => router.push("/"));
-  }, [user, authLoading, router]);
-
-  useEffect(() => {
-    api.get(ep.serviceCategories).then((r) => setCategories(r.data.results ?? r.data ?? [])).catch(() => {});
-    api.get(ep.cities).then((r) => setCities(r.data.results ?? [])).catch(() => {});
-  }, []);
-
-  const loadMine = useCallback(async () => {
-    if (!user) return;
-    setLoading(true);
+  const load = useCallback(async (show?: number) => {
     try {
-      // /services/my/ يُرجع قائمة (قد تكون متعددة) — بلا ترقيم
       const { data } = await api.get<MyService[] | { results: MyService[] }>(ep.servicesMine);
       const list = Array.isArray(data) ? data : data.results ?? [];
       setServices(list);
-      setShowForm(list.length === 0); // لا خدمات بعد → افتح نموذج الإنشاء
+      setOpen(show ?? list[0]?.id ?? "new");
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      setServices([]);
+    }
+  }, []);
+  useEffect(() => { if (user) load(); }, [user, load]);
+
+  if (!user || !services) return <PageLoading title="نفتح خدماتك…" />;
+  const service = services.find((s) => s.id === open) ?? null;
+  return (
+    <PageShell title="خدمتك كما يراها العملاء" lead={service ? "عدّلها هنا، ويظهر التغيير مباشرة." : "املأها مرّة واحدة، ويراك من يبحث عن مهنتك في مدينتك."} crumbs={CRUMBS}>
+      {services.length > 0 && (services.length > 1 || open === "new") && (
+        <Tiles label="خدماتي" cols={Math.min(services.length + 1, 4)} surface options={[...services.map((s) => ({ value: String(s.id), label: s.title })), { value: "new", label: "خدمة جديدة" }]} value={String(open)} onChange={(v) => setOpen(v === "new" ? "new" : Number(v))} />
+      )}
+      <ServiceEditor key={open} user={user} service={service} onSaved={load} onDeleted={() => load()} onAdd={services.length ? () => setOpen("new") : undefined} />
+    </PageShell>
+  );
+}
+
+function ServiceEditor({ user, service, onSaved, onDeleted, onAdd }: { user: User; service: MyService | null; onSaved: (id?: number) => void; onDeleted: () => void; onAdd?: () => void }) {
+  const { cities, cityId } = useCity();
+  const categories = useServiceCategories();
+  const [form, setForm] = useState(() => ({
+    title: service?.title ?? "", description: service?.description ?? "", video_url: service?.video_url ?? "",
+    category: String((typeof service?.category === "object" ? service?.category?.id : service?.category) ?? ""),
+    experience_years: service?.experience_years ? String(service.experience_years) : "",
+    contact_phone: service?.contact_phone ?? user.phone ?? "", contact_whatsapp: service?.contact_whatsapp ?? "",
+    cities: service?.cities ?? (cityId ? [Number(cityId)] : []),
+  }));
+  const [photos, setPhotos] = useState<PortfolioItem[]>(service?.portfolio ?? []);
+  const [state, setState] = useState<"idle" | "busy" | "saved">("idle");
+  const [uploading, setUploading] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const set = (patch: Partial<typeof form>) => { setForm((f) => ({ ...f, ...patch })); setState("idle"); };
+
+  const category = categories.find((c) => String(c.id) === form.category);
+  // خدمة في بلد آخر: اسم مدينتها من الخدمة نفسها، فالقائمة لمدن السوق الحاليّ وحده.
+  const cityName = (id: number) => cities.find((c) => c.id === id)?.name_ar ?? service?.cities_names?.[service.cities.indexOf(id)];
+  const names = form.cities.map(cityName).filter(Boolean);
+  const years = Number(form.experience_years) || 0;
+
+  const save = async () => {
+    if (!form.title.trim() || !form.category || !form.contact_phone.trim() || !form.cities.length) return void toast.error("اكتب اسم النشاط وتخصصه ورقم التواصل، واختر مدينة واحدة على الأقل");
+    setState("busy");
+    const body = { ...form, category: Number(form.category), experience_years: years };
+    try {
+      if (service) {
+        await api.patch(ep.serviceUpdate(service.id), body);
+        setState("saved");
+      } else {
+        const { data } = await api.post<{ id?: number }>(ep.serviceCreate, body);
+        toast.success("نُشرت خدمتك");
+        onSaved(data?.id);
+      }
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      setState("idle");
+    }
+  };
+  const remove = async () => {
+    if (!service) return;
+    setState("busy");
+    try {
+      await api.delete(ep.serviceDelete(service.id));
+      setAsking(false);
+      onDeleted();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      setState("idle");
+    }
+  };
+  const addPhotos = async (files: File[]) => {
+    if (!service) return;
+    setUploading(true);
+    try {
+      for (const file of files) {
+        const body = new FormData();
+        body.append("image", await compressImage(file));
+        body.append("provider", String(service.id));
+        const { data } = await api.post<PortfolioItem>(ep.portfolioAdd, body, { headers: { "Content-Type": "multipart/form-data" } });
+        setPhotos((p) => [...p, data]);
+      }
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      setUploading(false);
     }
-  }, [user]);
-
-  useEffect(() => {
-    if (!authLoading && user) loadMine();
-  }, [authLoading, user, loadMine]);
-
-  const openCreate = () => {
-    setEditing(null);
-    setForm(emptyForm);
-    setPortfolio([]);
-    setShowForm(true);
   };
-
-  const openEdit = (s: MyService) => {
-    setEditing(s);
-    setPortfolio(s.portfolio ?? []);
-    setForm({
-      title: s.title ?? "",
-      category: (typeof s.category === "object" && s.category ? s.category.id : (s.category as number)) ?? "",
-      description: s.description ?? "",
-      video_url: s.video_url ?? "",
-      experience_years: s.experience_years ?? "",
-      contact_phone: s.contact_phone ?? "",
-      contact_whatsapp: s.contact_whatsapp ?? "",
-      cities: s.cities ?? [],
-    });
-    setShowForm(true);
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const toggleCity = (id: number) =>
-    setForm((f) => ({
-      ...f,
-      cities: f.cities.includes(id) ? f.cities.filter((c) => c !== id) : [...f.cities, id],
-    }));
-
-  const save = async () => {
-    if (!form.title.trim() || !form.category || !form.contact_phone.trim() || form.cities.length === 0) {
-      toast.error("يرجى تعبئة الاسم والتخصص ورقم التواصل ومدينة واحدة على الأقل");
-      return;
-    }
-    setSaving(true);
-    const body = {
-      title: form.title,
-      category: form.category,
-      description: form.description,
-      video_url: form.video_url,
-      experience_years: form.experience_years === "" ? 0 : form.experience_years,
-      contact_phone: form.contact_phone,
-      contact_whatsapp: form.contact_whatsapp,
-      cities: form.cities,
-    };
-    try {
-      if (editing) {
-        await api.patch(ep.serviceUpdate(editing.id), body);
-        toast.success("تم تحديث الخدمة");
-      } else {
-        await api.post(ep.serviceCreate, body);
-        toast.success("تم إنشاء الخدمة");
-      }
-      setShowForm(false);
-      setEditing(null);
-      loadMine();
-    } catch (err) { toast.error(getErrorMessage(err)); }
-    finally { setSaving(false); }
-  };
-
-  const remove = (s: MyService) => setConfirmTarget(s);
-
-  const confirmRemove = async () => {
-    const s = confirmTarget;
-    if (!s) return;
-    setDeletingId(s.id);
-    try {
-      await api.delete(ep.serviceDelete(s.id));
-      toast.success("تم حذف الخدمة");
-      if (editing?.id === s.id) { setShowForm(false); setEditing(null); }
-      setConfirmTarget(null);
-      loadMine();
-    } catch (err) { toast.error(getErrorMessage(err)); }
-    finally { setDeletingId(null); }
-  };
-
-  const addPortfolio = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file || !editing) return;
-    setUploading(true);
-    try {
-      const fd = new FormData();
-      fd.append("image", await compressImage(file));
-      fd.append("provider", String(editing.id)); // أيّ خدمة (المستخدم قد يملك عدّة)
-      const { data } = await api.post<PortfolioItem>(ep.portfolioAdd, fd, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      setPortfolio((p) => [...p, data]);
-      toast.success("تمت إضافة الصورة");
-    } catch (err) { toast.error(getErrorMessage(err)); }
-    finally { setUploading(false); }
-  };
-
-  const deletePortfolio = async (id: number) => {
+  const removePhoto = async (id: number) => {
     try {
       await api.delete(ep.portfolioDelete(id));
-      setPortfolio((p) => p.filter((x) => x.id !== id));
-    } catch (err) { toast.error(getErrorMessage(err)); }
+      setPhotos((p) => p.filter((x) => x.id !== id));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
   };
 
-  if (authLoading || loading) {
-    return <div className="max-w-2xl mx-auto px-4 py-8"><div className="h-96 bg-muted-100 animate-pulse rounded-2xl" /></div>;
-  }
-
-  const catName = (s: MyService) =>
-    typeof s.category === "object" && s.category ? s.category.name_ar ?? "" :
-    categories.find((c) => c.id === s.category)?.name_ar ?? "";
-
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-h3 font-bold text-ink">خدماتي</h1>
-        {!showForm && (
-          <Button onClick={openCreate}><AppIcons.addCircle className="h-4 w-4" /> أضف خدمة</Button>
-        )}
-      </div>
-
-      {/* قائمة خدماتي */}
-      {services.length > 0 && (
-        <div className="space-y-3 mb-6">
-          {services.map((s) => (
-            <div key={s.id} className="bg-white rounded-2xl card-shadow p-4 flex items-center gap-3">
-              <Link href={`/services/${s.id}`} className="flex-1 min-w-0">
-                <p className="font-bold text-ink truncate">{s.title}</p>
-                <p className="text-caption text-muted-500 mt-0.5">{catName(s)}</p>
-              </Link>
-              <button onClick={() => openEdit(s)} className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-primary/10 flex items-center justify-center text-muted-500 hover:text-primary" title="تعديل">
-                <AppIcons.penNewSquare className="h-4 w-4" />
-              </button>
-              <button onClick={() => remove(s)} disabled={deletingId === s.id} className="w-9 h-9 rounded-lg bg-muted-50 hover:bg-danger-50 flex items-center justify-center text-muted-500 hover:text-danger-600 disabled:opacity-50" title="حذف">
-                <AppIcons.trashBinTrash className="h-4 w-4" />
-              </button>
+    <>
+      <Split
+        aside={
+          <PhotoPanel src={servicePhoto(category?.name_ar)} position="object-[50%_40%]">
+            <div className="flex items-center justify-between gap-3">
+              <b className="text-h3 text-textPrimary">{form.title || "اسم نشاطك"}</b>
+              <Tag tone="warning">{!service ? "لم تُنشر بعد" : service.is_active === false ? "مخفيّة" : "معروضة"}</Tag>
             </div>
-          ))}
-        </div>
-      )}
-
-      {/* نموذج إنشاء/تعديل */}
-      {showForm && (
-        <div className="bg-white rounded-2xl card-shadow p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-ink">{editing ? "تعديل الخدمة" : "خدمة جديدة"}</h2>
-            {services.length > 0 && (
-              <button onClick={() => { setShowForm(false); setEditing(null); }} className="text-muted hover:text-muted-600">
-                <AppIcons.closeCircle className="h-5 w-5" />
-              </button>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-body font-medium text-muted-700 mb-1.5">اسم الخدمة/النشاط *</label>
-            <input className={field} value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
-          </div>
-
-          <div>
-            <label className="block text-body font-medium text-muted-700 mb-1.5">التخصص *</label>
-            <select className={`${field} h-11 bg-white`} value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value ? Number(e.target.value) : "" }))}>
-              <option value="">اختر التخصص</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.name_ar}</option>)}
-            </select>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <label className="block text-body font-medium text-muted-700">الوصف</label>
-              <SuggestDescriptionButton kind="service" title={form.title} onSuggest={(d) => setForm((f) => ({ ...f, description: d }))} />
-              {form.description?.trim().length >= 10 && (
-                <ImproveTextButton kind="service" text={form.description} onImprove={(d) => setForm((f) => ({ ...f, description: d }))} />
-              )}
+            <p className="text-body text-textSecondary">{[names[0], years ? `خبرة ${countText(years, ["سنة", "سنتين", "سنوات", "سنة"])}` : category?.name_ar].filter(Boolean).join("، ") || "اختر مدينتك وتخصصك"}</p>
+            {service
+              ? <Link href={`/services/${service.id}`} className={buttonClass({ variant: "soft", fullWidth: true, className: "mt-4" })}>كما يراها العميل</Link>
+              : <Button variant="gold" fullWidth className="mt-4" loading={state === "busy"} onClick={save}>انشر خدمتك</Button>}
+          </PhotoPanel>
+        }
+      >
+        <Panel className="flex-1">
+          {service ? (
+            <div className="flex items-start justify-between gap-3">
+              <PanelTitle>عدّل خدمتك</PanelTitle>
+              {onAdd && <button type="button" onClick={onAdd} className="-my-1.5 min-h-tap shrink-0 text-body font-semibold text-primary hover:underline">خدمة أخرى</button>}
             </div>
-            <textarea rows={3} className={`${field} resize-none`} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} placeholder="اكتب وصفاً لخدمتك..." />
-          </div>
-          <div>
-            {/* فيديو أعمال المزوّد — أقنع من وصف مكتوب. */}
-            <label className="block text-body font-medium text-muted-700 mb-1.5">رابط فيديو يوتيوب (اختياري)</label>
-            <input
-              className={field}
-              dir="ltr"
-              placeholder="https://youtu.be/..."
-              value={form.video_url}
-              onChange={(e) => setForm((f) => ({ ...f, video_url: e.target.value }))}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
+          ) : (
+            <PickTiles title="ما مهنتك؟" cols={8} small first={FIRST_CATEGORIES} more="تخصص آخر" value={form.category} onChange={(v) => set({ category: v })} options={categories.map((c) => ({ value: String(c.id), label: c.name_ar, Icon: getTradeIcon(c.icon) }))} />
+          )}
+          <Grid cols={2} className="mt-3.5 gap-3">
+            <Input label="اسم النشاط" placeholder="مثال: مقاول بناء" value={form.title} onChange={(e) => set({ title: e.target.value })} />
+            <Input label="سنوات الخبرة" inputMode="numeric" endIcon={<span className="text-caption text-textSecondary">سنة</span>} value={form.experience_years} onChange={(e) => set({ experience_years: e.target.value.replace(/\D/g, "").slice(0, 2) })} />
+          </Grid>
+          <Textarea className="mt-4" label="نبذة" placeholder="ماذا تنفّذ؟ وما الذي يميّز عملك؟" rows={5} value={form.description} onChange={(e) => set({ description: e.target.value })}
+            tools={form.description.trim().length >= 10
+              ? <ImproveTextButton kind="service" text={form.description} onImprove={(description) => set({ description })} />
+              : <SuggestDescriptionButton kind="service" title={form.title} onSuggest={(description) => set({ description })} />} />
+          <MoreFields title={service ? "التخصص والمدن ورقم التواصل" : "المدن ورقم التواصل"} open={!service || undefined}>
+            {service && <Select label="التخصص" options={categories.map((c) => ({ value: c.id, label: c.name_ar }))} value={form.category} onChange={(e) => set({ category: e.target.value })} />}
             <div>
-              <label className="block text-body font-medium text-muted-700 mb-1.5">سنوات الخبرة</label>
-              <input type="number" min={0} className={field} value={form.experience_years} onChange={(e) => setForm((f) => ({ ...f, experience_years: toEnglishDigits(e.target.value) ? Number(toEnglishDigits(e.target.value)) : "" }))} />
-            </div>
-            <div>
-              <label className="block text-body font-medium text-muted-700 mb-1.5">رقم التواصل *</label>
-              <PhoneField label="" value={form.contact_phone} onChange={(v) => setForm((f) => ({ ...f, contact_phone: v }))} />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-body font-medium text-muted-700 mb-1.5">واتساب (اختياري)</label>
-            <PhoneField label="" value={form.contact_whatsapp} onChange={(v) => setForm((f) => ({ ...f, contact_whatsapp: v }))} />
-          </div>
-
-          <div>
-            <label className="block text-body font-medium text-muted-700 mb-1.5">مدن الخدمة * (اختر واحدة أو أكثر)</label>
-            <div className="flex flex-wrap gap-2">
-              {cities.map((c) => {
-                const on = form.cities.includes(c.id);
-                return (
-                  <button key={c.id} type="button" onClick={() => toggleCity(c.id)}
-                    className={`px-3 py-1.5 rounded-full text-body border transition-colors ${on ? "bg-primary text-white border-primary" : "bg-white text-muted-600 border-muted-200 hover:border-primary/40"}`}>
-                    {c.name_ar ?? c.name}
+              <Select label="مدن العمل" options={[{ value: "", label: "أضف مدينة" }, ...cities.filter((c) => !form.cities.includes(c.id)).map((c) => ({ value: c.id, label: c.name_ar }))]} value="" onChange={(e) => e.target.value && set({ cities: [...form.cities, Number(e.target.value)] })} />
+              <div className="mt-2 flex flex-wrap gap-2">
+                {form.cities.map((id) => (
+                  <button key={id} type="button" aria-label={`احذف ${cityName(id) ?? "المدينة"}`} onClick={() => set({ cities: form.cities.filter((c) => c !== id) })} className="inline-flex min-h-tap items-center gap-1.5 rounded-full bg-background px-4 text-body font-semibold text-textPrimary hover:bg-primary-100">
+                    {cityName(id) ?? "مدينة أخرى"} <AppIcons.closeCircle className="h-4.5 w-4.5" />
                   </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <Button onClick={save} loading={saving} fullWidth>{editing ? "حفظ التغييرات" : "إنشاء الخدمة"}</Button>
-
-          {/* معرض الأعمال — عند التعديل فقط */}
-          {editing && (
-            <div className="border-t border-muted-100 pt-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-bold text-ink">معرض الأعمال</h3>
-                <label className="text-body text-primary font-medium cursor-pointer">
-                  {uploading ? "جارٍ الرفع..." : "+ إضافة صورة"}
-                  <input type="file" accept="image/*" className="hidden" onChange={addPortfolio} disabled={uploading} />
-                </label>
+                ))}
               </div>
-              {portfolio.length === 0 ? (
-                <p className="text-body text-muted text-center py-4">لا توجد صور بعد</p>
-              ) : (
-                <div className="grid grid-cols-3 gap-3">
-                  {portfolio.map((p) => (
-                    <div key={p.id} className="relative group rounded-xl overflow-hidden bg-muted-100 aspect-square">
-                      <img src={p.image} alt={p.title ?? ""} className="w-full h-full object-cover" />
-                      <button onClick={() => deletePortfolio(p.id)} className="absolute top-1 left-1 bg-black/50 text-white rounded-full w-6 h-6 text-caption opacity-0 group-hover:opacity-100 transition-opacity">✕</button>
-                    </div>
-                  ))}
-                </div>
-              )}
+            </div>
+            <PhoneField label="رقم التواصل" value={form.contact_phone} onChange={(contact_phone) => set({ contact_phone })} />
+            <PhoneField label="واتساب (اختياري)" value={form.contact_whatsapp} onChange={(contact_whatsapp) => set({ contact_whatsapp })} />
+            <Input label="رابط فيديو يوتيوب (اختياري)" dir="ltr" placeholder="https://youtu.be/…" value={form.video_url} onChange={(e) => set({ video_url: e.target.value })} />
+          </MoreFields>
+          {service && (
+            <div className="mt-4.5 flex flex-wrap items-center justify-between gap-3">
+              <Button variant="gold" className="min-w-55" loading={state === "busy"} onClick={save}>{state === "saved" ? "حُفظت التعديلات" : "حفظ التعديلات"}</Button>
+              <button type="button" onClick={() => setAsking(true)} className="min-h-tap text-body font-semibold text-danger hover:underline">احذف الخدمة</button>
             </div>
           )}
-        </div>
-      )}
+        </Panel>
+      </Split>
 
-      <ConfirmDialog
-        open={!!confirmTarget}
-        title="حذف الخدمة"
-        message={confirmTarget ? `هل تريد حذف خدمة «${confirmTarget.title}»؟` : undefined}
-        confirmLabel="حذف"
-        variant="danger"
-        loading={deletingId != null}
-        onConfirm={confirmRemove}
-        onCancel={() => setConfirmTarget(null)}
-      />
-    </div>
+      {service && (
+        <Panel>
+          <PanelTitle note="الصور أول ما ينظر إليه العميل.">معرض الأعمال</PanelTitle>
+          <Grid cols={4} className="mt-4 gap-3">
+            {photos.map((p) => <PhotoThumb key={p.id} src={p.image} alt={p.title ?? "من أعمالي"} onRemove={() => removePhoto(p.id)} className="h-47.5" />)}
+            <PhotoDrop multiple busy={uploading} title={photos.length ? "أضف صورة أخرى" : "أضف أول صورة"} note="من عمل أنجزته" onFiles={addPhotos} className="h-47.5" />
+            {SHOTS.slice(photos.length).map((s) => <PhotoDrop key={s.title} title={s.title} Icon={s.Icon} onFiles={addPhotos} className="h-47.5 opacity-75" />)}
+          </Grid>
+        </Panel>
+      )}
+      <ConfirmDialog open={asking} title="احذف الخدمة" message={`تُحذف «${service?.title}» وصورها وتقييماتها، ولا تعود.`} confirmLabel="احذفها" variant="danger" loading={state === "busy"} onConfirm={remove} onCancel={() => setAsking(false)} />
+    </>
   );
 }

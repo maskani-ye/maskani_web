@@ -46,8 +46,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               "w-full min-h-13 rounded-xl border bg-surface text-textPrimary placeholder:text-textHint",
               "transition-all duration-200 text-body",
               "focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary",
-              startIcon ? "pe-4 ps-12" : "px-4",
-              endIcon ? "pe-12" : "",
+              // الأيقونة تتبع اتّجاه الصفحة، والحقل قد يكون `ltr` (رقم أو رابط)
+              startIcon ? "pr-12" : "pr-4",
+              endIcon ? "pl-12" : "pl-4",
               error ? "border-danger-500 focus:ring-danger-200 focus:border-danger-500" : "border-divider",
               className
             )}

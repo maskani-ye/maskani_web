@@ -49,11 +49,11 @@ export function ImproveTextButton({
       disabled={loading}
       className={
         className ??
-        "inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-primary/10 text-primary px-3 py-1.5 text-caption font-semibold hover:bg-primary/20 transition-colors disabled:opacity-60"
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-caption font-semibold text-primary hover:underline disabled:opacity-60"
       }
     >
-      {loading ? <AppIcons.refresh className="h-3.5 w-3.5 animate-spin" /> : <AppIcons.stars className="h-3.5 w-3.5" />}
-      {loading ? "جارٍ التحسين…" : "تحسين النصّ"}
+      {loading ? <AppIcons.refresh className="h-4 w-4 animate-spin" /> : <AppIcons.stars className="h-4 w-4" />}
+      {loading ? "جارٍ التحسين…" : "حسّن النصّ"}
     </button>
   );
 }

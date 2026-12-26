@@ -17,7 +17,7 @@ import { breadcrumbList, sectionLabel } from "@/lib/seo";
 import { useAuth } from "@/context/AuthContext";
 import { Tiles } from "@/components/ui/Choice";
 import { Button } from "@/components/ui/Button";
-import { getServiceIcon } from "@/lib/serviceIcons";
+import { getTradeIcon } from "@/lib/serviceIcons";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 import { formatNumber } from "@/lib/utils";
 
@@ -96,7 +96,7 @@ export default function ServicesPage() {
         surface
         tall="xl"
         cols={more ? 8 : 6}
-        options={[...shown.map((c) => ({ value: String(c.id), label: c.name_ar, Icon: getServiceIcon(c.icon) })), ...(more ? [{ value: MORE, label: "المزيد", Icon: AppIcons.widget }] : [])]}
+        options={[...shown.map((c) => ({ value: String(c.id), label: c.name_ar, Icon: getTradeIcon(c.icon) })), ...(more ? [{ value: MORE, label: "المزيد", Icon: AppIcons.widget }] : [])]}
         value={filters.category}
         onChange={(id) => (id === MORE ? setAll(true) : setFilters((p) => ({ ...p, category: p.category === id ? "" : id })))}
       />

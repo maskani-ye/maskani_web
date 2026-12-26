@@ -15,6 +15,8 @@ export abstract class AppLightColors {
   static readonly facebook = '#1877F2';
   /// مفتاح مطفأ
   static readonly switchOff = '#B4C1BF';
+  /// نجمة لم تُختر
+  static readonly starOff = '#C6D3D0';
   static readonly telegram = '#229ED9';
 }
 

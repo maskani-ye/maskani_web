@@ -1,130 +1,113 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { api, getErrorMessage } from "@/lib/api";
-import type { City } from "@/types";
-import { Button } from "@/components/ui/Button";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { Input } from "@/components/ui/Input";
-import { PhoneField } from "@/components/ui/PhoneField";
-import { Select } from "@/components/ui/Select";
-import * as AppIcons from "@/lib/core/themes/app_icons";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { useAuth } from "@/context/AuthContext";
+import { PhotoPanel } from "@/components/cards/PhotoPanel";
+import { MoreFields, PhotoDrop, PhotoThumb, Textarea } from "@/components/forms/fields";
+import { PickTiles } from "@/components/forms/PickTiles";
+import { Grid, PageShell, Panel, Split } from "@/components/layout/PageShell";
+import Link from "@/components/nav/MarketLink";
+import { RulesBand } from "@/components/reports/RulesBand";
+import { Button } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/buttonClass";
+import { Done } from "@/components/ui/Done";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { useAuthGate } from "@/context/AuthGate";
+import { useCity } from "@/context/CityContext";
+import { api, getErrorMessage } from "@/lib/api";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { compressImages } from "@/lib/imageCompression";
+import type { FraudType } from "@/types";
 
-const FRAUD_TYPES = [
-  { value: "fake_property", label: "عقار وهمي" },
-  { value: "scam", label: "احتيال / نصب" },
-  { value: "fake_owner", label: "انتحال صفة المالك" },
-  { value: "double_rent", label: "تأجير مزدوج" },
-  { value: "deposit_theft", label: "سرقة عربون" },
-  { value: "other", label: "أخرى" },
-];
+/** الأربعة الأولى أكثر ما يقع، والبقية بزرّ «نوع آخر» */
+const KINDS = [
+  { value: "deposit_theft", label: "سرقة عربون", Icon: AppIcons.dangerTriangle },
+  { value: "fake_photos", label: "صور كاذبة", Icon: AppIcons.camera },
+  { value: "fake_owner", label: "انتحال مالك", Icon: AppIcons.userBlock },
+  { value: "forged_documents", label: "وثائق مزوّرة", Icon: AppIcons.documentText },
+  { value: "fake_property", label: "عقار وهمي", Icon: AppIcons.home2 },
+  { value: "double_rent", label: "تأجير مزدوج", Icon: AppIcons.key },
+  { value: "scam", label: "احتيال آخر", Icon: AppIcons.shieldWarning },
+  { value: "other", label: "غير ذلك", Icon: AppIcons.widget },
+] satisfies { value: FraudType; label: string; Icon: unknown }[];
+const PHOTOS = 5;
 
 export default function CreateFraudReportPage() {
-  const { user } = useAuth();
   const { requireAuth } = useAuthGate();
-  const router = useRouter();
-  const [cities, setCities] = useState<City[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [images, setImages] = useState<File[]>([]);
-  const [form, setForm] = useState({
-    accused_name: "", accused_phone: "", accused_profile_link: "",
-    fraud_type: "", title: "", details: "", city: "",
-  });
+  const { cityId, cities } = useCity();
+  const [form, setForm] = useState({ fraud_type: "deposit_theft", title: "", details: "", accused_name: "", accused_phone: "", accused_profile_link: "" });
+  const [city, setCity] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [sure, setSure] = useState(false);
+  const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
+  const previews = useMemo(() => photos.map((f) => URL.createObjectURL(f)), [photos]);
+  const field = (k: keyof typeof form) => ({ value: form[k], onChange: (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value })) });
 
-  useEffect(() => {
-    if (!requireAuth()) return;
-    api.get("/cities/").then((r) => setCities(r.data.results ?? [])).catch(() => {});
-  }, [user, router]);
-
-  const handleChange = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
-
-  const handleImages = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setImages((p) => [...p, ...Array.from(e.target.files!)].slice(0, 5));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
+  const send = async () => {
+    setState("busy");
     try {
-      const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => { if (v) fd.append(k, v); });
-      (await compressImages(images)).forEach((img) => fd.append("images", img));
-      const { data } = await api.post("/reports/create/", fd, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      toast.success("تم رفع البلاغ بنجاح");
-      router.push(`/reports/${data.id}`);
+      const body = new FormData();
+      Object.entries({ ...form, city: city ?? cityId }).forEach(([k, v]) => { if (v) body.append(k, v); });
+      (await compressImages(photos)).forEach((f) => body.append("images", f));
+      await api.post("/reports/create/", body, { headers: { "Content-Type": "multipart/form-data" } });
+      setState("sent");
     } catch (err) {
       toast.error(getErrorMessage(err));
-    } finally {
-      setLoading(false);
+      setState("idle");
     }
+  };
+  const submit = () => {
+    if (!form.title.trim() || !form.details.trim()) return void toast.error("اكتب ما حدث باختصار، ثم تفاصيله");
+    if (!form.accused_name.trim()) return void toast.error("اكتب اسم المُبلَّغ عنه كما عرّف نفسه");
+    if (!sure) return void toast.error("أكّد أن ما كتبته صحيح حسب علمك");
+    if (requireAuth(() => { void send(); })) void send();
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-6">
-        <PageHeader icon={<AppIcons.shieldWarning />} title="رفع بلاغ احتيال"
-          subtitle="ساعد الآخرين على تجنّب الاحتيال العقاري" />
-      </div>
-
-      <form onSubmit={handleSubmit} className="bg-white rounded-3xl card-shadow p-6 space-y-5">
-        <Input label="عنوان البلاغ" placeholder="وصف مختصر لما حدث" value={form.title} onChange={(e) => handleChange("title", e.target.value)} required />
-        <div className="grid grid-cols-2 gap-4">
-          <Input label="اسم المتهم" placeholder="الاسم الكامل" value={form.accused_name} onChange={(e) => handleChange("accused_name", e.target.value)} required />
-          <PhoneField label="رقم هاتف المتهم" value={form.accused_phone} onChange={(v) => handleChange("accused_phone", v)} />
-        </div>
-        <Input label="رابط العقار أو البروفايل" placeholder="https://..." value={form.accused_profile_link} onChange={(e) => handleChange("accused_profile_link", e.target.value)} dir="ltr" />
-        <div className="grid grid-cols-2 gap-4">
-          <Select label="نوع الاحتيال" options={FRAUD_TYPES} value={form.fraud_type} onChange={(e) => handleChange("fraud_type", e.target.value)} required placeholder="اختر النوع" />
-          <Select label="المدينة" options={cities.map((c) => ({ value: c.id, label: c.name_ar }))} value={form.city} onChange={(e) => handleChange("city", e.target.value)} placeholder="اختر المدينة" />
-        </div>
-        <div>
-          <label className="text-body font-semibold text-muted-700 mb-1.5 block">تفاصيل البلاغ <span className="text-danger-500">*</span></label>
-          <textarea
-            value={form.details}
-            onChange={(e) => handleChange("details", e.target.value)}
-            rows={5}
-            placeholder="اشرح ما حدث بالتفصيل — كلما كانت التفاصيل أدق كان البلاغ أكثر مصداقية"
-            required
-            className="w-full border border-muted-200 rounded-xl px-4 py-3 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
-          />
-        </div>
-
-        {/* Image Upload */}
-        <div>
-          <label className="text-body font-semibold text-muted-700 mb-1.5 block">أدلة وصور (حتى 5 صور)</label>
-          <label className="flex items-center justify-center gap-2 h-24 border-2 border-dashed border-muted-200 rounded-xl cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors">
-            <AppIcons.cloudUpload className="h-5 w-5 text-muted" />
-            <span className="text-body text-muted">اضغط لرفع الصور</span>
-            <input type="file" multiple accept="image/*" onChange={handleImages} className="hidden" />
-          </label>
-          {images.length > 0 && (
-            <div className="flex gap-2 mt-3 flex-wrap">
-              {images.map((img, i) => (
-                <div key={i} className="relative w-16 h-14 rounded-xl overflow-hidden">
-                  <img src={URL.createObjectURL(img)} alt="" className="w-full h-full object-cover" />
-                  <button type="button" onClick={() => setImages((p) => p.filter((_, j) => j !== i))} className="absolute top-0.5 right-0.5 w-5 h-5 bg-danger-500 rounded-full flex items-center justify-center">
-                    <AppIcons.closeCircle className="h-3 w-3 text-white" />
-                  </button>
+    <PageShell title="نبّه غيرك قبل أن يقع" lead="اكتب ما حدث لك فعلًا، والمجتمع يصوّت عليه." crumbs={[{ label: "البلاغات", href: "/reports" }, { label: "رفع بلاغ" }]}>
+      {state === "sent" ? (
+        <Done title="وصل بلاغك" text="نراجعه أولًا، ثم يراه المجتمع ويصوّت عليه. شكرًا لأنك نبّهت غيرك."><Link href="/reports" className={buttonClass({ fullWidth: true })}>عودة إلى البلاغات</Link></Done>
+      ) : (
+        <>
+          <Split
+            aside={
+              <PhotoPanel dark photo="plans">
+                <h2 className="text-h2">قبل أن ترسل</h2>
+                <p className="mb-2.5 mt-1.5 text-body text-onDark">يقرأ بلاغك كل من يبحث عن بيت، فاكتب ما حدث لك أنت.</p>
+                <button type="button" role="checkbox" aria-checked={sure} onClick={() => setSure((v) => !v)} className="flex min-h-13 items-center gap-3 text-start text-body">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-check border-1.5 border-onPrimary text-gold">{sure && <AppIcons.checkCircle weight="Bold" className="h-6 w-6" />}</span>
+                  ما كتبته صحيح حسب علمي
+                </button>
+                <Button variant="gold" size="lg" fullWidth className="mt-3.5" loading={state === "busy"} onClick={submit}>إرسال البلاغ</Button>
+              </PhotoPanel>
+            }
+          >
+            <Panel className="flex-1">
+              <PickTiles title="ماذا حدث؟" cols={4} pairs first={4} more="نوع آخر" options={KINDS} value={form.fraud_type} onChange={(fraud_type) => setForm((f) => ({ ...f, fraud_type }))} />
+              <Grid cols={2} className="mt-5 gap-4">
+                <div>
+                  <Input label="باختصار" placeholder="مثال: أخذ العربون ثم أغلق هاتفه" {...field("title")} />
+                  <Textarea className="mt-4" label="التفاصيل" placeholder="متى؟ أين؟ كم دفعت؟" rows={6} {...field("details")} />
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <Button type="submit" fullWidth loading={loading} size="lg" variant="danger">
-          <AppIcons.shieldWarning className="h-4 w-4" />
-          نشر البلاغ
-        </Button>
-      </form>
-    </div>
+                <div className="flex flex-col gap-4">
+                  <Input label="اسم المُبلَّغ عنه" placeholder="كما عرّف نفسه" startIcon={<AppIcons.user className="h-5 w-5 text-textHint" />} {...field("accused_name")} />
+                  <Input label="رقمه (اختياري)" type="tel" placeholder="7XX XXX XXX" startIcon={<AppIcons.phone className="h-5 w-5 text-textHint" />} {...field("accused_phone")} />
+                  {previews.length > 0 && (
+                    <div className="grid grid-cols-3 gap-2">{previews.map((src, i) => <PhotoThumb key={src} src={src} alt={`دليل ${i + 1}`} onRemove={() => setPhotos((p) => p.filter((_, j) => j !== i))} className="h-23" />)}</div>
+                  )}
+                  {photos.length < PHOTOS && <PhotoDrop multiple title={photos.length ? "أضف صورة أخرى" : "أضف أدلة، حتى 5 صور"} note="محادثات، إيصالات، أو صورة الإعلان" onFiles={(f) => setPhotos((p) => [...p, ...f].slice(0, PHOTOS))} className="min-h-27.5 flex-1" />}
+                </div>
+              </Grid>
+              <MoreFields title="المدينة ورابط الإعلان">
+                <Select label="المدينة" placeholder="بلا مدينة" options={cities.map((c) => ({ value: c.id, label: c.name_ar }))} value={city ?? cityId} onChange={(e) => setCity(e.target.value)} />
+                <Input label="رابط العقار أو الحساب (اختياري)" dir="ltr" placeholder="https://" {...field("accused_profile_link")} />
+              </MoreFields>
+            </Panel>
+          </Split>
+          <RulesBand />
+        </>
+      )}
+    </PageShell>
   );
 }

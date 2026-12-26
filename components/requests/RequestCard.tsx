@@ -39,23 +39,30 @@ export interface RequestCardData {
 }
 
 /**
- * بطاقة طلب عقاري موحّدة — مصدر واحد لكل الصفحات. ❌ لا تُكرّرها.
- *
  * ⚠️ العنوان الغائب يُركَّب من الطلب نفسه («مطلوب شقة للإيجار الشهري في إب»)،
  * لا من اسم صاحبه: خمس بطاقات تقول «فلان يبحث عن عقار» لا يفرّق بينها شيء.
  */
-export function RequestCard({ request: req }: { request: RequestCardData }) {
+export function requestTitle(req: RequestCardData): string {
+  if (req.title) return req.title;
   const type = req.property_type_name || propertyTypeName(req.property_type);
-  const composed = ["مطلوب", type && type !== "أي نوع" ? type : "عقار", FOR_OFFER[req.offer_type ?? ""] ?? "", req.city_name ? `في ${req.city_name}` : ""]
-    .filter(Boolean).join(" ");
-  const subtitle = [
+  return ["مطلوب", type && type !== "أي نوع" ? type : "عقار", FOR_OFFER[req.offer_type ?? ""] ?? "", req.city_name ? `في ${req.city_name}` : ""].filter(Boolean).join(" ");
+}
+
+/** أين، وكم غرفة. */
+export function requestPlace(req: RequestCardData): string {
+  return [
     [req.neighborhood, req.city_name].filter(Boolean).join("، "),
     req.rooms_needed ? (req.rooms_needed === 1 ? "غرفة" : req.rooms_needed === 2 ? "غرفتان" : `${formatNumber(req.rooms_needed)} غرف`) : "",
   ].filter(Boolean).join("، ");
+}
 
+/**
+ * بطاقة طلب عقاري موحّدة — مصدر واحد لكل الصفحات. ❌ لا تُكرّرها.
+ */
+export function RequestCard({ request: req }: { request: RequestCardData }) {
   return (
     <Link href={`/requests/${req.id}`} className="block">
-      <RequestRow id={req.id} title={req.title || composed} subtitle={subtitle || type} budget={req.budget_max} currency={req.currency} offers={req.offers_count ?? 0} expiresAt={req.expires_at} />
+      <RequestRow id={req.id} title={requestTitle(req)} subtitle={requestPlace(req) || req.property_type_name || propertyTypeName(req.property_type)} budget={req.budget_max} currency={req.currency} offers={req.offers_count ?? 0} expiresAt={req.expires_at} />
     </Link>
   );
 }

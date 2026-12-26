@@ -31,6 +31,8 @@ export abstract class AppTextScale {
   static readonly label: TextStyle = { fontSize: '16px', lineHeight: '1.5', fontWeight: AppFontWeight.semiBold };
   static readonly figure: TextStyle = { fontSize: '24px', lineHeight: '1.45', fontWeight: AppFontWeight.semiBold };
   static readonly figureLg: TextStyle = { fontSize: '28px', lineHeight: '1.4', fontWeight: AppFontWeight.semiBold };
+  static readonly numeral: TextStyle = { fontSize: '44px', lineHeight: '1', fontWeight: AppFontWeight.bold };
+  static readonly numeralLg: TextStyle = { fontSize: '64px', lineHeight: '1.15', fontWeight: AppFontWeight.bold, letterSpacing: '-0.03em' };
   static readonly priceLg: TextStyle = { fontSize: '38px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.01em' };
   static readonly price: TextStyle = { fontSize: '22px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.01em' };
 

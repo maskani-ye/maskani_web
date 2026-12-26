@@ -1,20 +1,14 @@
 "use client";
+
+import { useId, type ReactNode } from "react";
 import { toEnglishDigits } from "@/lib/digits";
-import { FIELD } from "@/components/ui/field";
+import { FIELD, FIELD_LABEL } from "@/components/ui/field";
+import { cn, formatNumber } from "@/lib/utils";
 
 /**
- * حقل إدخال مبلغ مالي — يبسّط إدخال الأرقام الكبيرة (مثل الريال اليمني):
- *  • يعرض فواصل الآلاف أثناء الكتابة (5,000,000) لكن يُخرج الرقم الخام ("5000000").
- *  • يُظهر تلميح المقدار (٥ مليون / ٧٥٠ ألف) لتأكيد بصري سريع.
- *  • اختياري — الفراغ مسموح ويعني «السعر عند التواصل».
- * الباك اند يستقبل الرقم الخام دائماً (لا فواصل).
+ * حقل مبلغ: يعرض فواصل الآلاف أثناء الكتابة ويُخرج الرقم الخام ("5000000").
+ * الفراغ مسموح ويعني «السعر عند التواصل».
  */
-
-function groupDigits(raw: string): string {
-  const digits = (raw ?? "").replace(/\D/g, "");
-  if (!digits) return "";
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
 
 /** تلميح مقدار مختصر بالعربية (ألف/مليون/مليار) — null إن أقلّ من ألف. */
 export function magnitudeHint(raw: string): string | null {
@@ -35,37 +29,34 @@ export function magnitudeHint(raw: string): string | null {
   return null;
 }
 
-export function MoneyInput({
-  value,
-  onChange,
-  symbol,
-  placeholder = "0",
-  className = "",
-}: {
+export function MoneyInput({ value, onChange, symbol, label, placeholder = "0", hint = true, className }: {
   value: string;
   onChange: (raw: string) => void;
-  symbol?: string;
+  symbol?: ReactNode;
+  label?: string;
   placeholder?: string;
+  /** سطر المقدار تحت الحقل */
+  hint?: boolean;
   className?: string;
 }) {
-  const hint = magnitudeHint(value);
+  const id = useId();
+  const size = hint ? magnitudeHint(value) : null;
   return (
     <div>
+      {label && <label htmlFor={id} className={cn(FIELD_LABEL, "mb-1.5 block")}>{label}</label>}
       <div className="relative">
         <input
-          className={`${FIELD} ${symbol ? "pl-19" : ""} ${className}`}
+          id={id}
+          className={cn(FIELD, symbol && "pe-14", className)}
           type="text"
           inputMode="numeric"
-          dir="ltr"
           placeholder={placeholder}
-          value={groupDigits(value)}
-          onChange={(e) => onChange(toEnglishDigits(e.target.value).replace(/\D/g, ""))}
+          value={value ? formatNumber(Number(value)) : ""}
+          onChange={(e) => onChange(toEnglishDigits(e.target.value).replace(/\D/g, "").replace(/^0+(?=\d)/, ""))}
         />
-        {symbol && (
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-body text-textSecondary">{symbol}</span>
-        )}
+        {symbol && <span className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-caption text-textSecondary">{symbol}</span>}
       </div>
-      {hint && <p className="mt-1.5 text-caption text-textSecondary">≈ {hint}</p>}
+      {size && <p className="mt-1.5 text-caption text-textSecondary">{size}</p>}
     </div>
   );
 }

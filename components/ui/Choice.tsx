@@ -10,22 +10,27 @@ const COLS: Record<number, string> = {
 };
 
 /** بلاطات اختيار واحد: صفٌّ متساوٍ، والمختار بلون الهوية. ومع أيقونة تصير أطول. */
-export function Tiles<T extends string | number | boolean>({ label, options, value, onChange, cols = options.length, surface = false, tall, className }: {
+export function Tiles<T extends string | number | boolean>({ label, options, value, onChange, cols = options.length, surface = false, tall, small = false, pairs = false, className }: {
   label: string; options: ChoiceOption<T>[]; value: T | null; onChange: (v: T) => void; cols?: number;
   /** خلفية بيضاء بدل الرمادية: حين تقع البلاطات على الورقة لا داخل لوحة */
   surface?: boolean;
   /** ارتفاع صفّ الأيقونات */
   tall?: "md" | "lg" | "xl";
+  /** نصّ أصغر حين تطول الأسماء */
+  small?: boolean;
+  /** زوجان في الصفّ على الهاتف */
+  pairs?: boolean;
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={cn("grid gap-2", COLS[cols] ?? "grid-cols-3", className)}>
+    <div role="group" aria-label={label} className={cn("grid gap-2", COLS[cols] ?? "grid-cols-3", pairs && "max-sm:grid-cols-2", className)}>
       {options.map((o) => {
         const on = o.value === value;
         return (
           <button key={String(o.value)} type="button" aria-pressed={on} onClick={() => onChange(o.value)}
             className={cn(
-              "flex min-h-13 items-center justify-center rounded-card px-1.5 py-2 text-center text-body font-semibold transition-colors duration-200",
+              "flex min-h-13 items-center justify-center rounded-card px-1.5 py-2 text-center font-semibold transition-colors duration-200",
+              small ? "text-caption" : "text-body",
               o.Icon && ["flex-col gap-1.5", tall === "xl" ? "min-h-28" : tall === "lg" ? "min-h-23" : "min-h-19"],
               on ? "bg-primary text-onPrimary" : [surface ? "bg-surface" : "bg-background", "text-textPrimary hover:bg-primary-200"],
             )}>

@@ -1,237 +1,121 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { MarketLink } from "@/components/nav/MarketLink";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { ImproveTextButton } from "@/components/ai/ImproveTextButton";
+import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
+import { ZoneMap } from "@/components/cards/shell";
+import { Budget, budgetMax, FieldGroup, Textarea } from "@/components/forms/fields";
+import { FIRST_TYPES, PickTiles, typeIcon, usePropertyTypes } from "@/components/forms/PickTiles";
+import { PostingFields, usePosting } from "@/components/forms/PostingFields";
+import { Grid, PageShell, Panel, Split } from "@/components/layout/PageShell";
 import Link from "@/components/nav/MarketLink";
-import { api, getErrorMessage } from "@/lib/api";
-import { endpoints } from "@/lib/endpoints";
-import { useAuth } from "@/context/AuthContext";
-import { useAuthGate } from "@/context/AuthGate";
-import { useCity } from "@/context/CityContext";
-import type { City, PropertyTypeItem } from "@/types";
 import { Button } from "@/components/ui/Button";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { buttonClass } from "@/components/ui/buttonClass";
+import { Tiles } from "@/components/ui/Choice";
+import { Done } from "@/components/ui/Done";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import { PhoneField } from "@/components/ui/PhoneField";
-import { MoneyInput } from "@/components/ui/MoneyInput";
+import { useAuthGate } from "@/context/AuthGate";
+import { api, getErrorMessage } from "@/lib/api";
 import * as AppIcons from "@/lib/core/themes/app_icons";
-import { toast } from "sonner";
-import { SuggestDescriptionButton } from "@/components/ai/SuggestDescriptionButton";
-import { ImproveTextButton } from "@/components/ai/ImproveTextButton";
-import { CURRENCIES } from "@/lib/utils";
+import { CURRENCY_SYMBOLS, formatNumber } from "@/lib/utils";
 
-// أنواع العقارات تُجلب من الجدول الذي تديره اللوحة لا من قائمة مجمّدة هنا:
-// حتى يستطيع الباحث أن يطلب «مزرعة» أو «مكتب» تماماً كما ينشرها الناشر.
-const OFFER_TYPE_OPTS = [
-  { value: "sale", label: "للشراء" },
-  { value: "rent_monthly", label: "إيجار شهري" },
-  { value: "rent_yearly", label: "إيجار سنوي" },
-  { value: "rent_daily", label: "إيجار يومي" },
-  { value: "any", label: "أي نوع" },
-];
-// المصدر الموحّد للعملات — لا تُكرَّر القائمة في الصفحات.
-const CURRENCY_OPTS = CURRENCIES.map((c) => ({ value: c.value, label: c.label }));
+const ANY = "any";
+/** ما يُسكن وحده تُعدّ غرفه */
+const HOMES = ["apartment", "house", "rooms", "building", ANY];
+const ROOMS = ["", "غرفة", "غرفتين", "3 غرف", "4 غرف", "5 غرف فأكثر"];
+const PERIODS = [{ value: "rent_monthly", label: "إيجار شهري" }, { value: "rent_yearly", label: "إيجار سنوي" }, { value: "rent_daily", label: "إيجار يومي" }];
+const DAYS = [{ value: 7, label: "أسبوع" }, { value: 14, label: "أسبوعان" }, { value: 30, label: "شهر" }, { value: 60, label: "شهران" }, { value: 90, label: "ثلاثة أشهر" }];
 
 export default function CreateRequestPage() {
-  const { user, loading: authLoading } = useAuth();
   const { requireAuth } = useAuthGate();
-  const { cityId: globalCityId } = useCity();
-  const router = useRouter();
-  const [cities, setCities] = useState<City[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [propertyTypes, setPropertyTypes] = useState<PropertyTypeItem[]>([]);
-  const [form, setForm] = useState({
-    property_type: "any",
-    offer_type: "any",
-    city: "",
-    neighborhood: "",
-    budget_min: "",
-    budget_max: "",
-    currency: "YER",
-    rooms_needed: "",
-    additional_specs: "",
-    video_url: "",
-    contact_phone: "",
-    duration_days: "30",
-  });
+  const posting = usePosting();
+  const types = usePropertyTypes();
+  const [type, setType] = useState("apartment");
+  const [buy, setBuy] = useState(false);
+  const [period, setPeriod] = useState("rent_monthly");
+  const [budget, setBudget] = useState<string | null>(null);
+  const [rooms, setRooms] = useState(2);
+  const [hood, setHood] = useState("");
+  const [specs, setSpecs] = useState("");
+  const [days, setDays] = useState(30);
+  const [state, setState] = useState<"idle" | "busy" | number | "sent">("idle");
 
-  // تعبئة المدينة والحيّ من الرابط — تأتي من صفحة حيٍّ لا عقار فيه
-  // («اطلب عقاراً في حي …»). `window.location` لا `useSearchParams`: الأخير
-  // يستلزم حدّ Suspense وإلّا سقط البناء المسبق للصفحة. التأثير يُعلَن قبل
-  // تعبئة المدينة العامّة ويكتب فوقها دون شرط، فيفوز ما جاء في الرابط.
-  useEffect(() => {
+  // من صفحة حيٍّ لا عقار فيه يصل اسم الحيّ في الرابط.
+  useEffect(() => { setHood(new URLSearchParams(window.location.search).get("neighborhood") ?? ""); }, []);
+
+  const offer = buy ? "sale" : period;
+  const homes = HOMES.includes(type);
+  const max = budget ?? String(budgetMax(posting.currency, offer) / 5);
+  const typeName = types.find((t) => t.slug === type)?.name_ar ?? (type === ANY ? "أي عقار" : "شقة");
+  const title = [typeName, homes && type !== ANY ? ROOMS[rooms] : "", buy ? "للشراء" : "للإيجار"].filter(Boolean).join(" ");
+
+  const send = async () => {
+    setState("busy");
     try {
-      const sp = new URLSearchParams(window.location.search);
-      const city = sp.get("city");
-      const neighborhood = sp.get("neighborhood");
-      if (city || neighborhood) {
-        setForm((p) => ({
-          ...p,
-          ...(city ? { city } : {}),
-          ...(neighborhood ? { neighborhood } : {}),
-        }));
-      }
-    } catch { /* رابط مشوّه — نبقى على القيم الافتراضية */ }
-  }, []);
-
-  useEffect(() => {
-    api
-      .get<{ results: PropertyTypeItem[] }>(endpoints.propertyTypes, { params: { limit: 100 } })
-      .then(({ data }) => setPropertyTypes(data.results ?? []))
-      .catch(() => setPropertyTypes([]));
-  }, []);
-
-  // «أي نوع» يبقى أوّل الخيارات: أغلب الباحثين لا يقيّدون أنفسهم بنوع واحد.
-  const propertyTypeOpts = useMemo(
-    () => [
-      { value: "any", label: "أي نوع" },
-      ...propertyTypes.map((p) => ({ value: p.slug, label: p.name_ar })),
-    ],
-    [propertyTypes]
-  );
-
-  // ⚠️ **لا بوّابة دخول عند الفتح** — الدرس نفسه في صفحة نشر العقار. كانت
-  // الصفحة لا تُرسم للزائر المجهول وتطرده للرئيسية إن أغلق نافذة الدخول، فزرّ
-  // «اطلب عقاراً في حي …» على صفحات الأحياء كان يفتح نافذة دخولٍ لا نموذجاً.
-  // يملأ أوّلاً، ولا نطلب الدخول إلا عند الإرسال، ويُستأنف الإرسال بما كتب.
-
-  useEffect(() => {
-    api.get("/cities/").then((r) => setCities(r.data.results ?? [])).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    if (user?.phone) setForm((p) => (p.contact_phone ? p : { ...p, contact_phone: user.phone }));
-  }, [user]);
-
-  // المدينة الافتراضية: المدينة العالمية المختارة ثم مدينة المستخدم (قابلة للتغيير).
-  useEffect(() => {
-    setForm((p) => {
-      if (p.city) return p;
-      const def = globalCityId || (user?.city ? String(user.city) : "");
-      return def ? { ...p, city: def } : p;
-    });
-  }, [user, globalCityId]);
-
-  const setField = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.property_type || !form.offer_type || !form.city) {
-      toast.error("يرجى تعبئة الحقول المطلوبة");
-      return;
-    }
-    if (!user) {
-      requireAuth(() => { void submitRequest(); });
-      return;
-    }
-    void submitRequest();
-  };
-
-  const submitRequest = async () => {
-    setSaving(true);
-    try {
-      const payload: Record<string, unknown> = {
-        property_type: form.property_type,
-        offer_type: form.offer_type,
-        city: Number(form.city),
-        currency: form.currency,
-        duration_days: Number(form.duration_days) || 30,
-      };
-      if (form.neighborhood) payload.neighborhood = form.neighborhood;
-      if (form.budget_min) payload.budget_min = form.budget_min;
-      if (form.budget_max) payload.budget_max = form.budget_max;
-      if (form.rooms_needed) payload.rooms_needed = Number(form.rooms_needed);
-      if (form.additional_specs) payload.additional_specs = form.additional_specs;
-      if (form.video_url) payload.video_url = form.video_url;
-      if (form.contact_phone) payload.contact_phone = form.contact_phone;
-
-      const { data } = await api.post("/requests/create/", payload);
-      toast.success("تم نشر طلبك");
-      // خادم الإنشاء قد لا يُرجع id — نعود لقائمة الطلبات في هذه الحالة
-      router.push(data?.id ? `/requests/${data.id}` : "/requests");
+      const { data } = await api.post("/requests/create/", {
+        property_type: type, offer_type: offer, city: Number(posting.city), currency: posting.currency, duration_days: days,
+        ...(hood && { neighborhood: hood }), ...(Number(max) > 0 && { budget_max: max }), ...(homes && { rooms_needed: rooms }),
+        ...(specs && { additional_specs: specs }), ...(posting.video && { video_url: posting.video }), ...(posting.phone && { contact_phone: posting.phone }),
+      });
+      setState(data?.id ?? "sent");
     } catch (err) {
       toast.error(getErrorMessage(err));
-    } finally {
-      setSaving(false);
+      setState("idle");
     }
   };
-
-  if (authLoading) return null;
+  // ⚠️ لا بوّابة دخول عند الفتح: يملأ أوّلًا، ويُطلب الدخول عند النشر وحده.
+  const submit = () => {
+    if (!posting.city) return void toast.error("اختر المدينة");
+    if (requireAuth(() => { void send(); })) void send();
+  };
+  const done = typeof state === "number" || state === "sent";
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-      <div className="flex items-center gap-2 text-body text-muted mb-6">
-        <MarketLink href="/requests" className="hover:text-primary">طلبات العملاء</MarketLink>
-        <AppIcons.altArrowRight className="h-3.5 w-3.5" />
-        <span className="text-muted-700 font-medium">طلب جديد</span>
-      </div>
-
-      <div className="mb-6">
-        <PageHeader icon={<AppIcons.penNewSquare />} title="نشر طلب عقار"
-          subtitle="اكتب ما تبحث عنه ودع أصحاب العقارات يتواصلون معك" />
-      </div>
-
-      <form onSubmit={handleSubmit} className="bg-white rounded-3xl card-shadow p-6 space-y-5">
-        <div className="grid grid-cols-2 gap-4">
-          <Select label="نوع العقار المطلوب" options={propertyTypeOpts} value={form.property_type} onChange={(e) => setField("property_type", e.target.value)} required />
-          <Select label="نوع العرض" options={OFFER_TYPE_OPTS} value={form.offer_type} onChange={(e) => setField("offer_type", e.target.value)} required />
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <Select label="المدينة" options={cities.map((c) => ({ value: c.id, label: c.name_ar }))} value={form.city} onChange={(e) => setField("city", e.target.value)} placeholder="اختر المدينة" required />
-          <Input label="الحي المفضّل" placeholder="اختياري" value={form.neighborhood} onChange={(e) => setField("neighborhood", e.target.value)} />
-        </div>
-
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <label className="text-body font-semibold text-muted-700 mb-1.5 block">أقل ميزانية</label>
-            <MoneyInput value={form.budget_min} onChange={(raw) => setField("budget_min", raw)} placeholder="اختياري" />
-          </div>
-          <div>
-            <label className="text-body font-semibold text-muted-700 mb-1.5 block">أعلى ميزانية</label>
-            <MoneyInput value={form.budget_max} onChange={(raw) => setField("budget_max", raw)} placeholder="اختياري" />
-          </div>
-          <Select label="العملة" options={CURRENCY_OPTS} value={form.currency} onChange={(e) => setField("currency", e.target.value)} />
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <Input label="عدد الغرف المطلوبة" type="number" placeholder="أي عدد" value={form.rooms_needed} onChange={(e) => setField("rooms_needed", e.target.value)} />
-          <Input label="مدة الطلب (أيام)" type="number" placeholder="30" value={form.duration_days} onChange={(e) => setField("duration_days", e.target.value)} hint="1 إلى 90 يوماً" />
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <label className="block min-w-0 truncate text-body font-semibold text-muted-700">مواصفات إضافية</label>
-            <SuggestDescriptionButton kind="request" title={"طلب عقاري"} fields={{ "النوع": form.property_type, "العرض": form.offer_type, "الحي": form.neighborhood }} onSuggest={(d) => setField("additional_specs", d)} />
-            {form.additional_specs?.trim().length >= 10 && (
-              <ImproveTextButton kind="request" text={form.additional_specs} onImprove={(d) => setField("additional_specs", d)} />
-            )}
-          </div>
-          <textarea
-            value={form.additional_specs}
-            onChange={(e) => setField("additional_specs", e.target.value)}
-            rows={4}
-            placeholder="اذكر أي تفاصيل تساعد أصحاب العقارات على فهم طلبك..."
-            className="w-full border border-muted-200 rounded-xl px-4 py-3 text-body focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
-          />
-        </div>
-
-        <Input
-          label="رابط فيديو يوتيوب (اختياري)"
-          placeholder="https://youtu.be/..."
-          dir="ltr"
-          value={form.video_url}
-          onChange={(e) => setField("video_url", e.target.value)}
-        />
-
-        <PhoneField label="رقم التواصل" value={form.contact_phone} onChange={(v) => setField("contact_phone", v)} />
-
-        <Button type="submit" fullWidth loading={saving} size="lg">
-          <AppIcons.penNewSquare className="h-4 w-4" /> نشر الطلب
-        </Button>
-      </form>
-    </div>
+    <PageShell title="اكتب ما تبحث عنه" lead="يراه أصحاب العقارات في مدينتك، ويرسلون لك ما يناسبك." crumbs={[{ label: "الطلبات", href: "/requests" }, { label: "طلب جديد" }]}>
+      {done ? (
+        <Done title="وصل طلبك إلى الملّاك" text="نخبرك فور وصول أول عرض، وتغلق الطلب متى شئت.">
+          <Link href={typeof state === "number" ? `/requests/${state}` : "/requests"} className={buttonClass({ fullWidth: true })}>تابع طلبي</Link>
+        </Done>
+      ) : (
+        <Split
+          aside={
+            <section className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-divider bg-surface md:rounded-3xl">
+              <ZoneMap seed={1} large className="min-h-60 flex-1" />
+              <div className="p-6.5">
+                <p className="text-caption font-semibold text-textSecondary">طلبك كما يراه الملّاك</p>
+                <h2 className="mt-1.5 text-h2 text-textPrimary">{title}</h2>
+                <p className="text-body text-textSecondary">{[hood, posting.cityName].filter(Boolean).join("، ") || "اختر المدينة"}</p>
+                <p className="mb-5 mt-4 flex items-baseline justify-between gap-3 border-t border-divider pt-4">
+                  <span className="text-body text-textSecondary">{Number(max) ? "حتى" : "السعر"}</span>
+                  {Number(max) ? <b className="text-figure text-textPrimary"><bdi>{formatNumber(Number(max))}</bdi> <span className="text-caption font-medium">{CURRENCY_SYMBOLS[posting.currency] ?? posting.currency}</span></b> : <b className="text-title text-textPrimary">قابل للتفاوض</b>}
+                </p>
+                <Button variant="gold" size="lg" fullWidth loading={state === "busy"} onClick={submit}>نشر الطلب</Button>
+              </div>
+            </section>
+          }
+        >
+          <Panel className="flex-1">
+            <PickTiles title="ماذا تبحث عنه؟" cols={6} first={FIRST_TYPES} more="نوع آخر" value={type} onChange={setType}
+              options={[...types.map((t) => ({ value: t.slug, label: t.name_ar, Icon: typeIcon(t) })), ...(types.length ? [{ value: ANY, label: "أي نوع", Icon: AppIcons.widget }] : [])]} />
+            <Tiles label="الغرض" className="mt-2" options={[{ value: false, label: "إيجار" }, { value: true, label: "شراء" }]} value={buy} onChange={(v) => { setBuy(v); setBudget(null); }} />
+            <FieldGroup title="أعلى ما تدفعه"><Budget label="أعلى ما تدفعه" value={max} onChange={setBudget} currency={posting.currency} kind={offer} /></FieldGroup>
+            <Grid cols={2} className="mt-3.5 gap-4 [&>:only-child]:md:col-span-2">
+              {homes && <FieldGroup title="أقل عدد غرف" className="mt-0"><Tiles label="أقل عدد غرف" options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: n === 5 ? "5+" : String(n) }))} value={rooms} onChange={setRooms} /></FieldGroup>}
+              <FieldGroup title="الحي المفضّل (اختياري)" className="mt-0"><Input aria-label="الحي المفضّل" placeholder="مثال: الظهار" startIcon={<AppIcons.mapPoint className="h-5 w-5 text-textHint" />} value={hood} onChange={(e) => setHood(e.target.value)} /></FieldGroup>
+            </Grid>
+            <Textarea className="mt-5" label="ما الذي لا تتنازل عنه؟" placeholder="موقف سيارة، دور أول، ماء مستمر…" rows={3} value={specs} onChange={(e) => setSpecs(e.target.value)}
+              tools={specs.trim().length >= 10
+                ? <ImproveTextButton kind="request" text={specs} onImprove={setSpecs} />
+                : <SuggestDescriptionButton kind="request" title={title} fields={{ "النوع": typeName, "العرض": offer, "الحي": hood }} onSuggest={setSpecs} />} />
+            <PostingFields posting={posting} title="المدينة والعملة والمدّة ورقم التواصل">
+              {!buy && <Select label="مدّة الإيجار" options={PERIODS} value={period} onChange={(e) => { setPeriod(e.target.value); setBudget(null); }} />}
+              <Select label="يبقى الطلب منشورًا" options={DAYS} value={days} onChange={(e) => setDays(Number(e.target.value))} />
+            </PostingFields>
+          </Panel>
+        </Split>
+      )}
+    </PageShell>
   );
 }
