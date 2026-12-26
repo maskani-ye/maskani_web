@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
-import { CampaignCard } from "@/components/campaigns/CampaignCard";
+import { CampaignDeck } from "@/components/campaigns/CampaignDeck";
 import { MARKETS, MARKET_NAMES } from "@/lib/markets";
 import { compressImage } from "@/lib/imageCompression";
 import { toast } from "sonner";
@@ -349,10 +349,10 @@ export default function AdminCampaignsPage() {
                   </Chip>
                 ))}
               </div>
-              {form.placements.includes("spotlight") && (
-                <div className="mt-3"><Input label="تكرار النافذة المنبثقة (بالساعات)" type="number" min={1}
+              {(form.placements.includes("spotlight") || form.placements.includes("site_wide")) && (
+                <div className="mt-3"><Input label="يعود بعد الإغلاق (بالساعات)" type="number" min={1}
                   value={form.spotlight_every_hours}
-                  hint="لا تظهر للزائر نفسه قبل مرور هذه المدّة. ولا تظهر في أوّل صفحة يفتحها الزائر."
+                  hint="البطاقة العائمة والنافذة المنبثقة لا تعودان إلى من أغلقهما قبل مرور هذه المدّة."
                   onChange={(e) => setForm((p) => ({ ...p, spotlight_every_hours: Number(e.target.value) }))} /></div>
               )}
             </div>
@@ -406,11 +406,11 @@ export default function AdminCampaignsPage() {
 
             <div>
               <p className="text-body font-medium text-muted-700 mb-2">معاينة</p>
-              <CampaignCard preview campaign={{
+              <CampaignDeck preview live={false} variant="float" campaigns={[{
                 id: modal.editing?.id ?? 0, label: form.label, advertiser: form.advertiser,
                 headline: form.headline || "عنوان الإعلان", body: form.body, cta_label: form.cta_label,
                 image: previewImage, target_url: form.target_url,
-              }} />
+              }]} />
             </div>
           </div>
 

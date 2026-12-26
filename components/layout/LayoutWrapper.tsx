@@ -8,7 +8,7 @@ import { Footer } from "./Footer";
 import { GoogleOneTap } from "@/components/auth/GoogleOneTap";
 import { LocationGate } from "@/components/city/LocationGate";
 import { ProfileNudge } from "@/components/account/ProfileNudge";
-import { CampaignSlot } from "@/components/campaigns/CampaignSlot";
+import { CampaignFloat } from "@/components/campaigns/CampaignFloat";
 import { CampaignSpotlight } from "@/components/campaigns/CampaignSpotlight";
 import { splitMarket } from "@/lib/markets";
 import { useCountry } from "@/context/CountryContext";
@@ -28,6 +28,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   // الرئيسية وبوّابة الموقع تفرشان خريطتهما خلف الترويسة، فلا بحر عامّ فوقها.
   const isMarketHome = /^\/(market\/)?[a-z]{2}$/i.test(pathname);
   const isLocation = pathname === "/location";
+  const isForm = /\/(create|edit)$/.test(pathname);
   const ownBackdrop = isMarketHome || isLocation || mapBehind;
 
   return (
@@ -40,16 +41,19 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
       {!ownBackdrop && <SeaBand />}
       {!isLocation && <Navbar floating={isMarketHome || mapBehind} />}
       <main className="relative flex flex-1 flex-col">{children}</main>
-      {/* إعلان «كل الصفحات» — فوق التذييل، لا في المحادثة ولا في بوّابة الموقع. */}
-      {!isChatConversation && !isLocation && !mapBehind && (
-        <CampaignSlot placement="site_wide" siteWide country={splitMarket(pathname).market ?? country?.code} shell />
-      )}
       {/* النافذة المنبثقة — لا فوق محادثة ولا فوق بوّابة الموقع */}
       {!isChatConversation && !isLocation && (
         <CampaignSpotlight pathname={pathname} country={splitMarket(pathname).market ?? country?.code} />
       )}
       {!isLocation && <Footer />}
-      {!isChatConversation && !isLocation && <ProfileNudge />}
+      {/* العائمان أسفل الشاشة: متجاوران حين تتّسع، والإعلان فوق التذكير حين تضيق.
+          ولا إعلان أمام من يملأ نموذجاً. */}
+      {!isChatConversation && !isLocation && (
+        <div className="pointer-events-none fixed inset-x-3 bottom-3 z-40 flex flex-col-reverse gap-3 md:inset-x-6 md:bottom-6 xl:flex-row xl:items-end">
+          <ProfileNudge />
+          {!isForm && <CampaignFloat country={splitMarket(pathname).market ?? country?.code} />}
+        </div>
+      )}
     </div>
   );
 }

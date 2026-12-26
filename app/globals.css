@@ -242,3 +242,48 @@ body {
 .article-table th, .article-table td { padding: 13px 18px; text-align: start; }
 .article-table tr + tr td, .article-table tbody tr:first-child td { border-top: 1px solid rgb(var(--divider)); }
 .article-table td:first-child { font-weight: 600; }
+
+/* ─── بطاقة الإعلان: شرائح فوق بعضها، فارتفاعها ارتفاع أطولها ولا تقفز عند التبديل ─── */
+.deck { padding: 0 12px 12px; background: linear-gradient(155deg, rgb(var(--primary)), rgb(var(--primaryDark))); touch-action: pan-y; }
+.deck-bar { position: relative; z-index: 1; }
+.deck-under { margin-top: -48px; }
+.deck-slide { grid-area: 1 / 1; display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 48px auto 1fr auto; opacity: 0; visibility: hidden; transform: translateX(-28px); transition: opacity 0.4s, transform 0.4s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s 0.4s; }
+.deck-slide[data-at="gone"] { transform: translateX(28px); }
+.deck-slide[data-at="now"] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.deck-bare { grid-template-rows: 48px 1fr auto; }
+.deck-by { align-self: center; padding-inline: 8px 130px; }
+.deck-pic { aspect-ratio: 1024 / 500; }
+.deck-text { padding: 16px 8px 0; }
+.deck-title { font-size: 20px; line-height: 1.4; font-weight: 700; }
+.deck-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.deck-cta { margin-top: 16px; }
+.deck-fill { transform-origin: right; animation: deck-fill 7s linear both; }
+@keyframes deck-fill { from { transform: scaleX(0); } }
+.deck[data-held] .deck-fill, .deck:has(:focus-visible) .deck-fill { animation-play-state: paused; }
+@media (hover: hover) { .deck:hover .deck-fill { animation-play-state: paused; } }
+/* العائمة صغيرة على الجوّال وعلى الشاشات القصيرة */
+@media (max-width: 560px), (max-height: 640px) {
+  .deck-float .deck-slide { grid-template-columns: 148px minmax(0, 1fr); grid-template-rows: 48px auto auto; column-gap: 12px; }
+  .deck-float .deck-bare { grid-template-columns: minmax(0, 1fr); }
+  .deck-float .deck-by, .deck-float .deck-cta { grid-column: 1 / -1; }
+  .deck-float .deck-pic { border-radius: 14px; }
+  .deck-float .deck-text { align-self: center; padding: 0; }
+  .deck-float .deck-bare .deck-text { padding: 0 8px; }
+  .deck-float .deck-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 16px; line-height: 1.5; font-weight: 600; }
+  .deck-float .deck-body { display: none; }
+  .deck-float .deck-cta { min-height: 52px; margin-top: 12px; }
+}
+/* داخل الصفحة عريضة: الصورة، ثم النص، ثم الزرّ */
+@media (min-width: 861px) {
+  .deck-page { padding: 20px; }
+  .deck-page .deck-bar { position: absolute; inset-inline-end: 20px; top: 12px; }
+  .deck-page .deck-under { margin-top: 0; }
+  .deck-page .deck-slide { grid-template-columns: 380px minmax(0, 1fr) auto; grid-template-rows: 1fr auto 1fr; column-gap: 32px; }
+  .deck-page .deck-bare { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 12px; min-height: 140px; }
+  .deck-page .deck-pic { grid-area: 1 / 1 / 4 / 2; }
+  .deck-page .deck-by { grid-area: 1 / 2; align-self: end; padding: 0 0 6px; }
+  .deck-page .deck-text { grid-area: 2 / 2; padding: 0; }
+  .deck-page .deck-title { font-size: clamp(22px, 2vw, 26px); line-height: 1.3; letter-spacing: -0.01em; }
+  .deck-page .deck-cta { grid-area: 1 / 3 / 4 / 4; align-self: center; margin: 0; padding-inline: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .deck-slide { transition: none; } .deck-fill { animation-timing-function: steps(1, end); } }

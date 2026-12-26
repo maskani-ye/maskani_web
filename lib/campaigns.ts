@@ -33,7 +33,7 @@ export interface Campaign {
   cta_label: string;
   image: string | null;
   target_url: string;
-  /** النافذة المنبثقة: لا تُعاد على الزائر نفسه قبل هذه الساعات */
+  /** العائمة بعد إغلاقها، والنافذة المنبثقة: لا تُعاد على الزائر نفسه قبل هذه الساعات */
   spotlight_every_hours?: number;
 }
 
@@ -42,13 +42,13 @@ export const campaignClickUrl = (id: number) => `${API}/campaigns/${id}/click/`;
 export const campaignImpressionUrl = (id: number) => `${API}/campaigns/${id}/impression/`;
 
 /**
- * الإعلان المختار لموضعٍ وسوقٍ وموضوعٍ وجهاز — يُجلب **في المتصفّح**.
+ * إعلانات موضعٍ وسوقٍ وموضوعٍ وجهاز، مرتّبةً — تُجلب **في المتصفّح**.
  *
  * ⚠️ لماذا لا في الخادم: الجهاز لا يُعرف إلا من المتصفّح، والصفحات مخزَّنة (ISR)
  * فلا تختلف لكل زائر. وجلبٌ في الخادم بعمرٍ قصير كان يُقصّر عمر الصفحة كلها.
  * **لا يرمي أبداً:** تعذّر الجلب = لا إعلان، لا صفحة ساقطة.
  */
-export async function fetchCampaign(
+export async function fetchCampaigns(
   placement: CampaignPlacement,
   opts: {
     country?: string | null;
@@ -56,7 +56,7 @@ export async function fetchCampaign(
     topic?: (string | null | undefined)[];
     platform?: CampaignPlatform;
   } = {},
-): Promise<Campaign | null> {
+): Promise<Campaign[]> {
   const q = new URLSearchParams({ placement });
   if (opts.country) q.set("country", opts.country.toUpperCase());
   else if (opts.city) q.set("city", String(opts.city)); // الخادم يشتقّ السوق من المدينة
@@ -64,36 +64,10 @@ export async function fetchCampaign(
   if (topic) q.set("topic", topic);
   if (opts.platform) q.set("platform", opts.platform);
   try {
-    const res = await fetch(`${API}/campaigns/serve/?${q}`);
-    if (res.status !== 200) return null;
-    return (await res.json()) as Campaign;
+    const res = await fetch(`${API}/campaigns/slides/?${q}`);
+    if (res.status !== 200) return [];
+    return (await res.json()) as Campaign[];
   } catch {
-    return null;
+    return [];
   }
-}
-
-// ─── منع التكرار ───────────────────────────────────────────────────────────
-// موضع «كل الصفحات» يقع أسفل كل صفحة؛ إن عرض موضعٌ آخر في الصفحة نفسها الإعلانَ
-// ذاته اختفى هو — لا يرى الزائر البطاقة نفسها مرّتين.
-const shown = new Map<number, number>();
-const listeners = new Set<() => void>();
-
-export function markShown(id: number): () => void {
-  shown.set(id, (shown.get(id) ?? 0) + 1);
-  listeners.forEach((l) => l());
-  return () => {
-    const n = (shown.get(id) ?? 1) - 1;
-    if (n <= 0) shown.delete(id);
-    else shown.set(id, n);
-    listeners.forEach((l) => l());
-  };
-}
-
-export const isShown = (id: number) => shown.has(id);
-
-export function onShownChange(l: () => void): () => void {
-  listeners.add(l);
-  return () => {
-    listeners.delete(l);
-  };
 }

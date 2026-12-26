@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  detectPlatform, fetchCampaign, isShown, markShown, onShownChange,
-  type Campaign, type CampaignPlacement,
-} from "@/lib/campaigns";
-import { CampaignCard } from "./CampaignCard";
+import { detectPlatform, fetchCampaigns, type Campaign, type CampaignPlacement } from "@/lib/campaigns";
 import { Shell } from "@/components/layout/PageShell";
+import { CampaignDeck } from "./CampaignDeck";
+import { useOnScreen } from "./onScreen";
 
 /**
- * موضع إعلان — يجلب في المتصفّح ما اختاره المشرف لهذا الموضع وسوقه وجهاز الزائر،
+ * موضع إعلان داخل الصفحة: يجلب في المتصفّح ما يستحقّه الموضع وسوقه وجهاز الزائر،
  * ولا يرسم شيئاً إن لم يوجد.
  */
 export function CampaignSlot({
@@ -17,8 +15,6 @@ export function CampaignSlot({
   country,
   city,
   topic,
-  className,
-  siteWide = false,
   shell = false,
 }: {
   placement: CampaignPlacement;
@@ -26,36 +22,24 @@ export function CampaignSlot({
   city?: number | null;
   /** نصّ الصفحة (عنوان، وسوم) — يطابق «كلمات الموضوع» في الإعلان */
   topic?: (string | null | undefined)[];
-  className?: string;
-  /** موضع «كل الصفحات»: يختفي إن عرض موضعٌ آخر في الصفحة الإعلانَ نفسه */
-  siteWide?: boolean;
   /** يلفّ البطاقة بعرض المحتوى الموحّد — حين يقع الموضع خارج أيّ حاوية */
   shell?: boolean;
 }) {
-  const [campaign, setCampaign] = useState<Campaign | null>(null);
-  const [dup, setDup] = useState(false);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const topicKey = (topic ?? []).filter(Boolean).join(" ");
+  const { ref, seen } = useOnScreen<HTMLDivElement>(campaigns.length > 0);
 
   useEffect(() => {
     let alive = true;
-    setCampaign(null);
-    fetchCampaign(placement, { country, city, topic: [topicKey], platform: detectPlatform() })
-      .then((c) => alive && setCampaign(c));
+    setCampaigns([]);
+    fetchCampaigns(placement, { country, city, topic: [topicKey], platform: detectPlatform() })
+      .then((c) => alive && setCampaigns(c));
     return () => {
       alive = false;
     };
   }, [placement, country, city, topicKey]);
 
-  // المواضع العادية تعلن ما تعرضه؛ «كل الصفحات» يراقب ولا يعلن.
-  useEffect(() => {
-    if (!campaign) return;
-    if (!siteWide) return markShown(campaign.id);
-    const check = () => setDup(isShown(campaign.id));
-    check();
-    return onShownChange(check);
-  }, [campaign, siteWide]);
-
-  if (!campaign || dup) return null;
-  const card = <CampaignCard campaign={campaign} className={className} />;
-  return shell ? <Shell className="pb-10">{card}</Shell> : card;
+  if (!campaigns.length) return null;
+  const deck = <div ref={ref}><CampaignDeck campaigns={campaigns} variant="page" live={seen} /></div>;
+  return shell ? <Shell className="pb-10">{deck}</Shell> : deck;
 }

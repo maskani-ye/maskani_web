@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  campaignClickUrl, campaignImpressionUrl, detectPlatform, fetchCampaign, type Campaign,
+  campaignClickUrl, campaignImpressionUrl, detectPlatform, fetchCampaigns, type Campaign,
 } from "@/lib/campaigns";
 import { buttonClass } from "@/components/ui/buttonClass";
 import * as AppIcons from "@/lib/core/themes/app_icons";
@@ -57,7 +57,7 @@ export function CampaignSpotlight({ pathname, country }: { pathname: string; cou
     if (views < 2 || shownThisSession) return;
     let alive = true;
     const t = window.setTimeout(async () => {
-      const c = await fetchCampaign("spotlight", { country, platform: detectPlatform() });
+      const [c] = await fetchCampaigns("spotlight", { country, platform: detectPlatform() });
       if (!alive || !c || shownThisSession) return;
       if (seenRecently(c.id, c.spotlight_every_hours ?? 24)) return;
       shownThisSession = true;

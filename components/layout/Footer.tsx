@@ -12,6 +12,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Shell } from "@/components/layout/PageShell";
 import { useCountry } from "@/context/CountryContext";
 import { APK_URL, APPGALLERY_URL } from "@/lib/appDownload";
+import { useOnScreen } from "@/components/campaigns/onScreen";
 import { cn } from "@/lib/utils";
 import { marketPath, splitMarket } from "@/lib/markets";
 
@@ -51,6 +52,7 @@ const LEGAL = "inline-flex min-h-11 items-center hover:text-surface";
 export function Footer() {
   const { countries, code } = useCountry();
   const current = splitMarket(usePathname() || "/").market ?? code.toLowerCase();
+  const { ref: rights } = useOnScreen<HTMLDivElement>();
 
   return (
     <footer className="relative bg-primary pb-5 pt-12 text-surface">
@@ -93,7 +95,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-surface/15 pt-3 text-caption text-onDark">
+        <div ref={rights} className="mt-7 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-surface/15 pt-3 text-caption text-onDark">
           <span>{`© مسكني ${new Date().getFullYear()}`}</span>
           {/* على الجوّال سطر وحدهما، فتبقى الحقوق في سطر واحد */}
           <span className="flex gap-x-5 max-md:order-first max-md:basis-full md:ms-auto md:me-2">

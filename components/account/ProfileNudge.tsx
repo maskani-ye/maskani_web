@@ -25,7 +25,7 @@ export function ProfileNudge() {
     setShow(false);
   };
   return (
-    <aside className="fixed inset-x-4 bottom-4 z-40 flex items-center gap-3 rounded-panel bg-surface p-3 ps-4 shadow-e3 sm:end-auto sm:max-w-105">
+    <aside className="pointer-events-auto flex items-center gap-3 self-start rounded-panel bg-surface p-3 ps-4 shadow-e3 sm:max-w-panel">
       <AppIcons.userRounded aria-hidden className="h-6 w-6 shrink-0 text-primary" />
       <p className="min-w-0 flex-1 text-caption text-textSecondary">
         أكمل رقمك ومدينتك ليصل إليك أصحاب العقارات. <Link href="/profile" onClick={close} className="font-bold text-primary hover:underline">إكمال الحساب</Link>
