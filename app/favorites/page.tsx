@@ -58,7 +58,7 @@ export default function FavoritesPage() {
   const center = useCenterOf(main?.city, main?.city_name);
   const map = useMemo(() => {
     if (!list || !main) return null;
-    const placed = spread(list.filter((p) => p.city === main.city || (p.latitude && p.longitude)), center, !wide);
+    const placed = spread(list.filter((p) => p.city === main.city || (p.latitude && p.longitude)), center, wide ? "city" : "narrow");
     const known = list.filter((p) => p.latitude && p.longitude).map((p): [number, number] => [Number(p.latitude), Number(p.longitude)]);
     return { ...placed, fit: known.length > 1 ? known : undefined };
   }, [list, main, center, wide]);

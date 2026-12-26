@@ -44,7 +44,7 @@ export default function LoginClient() {
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-mapLand">
       <div className="map-quiet absolute inset-0">
-        <BrowseMap center={center} zoom={STREET_ZOOM} filters={{ country: code }} listings={listings} activeId={listings[0]?.id} controls={false} gentle />
+        <BrowseMap center={center} zoom={STREET_ZOOM} filters={{ country: code }} listings={listings} shape="around" activeId={listings[0]?.id} controls={false} gentle />
       </div>
       <Shell className="pointer-events-none relative">
         <header className="flex h-header items-center justify-between gap-2.5">

@@ -22,7 +22,7 @@ export function SavedSearchCard({ title, detail, href, count, noun, matches, cit
 }) {
   const { ref, inView } = useInView<HTMLElement>();
   const center = useCenterOf(cityId);
-  const points = useMemo(() => spread(matches.slice(0, 2), center, true).points, [matches, center]);
+  const points = useMemo(() => spread(matches.slice(0, 2), center, "narrow").points, [matches, center]);
   return (
     <article ref={ref} className="relative flex flex-col rounded-2xl border border-divider bg-surface p-3 md:rounded-3xl">
       <Link href={href} aria-label={`اعرض نتائج ${title}`} className="relative block min-h-65 flex-1 overflow-hidden rounded-panel bg-mapLand">

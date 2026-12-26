@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { api } from "@/lib/api";
 import type { LiveMapProps } from "./LiveMap";
 import { useCity } from "@/context/CityContext";
-import { spread, type Placeable } from "./spread";
+import { spread, type Placeable, type SpreadShape } from "./spread";
 import { cityCoords, STREET_ZOOM, YEMEN_CENTER, type MapProperty, type MapResponse } from "./constants";
 
 export const LiveMap = dynamic(() => import("./LiveMap"), {
@@ -17,11 +17,11 @@ export const LiveMap = dynamic(() => import("./LiveMap"), {
  * خريطة التصفّح: تجلب ما يقع داخل إطارها كلّما توقّفت الحركة، بفلاتر الصفحة.
  * مُعرّف الطلب يمنع استجابةً قديمة من الكتابة فوق الأحدث.
  */
-export function BrowseMap({ filters, listings, narrow, ...map }: Omit<LiveMapProps, "points" | "onBounds"> & {
+export function BrowseMap({ filters, listings, shape, ...map }: Omit<LiveMapProps, "points" | "onBounds"> & {
   filters?: Record<string, string>;
   /** نتائج الصفحة: ما بلا إحداثيات منها يظهر داخل المدينة تقريباً */
   listings?: Placeable[];
-  narrow?: boolean;
+  shape?: SpreadShape;
 }) {
   const [points, setPoints] = useState<MapProperty[]>([]);
   const [truncated, setTruncated] = useState(false);
@@ -47,7 +47,7 @@ export function BrowseMap({ filters, listings, narrow, ...map }: Omit<LiveMapPro
   // تبدّلت الفلاتر والخريطة ساكنة: أعد الجلب للإطار نفسه.
   useEffect(() => { if (bbox.current) load(bbox.current); }, [load]);
 
-  const placed = useMemo(() => spread((listings ?? []).filter((l) => !points.some((p) => p.id === l.id)), map.center, narrow), [listings, points, map.center, narrow]);
+  const placed = useMemo(() => spread((listings ?? []).filter((l) => !points.some((p) => p.id === l.id)), map.center, shape), [listings, points, map.center, shape]);
   const all = useMemo(() => [...points, ...placed.points], [points, placed]);
 
   return (

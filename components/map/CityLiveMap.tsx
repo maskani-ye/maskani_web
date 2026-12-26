@@ -16,7 +16,7 @@ export function CityLiveMap({ city, listings, href, height = "min-h-82.5" }: {
   const lat = Number(city.latitude), lng = Number(city.longitude);
   return (
     <div className={`city-live relative overflow-hidden rounded-3xl bg-mapLand ${height}`}>
-      <BrowseMap center={lat && lng ? [lat, lng] : known} zoom={STREET_ZOOM - 0.5} filters={{ city: String(city.id) }} listings={listings} narrow activeId={listings.find((p) => Number(p.price) > 0)?.id} controls={false} gentle />
+      <BrowseMap center={lat && lng ? [lat, lng] : known} zoom={STREET_ZOOM - 0.5} filters={{ city: String(city.id) }} listings={listings} shape="narrow" activeId={listings.find((p) => Number(p.price) > 0)?.id} controls={false} gentle />
       <Link href={href} className={buttonClass({ variant: "white", className: "absolute start-4 top-3.5 min-h-tap shadow-float xl:bottom-4 xl:top-auto xl:min-h-13" })}>
         <AppIcons.map className="h-5 w-5" /> افتح الخريطة
       </Link>

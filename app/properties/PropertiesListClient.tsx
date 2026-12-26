@@ -347,7 +347,7 @@ function PropertiesContent() {
       return id ? [{ key: String(id), label, active: filters.property_type === String(id) }] : [];
     }),
   ];
-  const map = <BrowseMap center={mapCenter} zoom={STREET_ZOOM} filters={mapFilters} listings={properties} narrow={!isWide} controls={isWide} fit={resultPoints} gentle={!isWide} activeId={hovered} />;
+  const map = <BrowseMap center={mapCenter} zoom={STREET_ZOOM} filters={mapFilters} listings={properties} shape={isWide ? "city" : "narrow"} controls={isWide} fit={resultPoints} gentle={!isWide} activeId={hovered} />;
 
   return (
     <div className="flex flex-1 flex-col">

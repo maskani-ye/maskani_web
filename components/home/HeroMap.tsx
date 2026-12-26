@@ -70,7 +70,7 @@ export function HeroMap({ where, country, total, types, listings }: {
           zoom={wide ? STREET_ZOOM : STREET_ZOOM - 0.5}
           filters={{ country }}
           listings={listings}
-          narrow={!wide}
+          shape={wide ? "city" : "narrow"}
           activeId={listings.find((p) => Number(p.price) > 0)?.id}
           padding={wide ? { top: 88, right: 500, bottom: 28 } : { top: 88, bottom: 600 }}
           controls={false}
