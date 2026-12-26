@@ -120,6 +120,8 @@ body {
 .markets { position: relative; height: 900px; overflow: hidden; background: theme("backgroundImage.marketsSea"); }
 .markets-map { position: absolute; top: 0; left: calc(50% - 720px); width: 1440px; height: 900px; transition: translate 0.6s cubic-bezier(0.2, 0.9, 0.2, 1); }
 .markets-map > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+/* المتصفّح يرسم إطارًا على رابط SVG بعد كل نقرة. ولوحة المفاتيح طريقها القائمة، وإطارها باقٍ */
+.markets-map a { outline: none; }
 .markets-plate { cursor: pointer; fill: rgb(var(--surface)); stroke: rgb(var(--landLine)); stroke-width: 1.1; filter: drop-shadow(0 2px 1px rgb(var(--primary) / 0.1)); transition: opacity 0.35s, fill 0.2s; }
 .markets-plate[data-over] { fill: theme("colors.primary.200"); }
 .markets-name { fill: rgb(var(--primary)); font-size: 17px; font-weight: 600; text-anchor: middle; cursor: pointer; transition: opacity 0.3s; }
