@@ -19,7 +19,7 @@ export interface MarketShape {
 
 export const MARKET_SHAPES: Record<MarketCode, MarketShape> = {
   ye: {
-    name: [610, 700],
+    name: [628, 714],
     cities: [
       [548, 720, { ar: "صنعاء", en: "Sana'a" }, "right"], [569, 788, { ar: "عدن", en: "Aden" }, "left"],
       [548, 757, { ar: "إب", en: "Ibb" }, "right"], [674, 742, { ar: "حضرموت", en: "Hadramout" }, "left"],
@@ -29,15 +29,15 @@ export const MARKET_SHAPES: Record<MarketCode, MarketShape> = {
   sa: {
     name: [540, 500],
     cities: [
-      [613, 465, { ar: "الرياض", en: "Riyadh" }, "left"], [420, 555, { ar: "جدة", en: "Jeddah" }, "left"],
-      [699, 416, { ar: "الدمام", en: "Dammam" }, "right"], [352, 359, { ar: "تبوك", en: "Tabuk" }, "left"],
-      [504, 644, { ar: "أبها", en: "Abha" }, "left"],
+      [613, 465, { ar: "الرياض", en: "Riyadh" }, "left"], [420, 555, { ar: "جدة", en: "Jeddah" }, "right"],
+      [699, 416, { ar: "الدمام", en: "Dammam" }, "left"], [352, 359, { ar: "تبوك", en: "Tabuk" }, "right"],
+      [504, 644, { ar: "أبها", en: "Abha" }, "right"],
     ],
     photo: { at: [772, 232], caption: { ar: "برج المملكة، الرياض", en: "Kingdom Centre, Riyadh" } },
   },
   jo: {
-    name: [352, 276],
-    cities: [[336, 254, { ar: "عمّان", en: "Amman" }, "left"]],
+    name: [338, 262],
+    cities: [[336, 254, { ar: "عمّان", en: "Amman" }, "right"]],
     photo: { at: [64, 112], caption: { ar: "وسط عمّان", en: "Central Amman" } },
   },
   eg: {
@@ -51,16 +51,16 @@ export const MARKET_SHAPES: Record<MarketCode, MarketShape> = {
   iq: {
     name: [540, 236],
     cities: [
-      [553, 213, { ar: "بغداد", en: "Baghdad" }, "left"], [640, 298, { ar: "البصرة", en: "Basra" }, "right"],
+      [553, 213, { ar: "بغداد", en: "Baghdad" }, "left"], [640, 298, { ar: "البصرة", en: "Basra" }, "left"],
       [521, 118, { ar: "الموصل", en: "Mosul" }, "left"],
     ],
     photo: { at: [716, 96], caption: { ar: "ساحة قلعة أربيل", en: "Erbil Citadel square" } },
   },
   om: {
-    name: [842, 594],
+    name: [876, 588],
     cities: [
-      [916, 496, { ar: "مسقط", en: "Muscat" }, "right"], [801, 676, { ar: "صلالة", en: "Salalah" }, "right"],
-      [869, 475, { ar: "صحار", en: "Sohar" }, "right"],
+      [916, 496, { ar: "مسقط", en: "Muscat" }, "left"], [801, 676, { ar: "صلالة", en: "Salalah" }, "right"],
+      [869, 475, { ar: "صحار", en: "Sohar" }, "left"],
     ],
     photo: { at: [770, 740], caption: { ar: "قصر العلم، مسقط", en: "Al Alam Palace, Muscat" } },
   },

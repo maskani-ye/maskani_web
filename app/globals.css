@@ -118,11 +118,13 @@ body {
 
 /* ─── بوّابة الأسواق: خريطة بمقاس ثابت، تكبر مع الشاشات الواسعة وتصغر فوق القائمة على الجوّال ─── */
 .markets { position: relative; height: 900px; overflow: hidden; background: theme("backgroundImage.marketsSea"); }
-.markets-map { position: absolute; top: 0; left: calc(50% - 720px); width: 1440px; height: 900px; }
+.markets-map { position: absolute; top: 0; left: calc(50% - 720px); width: 1440px; height: 900px; transition: translate 0.6s cubic-bezier(0.2, 0.9, 0.2, 1); }
 .markets-map > svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.markets-plate { cursor: pointer; fill: rgb(var(--surface)); stroke: rgb(var(--landLine)); stroke-width: 1.1; filter: drop-shadow(0 2px 1px rgb(var(--primary) / 0.1)); transition: opacity 0.35s; }
-.markets-name { fill: rgb(var(--primary)); font-size: 17px; font-weight: 600; text-anchor: middle; pointer-events: none; transition: opacity 0.3s; }
-.markets-city { fill: rgb(var(--surface)); font-size: 13px; font-weight: 600; }
+.markets-plate { cursor: pointer; fill: rgb(var(--surface)); stroke: rgb(var(--landLine)); stroke-width: 1.1; filter: drop-shadow(0 2px 1px rgb(var(--primary) / 0.1)); transition: opacity 0.35s, fill 0.2s; }
+.markets-plate[data-over] { fill: theme("colors.primary.200"); }
+.markets-name { fill: rgb(var(--primary)); font-size: 17px; font-weight: 600; text-anchor: middle; cursor: pointer; transition: opacity 0.3s; }
+/* حدّ بلون الأرض المختارة: يُقرأ الاسم ولو خرج طرفه إلى البحر */
+.markets-city { fill: rgb(var(--surface)); stroke: rgb(var(--primary)); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; font-size: 13px; font-weight: 600; }
 .markets-active, .markets-photo { opacity: 0; pointer-events: none; transition: opacity 0.35s, transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1); }
 .markets-active[data-on] { opacity: 1; transform: translateY(-10px); }
 .markets-slab { fill: rgb(var(--primary)); filter: drop-shadow(0 2px 0 rgb(var(--primaryDark))) drop-shadow(0 4px 0 rgb(var(--primaryDark))) drop-shadow(0 6px 0 rgb(var(--primaryDark))) drop-shadow(0 22px 20px rgb(var(--primary) / 0.34)); }
@@ -139,7 +141,13 @@ body {
   .markets-name { font-size: 27px; } .markets-city { font-size: 21px; } .markets-photo { display: none; }
   .markets-credit { left: 20px; bottom: 6px; }
 }
-@media (max-width: 599px) { .markets-name-om { display: none; } }
+/* أطراف الخريطة تخرج عن شاشة الجوّال: تنزاح لتُظهر البلد المختار كاملاً */
+@media (max-width: 599px) {
+  .markets-name-om { display: none; }
+  .markets-map[data-active="om"] { translate: -108px 0; }
+  .markets-map[data-active="om"] :is(.markets-name-eg, .markets-name-jo) { display: none; }
+  .markets-map[data-active="eg"] { translate: 72px 0; }
+}
 
 /* ─── اختيار المدينة: السوق بارزاً ملء الشاشة، والقائمة لوحة فوقه ─── */
 .location { position: relative; height: 900px; overflow: hidden; background: theme("backgroundImage.seaGradient"); }
@@ -157,7 +165,7 @@ body {
   .location-list > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) { .location .relief { --z: 0.56; } .location-panel { margin-top: 280px; } .location-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { .markets-active, .markets-photo, .markets-plate, .markets-name { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .markets-map, .markets-active, .markets-photo, .markets-plate, .markets-name { transition: none; } }
 
 /* ─── الخريطة الحيّة: دبابيس الأسعار وأدواتها ─── */
 /* خريطة خلف لوحة وسط الشاشة: لا دبابيس تحتها حين تضيق */

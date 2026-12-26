@@ -5,13 +5,16 @@
  *
  * الاختيار يرفع الدولة على الخريطة ويُظهر مدنها وصورة منها، والدخول بزرّ واحد:
  * إلى السوق مباشرة لمن له مدينة فيه، وإلى اختيار المدينة لغيره.
+ *
+ * كل دولة رابط إلى سوقها، في القائمة وعلى الخريطة: على اتصال بطيء تظهر الصفحة
+ * قبل أن يصل كودها بثوانٍ، والنقر حينها يدخل السوق بدل أن يضيع.
  */
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { MarketsMap } from "@/components/map/MarketsMap";
+import { MarketsMap, type MarketLinkProps } from "@/components/map/MarketsMap";
 import { buttonClass } from "@/components/ui/buttonClass";
 import { useCity } from "@/context/CityContext";
 import { useCountry } from "@/context/CountryContext";
@@ -49,6 +52,7 @@ export default function LandingClient({ markets }: { markets: Market[] }) {
   const { code } = useCountry();
   const { cityId } = useCity();
   const [picked, setPicked] = useState<MarketCode | null>(null);
+  const [over, setOver] = useState<MarketCode | null>(null);
   const [lang, setLang] = useState<Lang>("ar");
   const t = T[lang];
 
@@ -69,11 +73,22 @@ export default function LandingClient({ markets }: { markets: Market[] }) {
   const home = code.toLowerCase();
   const active = markets.find((m) => m.code === (picked ?? home)) ?? markets[0];
   const name = (m: Market) => (lang === "ar" ? m.nameAr : m.nameEn);
-  const href = cityId && active.code === home ? `/${active.code}` : `/location?market=${active.code}&next=/${active.code}`;
+  const hrefOf = (m: MarketCode) => (cityId && m === home ? `/${m}` : `/location?market=${m}&next=/${m}`);
+  // المرور لا يختار: لو اختار لتبدّل السوق في الطريق إلى زرّ الدخول. واللمس لا مرور فيه.
+  const linkOf = (m: MarketCode): MarketLinkProps => ({
+    href: hrefOf(m),
+    onClick: (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // فتح في تبويب جديد
+      e.preventDefault();
+      setPicked(m);
+    },
+    onPointerEnter: (e) => { if (e.pointerType === "mouse") setOver(m); },
+    onPointerLeave: () => setOver(null),
+  });
 
   return (
     <main dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} className="markets">
-      <MarketsMap active={active.code} names={Object.fromEntries(markets.map((m) => [m.code, name(m)]))} lang={lang} onPick={setPicked} />
+      <MarketsMap active={active.code} over={over} names={Object.fromEntries(markets.map((m) => [m.code, name(m)]))} lang={lang} linkOf={linkOf} />
 
       <div className="pointer-events-none relative mx-auto h-full w-full max-w-shell px-4 lg:px-10">
         <header className="flex h-header items-center justify-between">
@@ -93,13 +108,11 @@ export default function LandingClient({ markets }: { markets: Market[] }) {
             {markets.map((m) => {
               const on = m.code === active.code;
               return (
-                <button
+                <a
                   key={m.code}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setPicked(m.code)}
-                  onMouseEnter={() => setPicked(m.code)}
-                  className={cn("flex w-full items-center gap-3.5 rounded-panel p-2 pe-4 text-start transition-colors duration-300", on ? "bg-primary text-surface" : "text-textPrimary")}
+                  aria-current={on || undefined}
+                  {...linkOf(m.code)}
+                  className={cn("flex w-full items-center gap-3.5 rounded-panel p-2 pe-4 text-start transition-colors duration-300", on ? "bg-primary text-surface" : "text-textPrimary", !on && over === m.code && "bg-primary-100")}
                 >
                   <Image src={`/photos/market-${m.code}.webp`} alt="" width={120} height={120} className="h-15 w-15 shrink-0 rounded-xl object-cover" />
                   <span className="min-w-0 flex-1">
@@ -107,11 +120,11 @@ export default function LandingClient({ markets }: { markets: Market[] }) {
                     <span className={cn("block truncate text-caption", on ? "text-surface/80" : "text-textSecondary")}>{lang === "ar" ? m.citiesAr : m.citiesEn}</span>
                   </span>
                   {m.count !== null && <span className="shrink-0 text-caption font-semibold">{m.count ? t.count(m.count) : t.fresh}</span>}
-                </button>
+                </a>
               );
             })}
           </div>
-          <Link href={href} className={buttonClass({ variant: "gold", fullWidth: true, className: "mt-4.5" })}>
+          <Link href={hrefOf(active.code)} className={buttonClass({ variant: "gold", fullWidth: true, className: "mt-4.5" })}>
             <span>{t.enter(name(active))}</span>
             <AppIcons.arrowLeft className="h-5 w-5 ltr:rotate-180" />
           </Link>
