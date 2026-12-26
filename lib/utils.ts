@@ -28,6 +28,10 @@ export function cn(...inputs: ClassValue[]) {
   return twMergeWithScale(clsx(inputs));
 }
 
+/** قيمة محسوبة وحدها تُمرَّر متغيّرًا، والشكل يبقى في الأصناف: `w-[var(--w)]`. */
+export const cssVars = (vars: Record<string, string | number>) =>
+  Object.fromEntries(Object.entries(vars).map(([k, v]) => [`--${k}`, v])) as React.CSSProperties;
+
 export const CURRENCY_LABELS: Record<string, string> = {
   // الريال اليمني عملتان: صنعاء وعدن (الفرق ثلاثة أضعاف في سعر الصرف).
   YER: "ريال يمني (صنعاء)",

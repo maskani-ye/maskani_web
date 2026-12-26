@@ -1,174 +1,112 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Panel, PanelTitle, Section } from "@/components/layout/PageShell";
+import { metresPerPixel, STREET_NOTE, StreetImage, type StreetZoom } from "@/components/tools/Street";
+import { UnitGrid, unitCell } from "@/components/tools/UnitGrid";
+import { Tiles } from "@/components/ui/Choice";
+import { InlineInput } from "@/components/ui/InlineInput";
+import { useCountry } from "@/context/CountryContext";
+import { ALL_UNITS, countryByCode, GLOBAL_UNITS, smart, unitBySlug, unitLabel, unitPlace, unitsOfCountry, type AreaUnit } from "@/lib/areaUnits";
 import { toEnglishDigits } from "@/lib/digits";
-import {
-  COUNTRIES, GLOBAL_UNITS, ALL_UNITS, unitsOfCountry, countryByCode,
-  BASIS_LABEL, type AreaUnit,
-} from "@/lib/areaUnits";
+import { MARKET_NAMES, MARKETS } from "@/lib/markets";
+import { cn, cssVars, formatNumber } from "@/lib/utils";
 
-/** رقم مقروء: الكبير بلا كسور، والصغير بكسور كافية كي لا يُقرأ «0». */
-export function smart(n: number): string {
-  if (!isFinite(n) || n === 0) return "0";
-  const abs = Math.abs(n);
-  const digits = abs >= 1000 ? 0 : abs >= 100 ? 1 : abs >= 1 ? 2 : abs >= 0.01 ? 4 : 6;
-  return n.toLocaleString("en-US", { maximumFractionDigits: digits });
-}
+const LANDS = MARKETS.map((m) => ({ value: m.toUpperCase(), label: MARKET_NAMES[m] }));
+const numbers = (text: string) => toEnglishDigits(text).replace(/[^0-9.,]/g, "");
 
-const BASIS_TONE: Record<string, string> = {
-  official: "text-success-700 bg-success-50",
-  documented: "text-info-700 bg-info-50",
-  local: "text-warning-700 bg-warning-50",
+/** وحدات البلد، ومعها المتر المربع حيث لا تكفي وحداته. */
+const unitsFor = (code: string) => {
+  const own = unitsOfCountry(code);
+  return own.length > 1 ? own : [...own, GLOBAL_UNITS[0]];
 };
 
 /**
- * محوّل المساحات — دولة ← وحدة ← نتيجة.
+ * محوّل المساحات: البلد، ثم العدد، ثم الوحدة، والنتيجة مربع بمقياسه على شارع حقيقي.
  *
- * القرار الجوهريّ: كل اشتقاق وحدةٌ مستقلّة. «القصبة» ليست خياراً واحداً يعدّل
- * المستخدم رقمه، بل ثلاثة كيانات مختلفة (عشاري تعزي · هدوي تعزي · إبي) لكلٍّ
- * اسمه ورقمه ومنطقته — لأن من يبيع أرضاً في إب بسعر «القصبة» لا يقصد قصبة تعز،
- * والفارق بينهما 36 متراً في كل قصبة.
+ * كل اشتقاق وحدةٌ مستقلّة برقمها: من يبيع أرضًا في إب بالقصبة لا يقصد قصبة تعز،
+ * والفرق بينهما 36 مترًا في كل قصبة.
  */
-export default function AreaConverter({
-  initialCountry = "YE", initialUnit,
-}: { initialCountry?: string; initialUnit?: string }) {
-  const [countryCode, setCountryCode] = useState(initialCountry);
-  const [value, setValue] = useState("1");
-  const [fromKey, setFromKey] = useState(
-    initialUnit ?? unitsOfCountry(initialCountry)[0]?.key ?? "m2",
-  );
-  //: تعديل المستخدم على قيمة وحدة عرفية في منطقته (مفتاح الوحدة → م²).
-  const [overrides, setOverrides] = useState<Record<string, string>>({});
+export default function AreaConverter() {
+  const { code } = useCountry();
+  const [land, setLand] = useState<string | null>(null);
+  const [key, setKey] = useState<string | null>(null);
+  const [text, setText] = useState("5");
+  /** قيمة الوحدة كما يحسبها أهل المنطقة (مفتاح الوحدة ← م²) */
+  const [local, setLocal] = useState<Record<string, string>>({});
 
-  const country = countryByCode(countryCode)!;
-  const local = useMemo(() => unitsOfCountry(countryCode), [countryCode]);
-  const units: AreaUnit[] = useMemo(() => [...local, ...GLOBAL_UNITS], [local]);
+  // من صفحة وحدة بعينها: يفتح المحوّل عليها
+  useEffect(() => {
+    const u = unitBySlug(new URLSearchParams(window.location.search).get("unit") ?? "");
+    if (u) { setLand(u.country === "*" ? "YE" : u.country); setKey(u.key); }
+  }, []);
 
-  const m2Of = (u: AreaUnit) => {
-    const o = parseFloat(overrides[u.key] ?? "");
-    return u.basis !== "official" && isFinite(o) && o > 0 ? o : u.m2;
-  };
+  const here = land ?? (code && unitsOfCountry(code).length ? code : "YE");
+  const units = unitsFor(here);
+  const unit = ALL_UNITS.find((u) => u.key === key) ?? units[0];
+  const list = units.some((u) => u.key === unit.key) ? units : [unit, ...units];
 
-  const from = ALL_UNITS.find((u) => u.key === fromKey) ?? units[0];
-  const amount = parseFloat((value || "").replace(/,/g, "")) || 0;
-  const inM2 = amount * m2Of(from);
-  const editable = units.filter((u) => u.basis !== "official");
+  const sizeOf = (u: AreaUnit) => parseFloat(local[u.key] ?? "") || u.m2;
+  const m2 = (parseFloat(text.replace(/,/g, "")) || 0) * sizeOf(unit);
+  const side = Math.sqrt(m2);
+  const zoom: StreetZoom = side <= 62 ? 20 : side <= 248 ? 18 : side <= 1600 ? 16 : 14;
+  const px = Math.max(5, Math.min(900, side / metresPerPixel(zoom)));
+  const country = countryByCode(here)!;
+  const others = [...list, ...GLOBAL_UNITS].filter((u, i, all) => u.key !== unit.key && u.key !== "m2" && u.key !== "km2" && all.indexOf(u) === i);
 
-  const pickCountry = (code: string) => {
-    setCountryCode(code);
-    setFromKey(unitsOfCountry(code)[0]?.key ?? "m2");
-  };
-
-  // ⚠️ **`min-width: auto` هو ما كان يُنزلق الصفحة أفقياً.**
-  //
-  // عنصر الشبكة (وكذلك المرن) لا يتقلّص دون عرض محتواه افتراضياً، فأيّ `select`
-  // بخياراتٍ طويلة أو صفّ شرائح يفرض عرضه على الشبكة كلّها — وتخرج الزيادة في
-  // RTL من اليسار بإحداثيّ سالب فتمتدّ مساحة تمرير المستند. `min-w-0` على
-  // الأبناء يسمح لهم بالتقلّص فيلتفّ المحتوى.
-  //
-  // (ظننتُ السبب `min-w-[420px]` على جدول التحويل فأصلحتُه، فبقي الانزلاق 52
-  // بكسلاً وكشف أنّ المسؤول غيره — والقياس بعد النشر هو ما منع ادّعاء الإصلاح.)
   return (
-    <div className="grid gap-5 [&>*]:min-w-0">
-      {/* ① الدولة */}
-      <div>
-        <p className="text-body font-semibold text-muted-700 mb-2">① اختر الدولة</p>
-        <div className="flex flex-wrap gap-1.5 [&>*]:min-w-0">
-          {COUNTRIES.map((c) => (
-            <button key={c.code} type="button" onClick={() => pickCountry(c.code)}
-              className={`text-body rounded-xl border px-3 py-1.5 transition-colors ${
-                c.code === countryCode
-                  ? "border-primary bg-primary/10 text-primary font-bold"
-                  : "border-muted-200 bg-white text-muted-600 hover:border-primary"}`}>
-              <span className="me-1">{c.flag}</span>{c.name}
-            </button>
-          ))}
-        </div>
-        {country.hint && (
-          <p className="text-caption text-muted-500 leading-relaxed mt-2.5 bg-muted-50 rounded-xl p-3">{country.hint}</p>
-        )}
-      </div>
-
-      {/* ② المساحة والوحدة */}
-      <div>
-        <p className="text-body font-semibold text-muted-700 mb-2">② أدخل المساحة واختر وحدتها</p>
-        <div className="flex gap-2 [&>*]:min-w-0">
-          <input value={value} onChange={(e) => setValue(toEnglishDigits(e.target.value))}
-            inputMode="decimal" placeholder="1" aria-label="المساحة"
-            className="flex-1 min-w-0 rounded-xl border border-muted-200 bg-white px-4 py-3 text-h3 font-bold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
-          <select value={fromKey} onChange={(e) => setFromKey(e.target.value)} aria-label="الوحدة"
-            className="rounded-xl border border-muted-200 bg-white px-3 py-3 text-body font-semibold text-ink outline-none focus:border-primary max-w-[48%] min-w-0">
-            {local.length > 0 && (
-              <optgroup label={`وحدات ${country.name}`}>
-                {local.map((u) => (
-                  <option key={u.key} value={u.key}>
-                    {u.name}{u.region ? ` — ${u.region}` : ""}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            <optgroup label="وحدات معياريّة">
-              {GLOBAL_UNITS.map((u) => <option key={u.key} value={u.key}>{u.name}</option>)}
-            </optgroup>
-          </select>
-        </div>
-        <p className={`inline-block text-micro font-bold rounded-lg px-2 py-1 mt-2 ${BASIS_TONE[from.basis]}`}>
-          {from.name}: {smart(m2Of(from))} م² · {BASIS_LABEL[from.basis]}
-        </p>
-      </div>
-
-      {/* ③ النتائج */}
-      <div>
-        <p className="text-body font-semibold text-muted-700 mb-2">③ النتيجة</p>
-        <div className="rounded-2xl bg-primary/5 border border-primary/15 px-4 py-3.5 mb-3">
-          <p className="text-caption text-muted-500">بالمتر المربّع</p>
-          <p className="text-h2 font-extrabold text-primary tabular-nums">{smart(inM2)} م²</p>
-        </div>
-        <div className="grid sm:grid-cols-2 gap-2 [&>*]:min-w-0">
-          {units.filter((u) => u.key !== from.key).map((u) => (
-            <div key={u.key} className="rounded-xl border border-muted-100 bg-white px-3.5 py-2.5 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-body font-semibold text-ink truncate">{u.name}</p>
-                <p className="text-micro text-muted truncate">
-                  {u.region ? `${u.region} · ` : ""}{smart(m2Of(u))} م²{u.note ? ` · ${u.note}` : ""}
-                </p>
-              </div>
-              <span className="text-body font-bold text-ink tabular-nums shrink-0">{smart(inM2 / m2Of(u))}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ④ ضبط الوحدات غير الرسمية */}
-      {editable.length > 0 && (
-        <details className="rounded-2xl border border-dashed border-warning-200 bg-warning-50/40 p-4">
-          <summary className="text-body font-semibold text-warning-700 cursor-pointer">
-            قيمة الوحدة تختلف في منطقتك؟ اضبطها ({editable.length})
-          </summary>
-          <p className="text-caption text-muted-500 leading-relaxed mt-2.5">
-            الأرقام أعلاه هي المعمول بها في الإقليم، وقد يختلف العرف بين مديريّة وأخرى.
-            إن كانت وحدتك تُحسب بقيمة مختلفة عندكم فأدخِلها هنا ليطابق التحويل واقعك.
-          </p>
-          <div className="grid sm:grid-cols-2 gap-3 mt-3 [&>*]:min-w-0">
-            {editable.map((u) => (
-              <label key={u.key} className="flex flex-col gap-1 [&>*]:min-w-0">
-                <span className="text-caption font-semibold text-muted-700">{u.name} — م² للوحدة</span>
-                <input value={overrides[u.key] ?? String(u.m2)} inputMode="decimal"
-                  onChange={(e) => setOverrides({ ...overrides, [u.key]: toEnglishDigits(e.target.value) })}
-                  className="rounded-xl border border-muted-200 bg-white px-3 py-2 text-body outline-none focus:border-primary" />
-              </label>
+    <>
+      <div className="grid gap-5 lg:grid-cols-plot [&>*]:min-w-0">
+        <Panel className="flex flex-col">
+          <Tiles label="البلد" options={LANDS} value={here} onChange={(v) => { setLand(v); setKey(null); }} className="gap-1.5 [&>button]:min-h-12 [&>button]:font-normal" />
+          <label className="my-4 flex items-center gap-3.5 rounded-2xl bg-background px-6 py-3.5 focus-within:outline focus-within:outline-2 focus-within:outline-primary">
+            <input aria-label="المساحة" inputMode="decimal" value={text} onChange={(e) => setText(numbers(e.target.value))} className="w-full min-w-0 border-0 bg-transparent p-0 text-plot text-textPrimary outline-none focus:ring-0" />
+            <b className="whitespace-nowrap text-title text-textPrimary">{unitLabel(unit)}</b>
+          </label>
+          <div role="group" aria-label="الوحدة" className="grid flex-1 auto-rows-fr grid-cols-2 gap-2 [&>:last-child:nth-child(odd)]:col-span-2">
+            {list.map((u) => (
+              <button key={u.key} type="button" aria-pressed={u.key === unit.key} onClick={() => setKey(u.key)}
+                className={cn("flex min-h-19 flex-col items-start justify-center rounded-tile px-3.5 py-3 text-start transition-colors md:px-4.5", u.key === unit.key ? "bg-primary text-onPrimary" : "bg-background text-textPrimary hover:bg-primary-200")}>
+                <b className="text-label">{unitLabel(u)}</b>
+                <span className="text-caption">{unitPlace(u)}، {formatNumber(sizeOf(u), { maximumFractionDigits: 2 })} م²</span>
+              </button>
             ))}
           </div>
-        </details>
-      )}
+        </Panel>
 
-      <p className="text-caption text-muted leading-relaxed">
-        عند إبرام الصفقة، المرجع هو المساحة المثبتة في الوثيقة ومحضر المسّاح. اقرأ{" "}
-        <Link href="/blog/measure-land-before-buying" className="text-primary hover:underline">
-          كيف تتحقّق من مساحة الأرض قبل الشراء
-        </Link>.
-      </p>
-    </div>
+        <section aria-live="polite" className="relative min-h-plot overflow-hidden rounded-3xl bg-mapLand">
+          <StreetImage zoom={zoom} alt="شوارع إب بمقياسها الحقيقي" className="ml-[-800px] mt-[-410px]" />
+          <i aria-hidden className="absolute left-1/2 top-[calc(50%+40px)] h-[var(--s)] w-[var(--s)] -translate-x-1/2 -translate-y-1/2 rounded border-3 border-gold bg-gold/[.42] transition-[width,height] duration-300" style={cssVars({ s: `${px.toFixed(0)}px` })} />
+          <div className="absolute right-4 top-4 max-w-[calc(100%-2rem)] rounded-2xl bg-surface px-6 pb-4.5 pt-4 shadow-float">
+            <span className="text-body text-textSecondary">أرضك بالمتر</span>
+            <p className="text-measure text-textPrimary">{formatNumber(m2, { maximumFractionDigits: m2 < 1 ? 4 : 2 })} <span className="text-title font-medium">م²</span></p>
+          </div>
+          <span className="absolute left-3 top-3 text-tiny text-textSecondary">{STREET_NOTE}</span>
+          <p className="absolute inset-x-4 bottom-4 flex flex-wrap items-center justify-between gap-2.5 font-semibold">
+            <span className="rounded-full bg-primary px-5 py-2.5 text-body text-onPrimary">لو كانت مربعة: ضلعها {side.toFixed(1)} م</span>
+            <span className="rounded-full bg-surface px-4 py-2.5 text-caption text-textPrimary shadow-float">المربع والشوارع بالمقياس نفسه</span>
+          </p>
+        </section>
+      </div>
+
+      <Section title={`وحدات ${country.name} كلها`}>
+        <UnitGrid cells={units.map(unitCell)} />
+      </Section>
+
+      <Section title={`${formatNumber(m2, { maximumFractionDigits: 2 })} م² بالوحدات الأخرى`}>
+        {country.hint && <p className="-mt-2 mb-5 text-body-lg text-textSecondary">{country.hint}</p>}
+        <UnitGrid cells={others.map((u) => ({ key: u.key, name: unitLabel(u), note: unitPlace(u), value: smart(m2 / sizeOf(u)) }))} />
+        {unit.basis !== "official" && (
+          <Panel className="mt-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+            <PanelTitle note={`المكتوب هنا هو المعمول به في إقليمها، وقد يختلف العرف بين مديرية وجارتها.`} className="min-w-0 flex-1 basis-60">{unitLabel(unit)} عندكم بقيمة أخرى؟</PanelTitle>
+            <label className="flex min-h-13 items-center gap-2 rounded-card bg-background px-4 text-h3 text-textPrimary">
+              <span className="text-caption font-normal text-textSecondary">القيمة عندكم</span>
+              <InlineInput inputMode="decimal" aria-label={`قيمة ${unitLabel(unit)} بالمتر المربع`} value={local[unit.key] ?? String(unit.m2)} onChange={(e) => setLocal({ ...local, [unit.key]: numbers(e.target.value) })} className="min-w-16" />
+              <span className="text-caption font-normal text-textSecondary">م²</span>
+            </label>
+          </Panel>
+        )}
+      </Section>
+    </>
   );
 }

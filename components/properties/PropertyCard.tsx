@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { api, getErrorMessage } from "@/lib/api";
 import { useAuthGate } from "@/context/AuthGate";
 import { titleAndPlace } from "@/lib/propertyTitle";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { westernDigits } from "@/lib/digits";
@@ -42,7 +42,7 @@ export const hasPhoto = (url?: string | null): url is string => !!url && !/\/pla
 
 const MEDIA = "relative overflow-hidden rounded-2xl bg-divider";
 /** بجانب الخريطة أقصر قليلاً */
-const PHOTO = { row: "h-photo", list: "h-photo-md", tall: "h-62.5" } as const;
+const PHOTO = { short: "h-55", row: "h-photo", list: "h-photo-md", tall: "h-62.5" } as const;
 const TEXT = "px-1.5 pt-3";
 
 /** «5 غرف · حمّامان · 309 م²» — جمعٌ عربيّ صحيح بدل «2 حمّام». */
@@ -120,8 +120,14 @@ export function PropertyCard({
   favorited,
   onToggleFavorite,
   photo = "row",
+  badge,
+  specs = true,
 }: {
   property: PropertyCardData;
+  /** وسم تضعه الصفحة فوق الصورة، ويسبق وسم انخفاض السعر */
+  badge?: ReactNode;
+  /** سطر الغرف والمساحة */
+  specs?: boolean;
   photo?: keyof typeof PHOTO;
   favorited?: boolean;
   /** تُدير البطاقة مفضلتها بنفسها ما لم تتولَّها القائمة */
@@ -144,13 +150,13 @@ export function PropertyCard({
       <Link href={`/properties/${property.id}`} className="block rounded-3xl">
         <div className={cn(MEDIA, PHOTO[photo])}>
           <PropertyMedia property={property} sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 330px" />
-          {property.price_reduced && <Tag className="absolute start-3 top-3 text-danger">انخفض السعر</Tag>}
+          {badge ? <span className="absolute start-3.5 top-3.5">{badge}</span> : property.price_reduced && <Tag className="absolute start-3 top-3 text-danger">انخفض السعر</Tag>}
         </div>
         <div className={TEXT}>
           <PriceLine property={property} />
           <h3 className="line-clamp-1 text-body font-semibold text-textPrimary">{title}</h3>
           <p className="line-clamp-1 text-caption text-textSecondary">{place || propertyTypeName(property.property_type)}</p>
-          <Specs list={propertySpecs(property)} />
+          {specs && <Specs list={propertySpecs(property)} />}
         </div>
       </Link>
       <button

@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
+import { Grid, PageShell } from "@/components/layout/PageShell";
+import { ContractorTile } from "@/components/tools/ContractorTile";
+import { ToolCard } from "@/components/tools/ToolCard";
 import { breadcrumbList, itemList, SITE_URL } from "@/lib/seo";
 import { TOOLS } from "@/lib/toolsMeta";
 
 export const metadata: Metadata = {
   title: "أدوات وحاسبات عقارية | حاسبة البناء والعائد والأقساط",
   description:
-    "حاسبات عقارية مجّانية من مسكني: تكلفة البناء، العائد الإيجاريّ، أقساط الشراء، القدرة على الإيجار، ومحوّل مساحة الأراضي — أدوات عملية لكل أسواق المنصّة.",
+    "حاسبات عقارية مجّانية من مسكني: تكلفة البناء، العائد الإيجاريّ، أقساط الشراء، القدرة على الإيجار، ومحوّل مساحة الأراضي، بعملة كل سوق ووحداته.",
   keywords: ["أدوات عقارية", "حاسبات عقارية", "حاسبة البناء", "حاسبة العائد الإيجاري", "حاسبة الأقساط", "محوّل مساحة"],
   alternates: { canonical: "/tools" },
   openGraph: {
-    title: "أدوات وحاسبات عقارية — مسكني",
+    title: "أدوات وحاسبات عقارية | مسكني",
     description: "حاسبة تكلفة البناء، العائد الإيجاريّ، الأقساط، القدرة على الإيجار، ومحوّل المساحة.",
     url: `${SITE_URL}/tools`,
     type: "website",
@@ -19,33 +21,18 @@ export const metadata: Metadata = {
   },
 };
 
+/** ترتيبها من الأثقل قرارًا: البناء، فالأرض، فالشراء، فالاستثمار، فالإيجار. */
+const ORDER = ["construction-cost", "area-converter", "installment", "rental-yield", "rent-affordability"];
+
 export default function ToolsHub() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <PageShell title="احسبها قبل أن تقرّر" lead="خمس أدوات مجانية، بعملة سوقك ووحداته.">
       <JsonLd data={breadcrumbList([{ name: "الرئيسية", path: "/" }, { name: "الأدوات", path: "/tools" }])} />
       <JsonLd data={itemList("أدوات وحاسبات عقارية", TOOLS.map((t) => `/tools/${t.slug}`))} />
-
-      <header className="mb-8">
-        <h1 className="text-h2 sm:text-h1 font-extrabold text-ink leading-tight">أدوات وحاسبات عقارية</h1>
-        <p className="text-muted-600 mt-3 leading-relaxed max-w-3xl">
-          مجموعة أدوات مجّانية تساعدك على اتّخاذ قرارات عقارية أذكى في سوقك — من تقدير تكلفة البناء وحساب العائد الإيجاريّ والأقساط، إلى تحويل وحدات مساحة الأراضي. كلّها فورية وتعمل من متصفّحك مباشرة.
-        </p>
-      </header>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {TOOLS.map((t) => (
-          <Link
-            key={t.slug}
-            href={`/tools/${t.slug}`}
-            className="rounded-2xl border border-muted-200 bg-white p-5 hover:border-primary hover:shadow-e3 transition-all group"
-          >
-            <h2 className="font-bold text-ink text-h3 group-hover:text-primary transition-colors">{t.cardTitle}</h2>
-            <p className="text-muted-500 text-body mt-1.5 leading-relaxed">{t.cardDesc}</p>
-            <span className="inline-block mt-3 text-primary text-body font-semibold">افتح الأداة ←</span>
-          </Link>
-        ))}
-      </div>
-
-    </div>
+      <Grid cols={3}>
+        {ORDER.map((slug) => <ToolCard key={slug} slug={slug} />)}
+        <ContractorTile />
+      </Grid>
+    </PageShell>
   );
 }

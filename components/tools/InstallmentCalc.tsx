@@ -1,44 +1,55 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { NumberField, CurrencySelect, ResultCard, ResultRow, Currency, num, fmtMoney } from "./calc-ui";
+import { CalcField, CalcLayout, Result, ResultRow, Swatch, useCalc, whole } from "./calc-ui";
 
-// حاسبة الأقساط — للبيع بالتقسيط المباشر (نسبة ربح ثابتة اختيارية، لا فائدة مركّبة).
+/** «3 سنوات» حين تكتمل، وإلا بالأشهر. */
+const duration = (months: number) => {
+  const y = months / 12;
+  if (months % 12) return `${months} ${months > 2 && months < 11 ? "أشهر" : months > 10 ? "شهرًا" : "شهر"}`;
+  return y === 1 ? "سنة" : y === 2 ? "سنتين" : `${y} ${y > 10 ? "سنة" : "سنوات"}`;
+};
+
+// البيع بالتقسيط المباشر: نسبة ربح ثابتة على المتبقّي، لا فائدة مركّبة.
 export default function InstallmentCalc() {
-  const [cur, setCur] = useState<Currency>("YER");
-  const [price, setPrice] = useState("");
-  const [down, setDown] = useState("");
-  const [months, setMonths] = useState("");
-  const [profit, setProfit] = useState("0");
-
-  const remaining = Math.max(0, num(price) - num(down));
-  const years = num(months) / 12;
-  const profitAmt = remaining * (num(profit) / 100) * years;
-  const totalDue = remaining + profitAmt;
-  const monthly = num(months) > 0 ? totalDue / num(months) : 0;
+  const c = useCalc({
+    price: { min: 1000000, max: 150000000, step: 500000, start: 30000000, money: true },
+    down: { min: 0, max: 100000000, step: 500000, start: 9000000, money: true },
+    months: { min: 1, max: 120, step: 1, start: 36 },
+    rate: { min: 0, max: 30, step: 1, start: 5 },
+  });
+  const months = Math.min(120, Math.max(1, Math.round(c.value("months"))));
+  const rest = Math.max(0, c.value("price") - c.value("down"));
+  const profit = (((rest * c.value("rate")) / 100) * months) / 12;
+  const due = rest + profit;
+  const forProfit = due ? Math.round((months * profit) / due) : 0;
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <div className="grid gap-4">
-        <div className="grid grid-cols-2 gap-4">
-          <NumberField label="السعر الكلّي للعقار" value={price} onChange={setPrice} suffix={cur} placeholder="0" />
-          <CurrencySelect value={cur} onChange={setCur} />
-        </div>
-        <NumberField label="الدفعة المقدّمة" value={down} onChange={setDown} suffix={cur} placeholder="0" hint="كلّما زادت قلّ القسط" />
-        <NumberField label="عدد الأشهر" value={months} onChange={setMonths} suffix="شهر" placeholder="36" />
-        <NumberField label="نسبة الربح السنوية (اختياري)" value={profit} onChange={setProfit} suffix="%" hint="ربح ثابت متّفق عليه — اتركها 0 للتقسيط بلا زيادة" />
-      </div>
-
-      <div className="grid gap-3 content-start">
-        <ResultCard label="القسط الشهريّ" value={fmtMoney(monthly, cur)} sub={num(months) > 0 ? `على مدى ${num(months)} شهرًا` : undefined} />
-        <ResultRow label="المبلغ المتبقّي بعد المقدّمة" value={fmtMoney(remaining, cur)} />
-        <ResultRow label="إجمالي الربح المضاف" value={fmtMoney(profitAmt, cur)} />
-        <ResultRow label="الإجمالي المستحقّ (أقساطًا)" value={fmtMoney(totalDue, cur)} />
-        <p className="text-caption text-muted leading-relaxed mt-1">
-          وثّق كل بند في العقد. اقرأ <Link href="/blog/buy-in-installments-yemen" className="text-primary hover:underline">الشراء بالتقسيط في اليمن</Link> و<Link href="/blog/mortgage-alternatives-yemen" className="text-primary hover:underline">بدائل تمويل الشراء</Link>.
-        </p>
-      </div>
-    </div>
+    <CalcLayout
+      fields={
+        <>
+          <CalcField label="السعر الكلّي للعقار" currency={c.currency} onCurrency={c.setCurrency} {...c.field("price")} />
+          <CalcField label="الدفعة المقدّمة" hint="كلّما زادت قلّ القسط" unit={c.symbol} {...c.field("down")} />
+          <CalcField label="عدد الأشهر" unit="شهرًا" {...c.field("months")} />
+          <CalcField label="نسبة الربح السنوية" hint="اتركها 0 للتقسيط بلا زيادة" unit="%" {...c.field("rate")} />
+        </>
+      }
+    >
+      <Result label="القسط الشهري" value={whole(due / months)} unit={c.symbol} note={`على مدى ${duration(months)}`}
+        visual={
+          <>
+            <div aria-hidden className="m-auto grid w-full max-w-search grid-cols-12 gap-1.5">
+              {Array.from({ length: months }, (_, i) => <i key={i} className={`aspect-square rounded-[7px] ${i >= months - forProfit ? "bg-gold" : "bg-surface"}`} />)}
+            </div>
+            <p className="mt-3.5 flex flex-wrap items-center gap-x-4.5 text-caption text-onDarkHigh">
+              <span className="inline-flex items-center gap-2"><Swatch className="bg-surface" />شهر من ثمن العقار</span>
+              <span className="inline-flex items-center gap-2"><Swatch className="bg-gold" />شهر يعادل حصّة الربح</span>
+            </p>
+          </>
+        }>
+        <ResultRow label="المتبقّي بعد المقدّمة" value={whole(rest)} unit={c.symbol} />
+        <ResultRow label="الربح المضاف" value={whole(profit)} unit={c.symbol} />
+        <ResultRow label="إجمالي الأقساط" value={whole(due)} unit={c.symbol} />
+      </Result>
+    </CalcLayout>
   );
 }

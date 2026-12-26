@@ -48,8 +48,8 @@ export default function LoginClient() {
       </div>
       <Shell className="pointer-events-none relative">
         <header className="flex h-header items-center justify-between gap-2.5">
-          <Link href="/" aria-label="مسكني" className="pointer-events-auto inline-flex min-h-13 items-center rounded-full bg-surface px-5 shadow-card"><Logo size="pill" /></Link>
-          <Link href={home} className="pointer-events-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-surface px-4.5 text-body font-semibold text-textPrimary shadow-card">
+          <Link href="/" aria-label="مسكني" className="pointer-events-auto inline-flex min-h-13 items-center rounded-full bg-surface px-5 shadow-e2"><Logo size="pill" /></Link>
+          <Link href={home} className="pointer-events-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-surface px-4.5 text-body font-semibold text-textPrimary shadow-e2">
             <AppIcons.arrowRight className="h-5 w-5" />العودة إلى الخريطة
           </Link>
         </header>

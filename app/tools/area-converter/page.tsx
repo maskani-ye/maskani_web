@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { toolBySlug } from "@/lib/toolsMeta";
 import { SITE_URL } from "@/lib/seo";
 import { ToolPage } from "@/components/tools/ToolPage";
-import UnitLinks from "@/components/tools/UnitLinks";
+import { OtherUnits } from "@/components/tools/UnitGrid";
 import AreaConverter from "@/components/tools/AreaConverter";
 
 const tool = toolBySlug("area-converter")!;
@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <ToolPage tool={tool}>
       <AreaConverter />
-      <UnitLinks />
+      <OtherUnits except="YE" />
     </ToolPage>
   );
 }

@@ -74,7 +74,8 @@ export class AppColors {
   get primaryTint() { return this.isLight ? '#E6F0EE' : '#17393C'; }
   get primarySoft() { return this.isLight ? '#D6E6E3' : '#1E4547'; }
   get primaryLine() { return this.isLight ? '#9DB9B5' : '#3A6B6D'; }
-  /// مجرى المبدّل بين خيارين
+  /// مجرى المنزلق، ثم مجرى المبدّل بين خيارين
+  get rail() { return this.isLight ? '#DCE6E4' : '#21484B'; }
   get track() { return this.isLight ? '#E2EBE9' : '#17393C'; }
 
   // ── أسماء مشتقّة: نفس getters التطبيق ──

@@ -24,7 +24,7 @@ export abstract class AppDecorationStyles {
   // ─── مسافات بأسمائها: h-header و h-sea و w-panel ───────────────────────────
   static readonly spacing = {
     // أنصاف السلّم: الرقم في أربعة بكسلات
-    0.75: '3px', 16.5: '66px', 4.5: '18px', 5.5: '22px', 6.5: '26px', 7.5: '30px', 8.5: '34px', 9.5: '38px', 11.5: '46px', 15: '60px', 17: '68px', 17.5: '70px', 18: '72px', 19: '76px', 23: '92px', 25: '100px', 27.5: '110px', 32.5: '130px', 34: '136px', 33: '132px', 22: '88px', 30: '120px', 45: '180px', 55: '220px', 75: '300px', 35: '140px', 37.5: '150px', 42.5: '170px', 47.5: '190px', 50: '200px', 52.5: '210px', 57.5: '230px', 62.5: '250px', 65: '260px', 80: '320px', 82.5: '330px', 90: '360px', 95: '380px', 125: '500px',
+    0.75: '3px', 16.5: '66px', 18.5: '74px', 36.5: '146px', 4.5: '18px', 12.5: '50px', 5.5: '22px', 6.5: '26px', 7.5: '30px', 8.5: '34px', 9.5: '38px', 11.5: '46px', 15: '60px', 17: '68px', 17.5: '70px', 18: '72px', 19: '76px', 23: '92px', 25: '100px', 27.5: '110px', 32.5: '130px', 34: '136px', 33: '132px', 22: '88px', 30: '120px', 45: '180px', 55: '220px', 75: '300px', 35: '140px', 37.5: '150px', 42.5: '170px', 47.5: '190px', 50: '200px', 52.5: '210px', 57.5: '230px', 62.5: '250px', 65: '260px', 80: '320px', 82.5: '330px', 90: '360px', 95: '380px', 125: '500px',
     13: AppDecorationStyles.fieldHeight,
     tap: AppDecorationStyles.tapTarget,
     header: AppDecorationStyles.headerHeight,
@@ -40,6 +40,9 @@ export abstract class AppDecorationStyles {
 
   // ─── الأسماء كما تكتبها الشاشات: rounded-xl و rounded-2xl ──────────────────
   static readonly borderRadius = {
+    plot: '3px',
+    swatch: '5px',
+    segment: '8px',
     check: '9px',
     lg: '12px',
     xl: AppDecorationStyles.radius,
@@ -82,6 +85,8 @@ export abstract class AppDecorationStyles {
   // صفحة الدولة: ثمانٍ في الصفّ وثلاث كبيرة فوقها
   static readonly gridTemplateColumns = {
     24: 'repeat(24, minmax(0, 1fr))',
+    calc: 'minmax(0, 1fr) 500px',
+    plot: 'minmax(0, 1fr) minmax(0, 1.15fr)',
     cards: 'repeat(auto-fill, minmax(15rem, 1fr))',
     'cards-sm': 'repeat(auto-fill, minmax(13rem, 1fr))',
   };
@@ -119,5 +124,8 @@ export abstract class AppDecorationStyles {
     'call-sm': '460px',
     service: '300px',
     'service-lg': '360px',
+    // محوّل المساحات وصفحة الوحدة
+    plot: '560px',
+    units: '480px',
   };
 }

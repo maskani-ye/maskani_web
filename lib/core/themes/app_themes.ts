@@ -36,8 +36,8 @@ const tokens = (b: Brightness): Record<string, string> => {
     warning: AppColors.warning, warningTint: c.warningTint, warningText: c.warningText,
     infoTint: c.infoTint, infoText: c.infoText,
     goldDeep: AppBrand.goldDeep,
-    mapLand: m.land, mapNight: AppMapStyle.palette('dark').land, track: c.track, mapRoad: m.road, mapRoof: m.roof, mapWall: m.wall, mapWallDeep: m.wallDeep,
-    sea: AppBrand.sea, land: AppBrand.land, landLine: AppBrand.landLine, onDark: AppBrand.onDark65, onDarkHigh: AppBrand.onDark90,
+    mapLand: m.land, mapNight: AppMapStyle.palette('dark').land, track: c.track, rail: c.rail, mapRoad: m.road, mapRoof: m.roof, mapWall: m.wall, mapWallDeep: m.wallDeep,
+    sea: AppBrand.sea, land: AppBrand.land, landLine: AppBrand.landLine, tide: AppBrand.tide, sand: AppBrand.sand, onDark: AppBrand.onDark65, onDarkHigh: AppBrand.onDark90,
   };
   const primary = { ...scale(c.primary, c.surface, c.primaryDark), 50: c.primaryTint, 100: c.primaryTint, 200: c.primarySoft, 300: c.primaryLine };
   for (const [k, v] of Object.entries(primary)) flat[`primary-${k}`] = v;
@@ -61,7 +61,7 @@ export abstract class AppLightTheme {
       textPrimary: v('textPrimary'), textSecondary: v('textSecondary'), textHint: v('textHint'), divider: v('divider'),
       onPrimary: v('onPrimary'), onGold: v('onGold'),
       mapLand: v('mapLand'), mapNight: v('mapNight'), track: v('track'), mapRoad: v('mapRoad'), mapRoof: v('mapRoof'), mapWall: v('mapWall'), mapWallDeep: v('mapWallDeep'),
-      error: v('error'), sea: v('sea'), land: v('land'), landLine: v('landLine'), onDark: v('onDark'), onDarkHigh: v('onDarkHigh'), whatsapp: AppLightColors.whatsapp, facebook: AppLightColors.facebook, telegram: AppLightColors.telegram, switchOff: AppLightColors.switchOff, starOff: AppLightColors.starOff,
+      error: v('error'), sea: v('sea'), land: v('land'), landLine: v('landLine'), tide: v('tide'), sand: v('sand'), onDark: v('onDark'), onDarkHigh: v('onDarkHigh'), whatsapp: AppLightColors.whatsapp, facebook: AppLightColors.facebook, telegram: AppLightColors.telegram, switchOff: AppLightColors.switchOff, starOff: AppLightColors.starOff,
 
       // ── توافق: الأسماء المكتوبة في الشاشات اليوم، تقرأ من نفس المصدر ──
       ink: { DEFAULT: v('textPrimary'), light: v('textSecondary') },
@@ -81,7 +81,7 @@ export abstract class AppLightTheme {
     gridAutoColumns: AppDecorationStyles.gridAutoColumns,
     gridTemplateColumns: AppDecorationStyles.gridTemplateColumns,
     gridTemplateRows: AppDecorationStyles.gridTemplateRows,
-    borderWidth: { 1.5: '1.5px', 3: '3px' },
+    borderWidth: { 1.5: '1.5px', 2.5: '2.5px', 3: '3px' },
     minHeight: AppDecorationStyles.minHeight,
     height: AppDecorationStyles.height,
     maxHeight: AppDecorationStyles.maxHeight,
@@ -94,7 +94,7 @@ export abstract class AppLightTheme {
       'card-hover': 'var(--sh-float)',
     },
     dropShadow: { pin: '0 10px 12px rgba(0, 0, 0, 0.45)' },
-    backgroundImage: { seaGradient: AppBrand.seaGradient, marketsSea: AppBrand.marketsSea, nightSky: AppBrand.nightSkyGradient, hero: AppBrand.heroGradient, chatBubble: AppBrand.chatBubbleGradient },
+    backgroundImage: { scrim: AppBrand.scrim, seaGradient: AppBrand.seaGradient, marketsSea: AppBrand.marketsSea, nightSky: AppBrand.nightSkyGradient, hero: AppBrand.heroGradient, chatBubble: AppBrand.chatBubbleGradient },
   };
 }
 

@@ -36,6 +36,12 @@ export abstract class AppTextScale {
   static readonly priceLg: TextStyle = { fontSize: '38px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.01em' };
   /// حرف الاسم في الدائرة: خُمسا قطرها
   static readonly initial: TextStyle = { fontSize: '40cqw', lineHeight: '1.5', fontWeight: AppFontWeight.semiBold };
+  // ── أرقام الأدوات: نتيجة الحاسبة، والمساحة المكتوبة، والمساحة على الخريطة ──
+  static readonly result: TextStyle = { fontSize: 'clamp(40px, 4.4vw, 60px)', lineHeight: '1.3', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
+  static readonly plot: TextStyle = { fontSize: '56px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
+  static readonly measure: TextStyle = { fontSize: 'clamp(38px, 4vw, 56px)', lineHeight: '1.1', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
+  static readonly dial: TextStyle = { fontSize: '36px', lineHeight: '1.1', fontWeight: AppFontWeight.bold };
+  static readonly dialSm: TextStyle = { fontSize: '30px', lineHeight: '1.6', fontWeight: AppFontWeight.bold };
   static readonly amount: TextStyle = { fontSize: '26px', lineHeight: '1.6', fontWeight: AppFontWeight.bold };
   static readonly priceMd: TextStyle = { fontSize: '28px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.01em' };
   static readonly price: TextStyle = { fontSize: '22px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.01em' };

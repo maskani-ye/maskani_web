@@ -41,19 +41,19 @@ export const GLOBAL_UNITS: AreaUnit[] = [
   { key: "are", slug: "are", name: "آر", short: "آر", m2: 100, basis: "official", country: "*", note: "1/100 هكتار" },
   { key: "sqft", slug: "qadam-murabba", name: "قدم مربّع", short: "قدم²", m2: 0.09290304, basis: "official", country: "*", note: "القدم = 0.3048 متر بالتعريف", aliases: ["سكوير فيت", "square feet"] },
   { key: "sqyd", slug: "yard-murabba", name: "ياردة مربّعة", short: "ياردة²", m2: 0.83612736, basis: "official", country: "*", note: "9 أقدام مربّعة" },
-  { key: "acre", slug: "acre", name: "فدّان إنجليزي (acre)", short: "acre", m2: 4046.8564224, basis: "official", country: "*", note: "ليس الفدان المصريّ — الفارق 154 م²" },
+  { key: "acre", slug: "acre", name: "فدّان إنجليزي (acre)", short: "acre", m2: 4046.8564224, basis: "official", country: "*", note: "ليس الفدان المصريّ، والفارق 154 م²" },
 ];
 
 /** وحدات محلّية بكل اشتقاقاتها. */
 export const LOCAL_UNITS: AreaUnit[] = [
   // ── اليمن: أشهر بلد تتعدّد فيه الاشتقاقات، ولهذا نفصّلها كلّها ──
+  { key: "qasabah_ibbi", slug: "qasabah-ibbi", name: "القصبة الإبي", short: "قصبة إبي", m2: 56.25, basis: "documented", country: "YE", region: "إب", note: "ضلعها 7.5 متر", aliases: ["قصبة إب كم متر"] },
+  { key: "qasabah_ashari", slug: "qasabah-ashari-taizi", name: "القصبة العشاري (التعزي)", short: "قصبة عشاري", m2: 20.25, basis: "documented", country: "YE", region: "تعز", note: "ضلعها 4.5 متر", aliases: ["القصبة العشارية", "قصبة تعز"] },
+  { key: "qasabah_hadawi", slug: "qasabah-hadawi-taizi", name: "القصبة الهدوي (الاثنا عشري)", short: "قصبة هدوي", m2: 29.16, basis: "documented", country: "YE", region: "تعز", note: "ضلعها 5.4 متر", aliases: ["القصبة الاثنا عشرية"] },
   { key: "libnah_sanaani", slug: "libnah-sanaani", name: "اللبنة الصنعاني", short: "لبنة صنعاني", m2: 44.44, basis: "documented", country: "YE", region: "صنعاء وما حولها", aliases: ["اللبنة كم متر", "لبنة صنعاء"] },
   { key: "libnah_dhamari", slug: "libnah-dhamari", name: "اللبنة الذماري", short: "لبنة ذماري", m2: 114.49, basis: "documented", country: "YE", region: "ذمار" },
   { key: "libnah_amrani", slug: "libnah-amrani", name: "اللبنة العمراني", short: "لبنة عمراني", m2: 64, basis: "documented", country: "YE", region: "عمران" },
   { key: "libnah_saadi", slug: "libnah-saadi", name: "اللبنة الصعدي (الحبلة)", short: "لبنة صعدي", m2: 28.09, basis: "documented", country: "YE", region: "صعدة", aliases: ["الحبلة كم متر"] },
-  { key: "qasabah_ashari", slug: "qasabah-ashari-taizi", name: "القصبة العشاري (التعزي)", short: "قصبة عشاري", m2: 20.25, basis: "documented", country: "YE", region: "تعز", note: "ضلعها 4.5 متر", aliases: ["القصبة العشارية", "قصبة تعز"] },
-  { key: "qasabah_hadawi", slug: "qasabah-hadawi-taizi", name: "القصبة الهدوي (الاثنا عشري)", short: "قصبة هدوي", m2: 29.16, basis: "documented", country: "YE", region: "تعز", note: "ضلعها 5.4 متر", aliases: ["القصبة الاثنا عشرية"] },
-  { key: "qasabah_ibbi", slug: "qasabah-ibbi", name: "القصبة الإبي", short: "قصبة إبي", m2: 56.25, basis: "documented", country: "YE", region: "إب", note: "ضلعها 7.5 متر", aliases: ["قصبة إب كم متر"] },
   { key: "maad_sanaani", slug: "maad", name: "المعاد (100 لبنة صنعاني)", short: "معاد", m2: LIBNAH_SANAANI * 100, basis: "documented", country: "YE", note: "محسوب: 100 × اللبنة الصنعاني" },
   { key: "maad_tihami", slug: "maad-tihami", name: "المعاد التهامي", short: "معاد تهامي", m2: LIBNAH_SANAANI * 98, basis: "documented", country: "YE", region: "تهامة والساحل الغربيّ", note: "98 لبنة صنعاني" },
   { key: "maad_jizani", slug: "maad-jizani", name: "المعاد الجيزاني", short: "معاد جيزاني", m2: 3600, basis: "documented", country: "YE", note: "60 × 60 متراً" },
@@ -62,7 +62,7 @@ export const LOCAL_UNITS: AreaUnit[] = [
   { key: "feddan", slug: "feddan", name: "الفدان", short: "فدان", m2: FEDDAN, basis: "official", country: "EG", note: "24 قيراطاً = 4200.83 م²", aliases: ["الفدان كم متر مربع", "تحويل الفدان"] },
   { key: "qirat", slug: "qirat", name: "القيراط", short: "قيراط", m2: QIRAT, basis: "official", country: "EG", note: "1/24 فدان = 24 سهماً", aliases: ["كم متر في القيراط"] },
   { key: "sahm", slug: "sahm", name: "السهم", short: "سهم", m2: SAHM, basis: "official", country: "EG", note: "1/24 قيراط" },
-  { key: "qasabah_eg", slug: "qasabah-murabbaa", name: "القصبة المربّعة", short: "قصبة", m2: QASABAH_EG, basis: "official", country: "EG", note: "ضلعها 3.55 م — الفدان 333.3 قصبة", aliases: ["القصبة كام متر", "كم قصبة في القيراط"] },
+  { key: "qasabah_eg", slug: "qasabah-murabbaa", name: "القصبة المربّعة", short: "قصبة", m2: QASABAH_EG, basis: "official", country: "EG", note: "ضلعها 3.55 م، والفدان 333.3 قصبة", aliases: ["القصبة كام متر", "كم قصبة في القيراط"] },
   { key: "feddan_sd", slug: "feddan-sudani", name: "الفدان السوداني", short: "فدان", m2: FEDDAN, basis: "official", country: "SD", note: "مطابق للفدان المصريّ" },
   { key: "qirat_sd", slug: "qirat-sudani", name: "القيراط السوداني", short: "قيراط", m2: QIRAT, basis: "official", country: "SD" },
   { key: "qasabah_sd", slug: "qasabah-sudaniyah", name: "القصبة المربّعة", short: "قصبة", m2: QASABAH_EG, basis: "official", country: "SD" },
@@ -99,11 +99,11 @@ export const LOCAL_UNITS: AreaUnit[] = [
 export interface Country { code: string; name: string; flag: string; hint?: string }
 
 export const COUNTRIES: Country[] = [
-  { code: "YE", name: "اليمن", flag: "🇾🇪", hint: "اليمن أكثر البلاد تعدّداً في الوحدات: لكل إقليم لبنته وقصبته بقيمة مختلفة ومستقرّة يتعامل بها المسّاحون والسوق — اختر اشتقاق منطقتك بالاسم، ولا تعتمد رقماً عامّاً." },
+  { code: "YE", name: "اليمن", flag: "🇾🇪", hint: "اليمن أكثر البلاد تعدّداً في الوحدات: لكل إقليم لبنته وقصبته بقيمة مختلفة ومستقرّة يتعامل بها المسّاحون والسوق. اختر اشتقاق منطقتك بالاسم، ولا تعتمد رقماً عامّاً." },
   { code: "EG", name: "مصر", flag: "🇪🇬", hint: "وحدات رسمية دقيقة: الفدان 24 قيراطاً، والقيراط 24 سهماً." },
   { code: "SD", name: "السودان", flag: "🇸🇩", hint: "الفدان السوداني مطابق للمصريّ (4200.83 م²)." },
   { code: "SA", name: "السعودية", flag: "🇸🇦", hint: "القياس رسمياً بالمتر المربّع، والزراعيّ بالهكتار والدونم." },
-  { code: "IQ", name: "العراق", flag: "🇮🇶", hint: "انتبه: الدونم العراقي 2500 م² — ضعفَا الدونم المتريّ ونصف." },
+  { code: "IQ", name: "العراق", flag: "🇮🇶", hint: "انتبه: الدونم العراقي 2500 م²، ضعفَا الدونم المتريّ ونصف." },
   { code: "JO", name: "الأردن", flag: "🇯🇴", hint: "الدونم المتريّ (1000 م²) هو المعتمد؛ والعثمانيّ يظهر في الوثائق القديمة." },
   { code: "PS", name: "فلسطين", flag: "🇵🇸", hint: "الدونم المتريّ (1000 م²) هو المعتمد، ويظهر الدونم العثمانيّ (919.3 م²) في الطابو القديم." },
   { code: "SY", name: "سوريا", flag: "🇸🇾", hint: "الدونم المتريّ رسمياً، والفدان يَرد في المعاملات الزراعية بالقيمة المصرية." },
@@ -115,7 +115,7 @@ export const COUNTRIES: Country[] = [
   { code: "BH", name: "البحرين", flag: "🇧🇭", hint: "المتر المربّع والقدم المربّع في سوق العقار." },
   { code: "LY", name: "ليبيا", flag: "🇱🇾", hint: "الهكتار والدونم للأراضي الزراعية، والمتر المربّع للسكنيّة." },
   { code: "MA", name: "المغرب", flag: "🇲🇦", hint: "النظام المتريّ: الهكتار والآر والمتر المربّع." },
-  { code: "DZ", name: "الجزائر", flag: "🇩🇿", hint: "النظام المتريّ الفرنسيّ: الهكتار والآر والمتر المربّع — بلا وحدات عرفية متداولة اليوم." },
+  { code: "DZ", name: "الجزائر", flag: "🇩🇿", hint: "النظام المتريّ الفرنسيّ: الهكتار والآر والمتر المربّع، بلا وحدات عرفية متداولة اليوم." },
   { code: "TN", name: "تونس", flag: "🇹🇳", hint: "الهكتار والآر والمتر المربّع؛ الفلاحة تتعامل بالهكتار غالباً." },
 ];
 
@@ -129,3 +129,34 @@ export const BASIS_LABEL: Record<Basis, string> = {
   documented: "القيمة المعتمدة في الإقليم",
   local: "تختلف بين المديريّات",
 };
+
+/** الاسم بلا شرحه بين القوسين: «القصبة العشاري». */
+export const unitLabel = (u: AreaUnit) => u.name.replace(/ \(.*\)$/, "");
+/** أين تُستعمل، أو ما الذي يعرّفها حين لا إقليم لها. */
+export const unitPlace = (u: AreaUnit) => (u.key === "maad_sanaani" ? "100 لبنة صنعاني" : u.region?.split(" وما ")[0] ?? u.note ?? BASIS_LABEL[u.basis]);
+
+/** المفرد والجمع بعد العدد: «3 قصب» و«20 قصبة». */
+const WORDS: [RegExp, string, string][] = [
+  [/قصبة|القصبة/, "قصبة", "قصب"], [/لبنة|اللبنة/, "لبنة", "لبن"], [/^المعاد/, "معاد", "معاد"],
+  [/^فدّان إنجليزي/, "فدان إنجليزي", "أفدنة إنجليزية"], [/^الفدان/, "فدان", "أفدنة"], [/^القيراط/, "قيراط", "قراريط"], [/^السهم/, "سهم", "أسهم"],
+  [/^الدونم/, "دونم", "دونمات"], [/^الأولك/, "أولك", "أولك"], [/^المشارة/, "مشارة", "مشارات"],
+  [/^كيلومتر/, "كيلومتر مربع", "كيلومترات مربعة"], [/^متر/, "متر مربع", "أمتار مربعة"], [/^هكتار/, "هكتار", "هكتارات"], [/^آر/, "آر", "آر"],
+  [/^قدم/, "قدم مربع", "أقدام مربعة"], [/^ياردة/, "ياردة مربعة", "ياردات مربعة"],
+];
+export function countUnit(n: number, u: AreaUnit): string {
+  const w = WORDS.find(([re]) => re.test(u.name));
+  if (!w) return `${n.toLocaleString("en-US")} ${u.short}`;
+  return `${n.toLocaleString("en-US")} ${n === 1 || n > 10 ? w[1] : w[2]}`;
+}
+/** الكلمة الأولى من اسمها: اللبن كلّها عائلة، والقصب كلّها عائلة. */
+export const unitFamily = (u: AreaUnit) => u.name.split(" ")[0];
+/** «تُستعمل» للقصبة واللبنة، و«يُستعمل» للفدان والدونم. */
+export const isFeminine = (u: AreaUnit) => /ة( |$)/.test(unitFamily(u) + " ");
+
+/** رقم مقروء: الكبير بلا كسور، والصغير بكسور تكفي كي لا يُقرأ «0». */
+export function smart(n: number): string {
+  if (!isFinite(n) || n === 0) return "0";
+  const abs = Math.abs(n);
+  const digits = abs >= 1000 ? 0 : abs >= 100 ? 1 : abs >= 1 ? 2 : abs >= 0.01 ? 4 : 6;
+  return n.toLocaleString("en-US", { maximumFractionDigits: digits });
+}

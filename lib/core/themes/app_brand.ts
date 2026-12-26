@@ -34,4 +34,11 @@ export abstract class AppBrand {
   static readonly marketsSea = `radial-gradient(1100px 700px at 60% 78%, ${AppBrand.seaDeep}, transparent 72%), ${AppBrand.seaGradient}`;
   static readonly land = '#EDF3F1';
   static readonly landLine = '#CFDEDB';
+
+  // ── ظلّ تحت نصّ أبيض فوق صورة ──
+  static readonly scrim = 'linear-gradient(transparent, rgba(8, 42, 44, 0.82) 45%, rgba(8, 42, 44, 0.94))';
+
+  // ── أشكال الأدوات: الجزء الثاني بعد الذهبي، وأرضية فاتحة دافئة ──
+  static readonly tide = '#8CC4C2';
+  static readonly sand = '#F1E6CF';
 }

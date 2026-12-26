@@ -1,93 +1,119 @@
 "use client";
 
-// عناصر واجهة مشتركة للحاسبات — حقل رقميّ، اختيار العملة، وبطاقة النتيجة.
-import { ReactNode } from "react";
+// قطع الحاسبات المشتركة: حقل برقم ومنزلق، وبطاقة النتيجة، وصفوفها.
+import { useId, useState, type ReactNode } from "react";
+import { useCountry } from "@/context/CountryContext";
+import { Panel } from "@/components/layout/PageShell";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toEnglishDigits } from "@/lib/digits";
+import { cn, cssVars, CURRENCIES, CURRENCY_SYMBOLS, DEFAULT_CURRENCY, formatNumber } from "@/lib/utils";
 
-export const CURRENCIES = ["YER", "SAR", "JOD", "EGP", "IQD", "OMR", "USD"] as const;
-export type Currency = (typeof CURRENCIES)[number];
-const CUR_LABEL: Record<Currency, string> = { YER: "ريال يمني", SAR: "ريال سعودي", JOD: "دينار أردني", EGP: "جنيه مصري", IQD: "دينار عراقي", OMR: "ريال عُماني", USD: "دولار" };
+export interface Range { min: number; max: number; step: number; start: number; /** مبلغ: مداه يتبع العملة */ money?: boolean }
 
-/** رقم مُنسّق بفواصل الآلاف + رمز/تسمية اختيارية. */
-export function fmtNum(n: number, digits = 0): string {
-  if (!isFinite(n)) return "—";
-  return n.toLocaleString("en-US", { maximumFractionDigits: digits });
+/** كم يعادل الريال اليمني تقريبًا في كل عملة: لمدى المنزلق وبدايته وحدهما، ولا يدخل في أي نتيجة. */
+const SCALE: Record<string, number> = { YER: 1, YEA: 3, SAR: 1 / 140, JOD: 1 / 750, EGP: 1 / 10, IQD: 2.8, OMR: 1 / 1400, USD: 1 / 530 };
+
+const tidy = (n: number, digits: number) => {
+  if (!n) return 0;
+  const unit = 10 ** (Math.floor(Math.log10(n)) + 1 - digits);
+  return Math.max(1, Math.round(Math.round(n / unit) * unit));
+};
+const inCurrency = (r: Range, currency: string): Range => {
+  const k = r.money ? SCALE[currency] ?? 1 : 1;
+  return k === 1 ? r : { ...r, min: tidy(r.min * k, 1), max: tidy(r.max * k, 1), step: tidy(r.step * k, 1), start: tidy(r.start * k, 2) };
+};
+
+/**
+ * قيم الحاسبة وعملتها. العملة عملة السوق حتى يغيّرها الزائر، وما لم يكتبه بنفسه
+ * يبقى مثالاً بمقاس عملته.
+ */
+export function useCalc<K extends string>(ranges: Record<K, Range>) {
+  const { country } = useCountry();
+  const [picked, setCurrency] = useState<string | null>(null);
+  const [typed, setTyped] = useState<Partial<Record<K, number>>>({});
+  const currency = picked ?? country?.default_currency ?? DEFAULT_CURRENCY;
+  const range = (k: K) => inCurrency(ranges[k], currency);
+  const value = (k: K) => typed[k] ?? range(k).start;
+  const field = (k: K) => ({ range: range(k), value: value(k), onChange: (n: number) => setTyped((t) => ({ ...t, [k]: n })) });
+  return { currency, setCurrency, symbol: CURRENCY_SYMBOLS[currency] ?? currency, value, field };
 }
-export function fmtMoney(n: number, cur: Currency): string {
-  if (!isFinite(n)) return "—";
-  return `${fmtNum(Math.round(n))} ${cur === "YER" ? "ر.ي" : cur === "SAR" ? "ر.س" : cur === "JOD" ? "د.أ" : cur === "EGP" ? "ج.م" : cur === "IQD" ? "د.ع" : cur === "OMR" ? "ر.ع" : "$"}`;
-}
 
-/** يحوّل نصّ إدخال إلى رقم (يتجاهل الفواصل)، صفر إن فارغ. */
-export function num(v: string): number {
-  const n = parseFloat((v || "").replace(/,/g, ""));
-  return isFinite(n) ? n : 0;
-}
+export const whole = (n: number) => formatNumber(Math.round(n));
 
-export function NumberField({
-  label, value, onChange, suffix, placeholder, hint,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  suffix?: string;
-  placeholder?: string;
-  hint?: string;
+/** عدد من المستخدم: رقمٌ يُكتب، ومنزلق تحته يجرّب به. */
+export function CalcField({ label, hint, unit, range, value, onChange, currency, onCurrency }: {
+  label: string; hint?: string; unit?: string; range: Range; value: number; onChange: (n: number) => void;
+  /** العملة تُغيَّر من الحقل الأوّل وحده */
+  currency?: string; onCurrency?: (code: string) => void;
 }) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const { min, max, step } = range;
+  const shown = formatNumber(value, { maximumFractionDigits: 2 });
+  const type = (text: string) => {
+    const clean = toEnglishDigits(text).replace(/[^0-9.,]/g, "");
+    setDraft(clean);
+    onChange(Math.min(max * 10, parseFloat(clean.replace(/,/g, "")) || 0));
+  };
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-body font-semibold text-muted-700">{label}</span>
-      <div className="relative">
-        <input
-          inputMode="decimal"
-          value={value}
-          onChange={(e) => onChange(toEnglishDigits(e.target.value).replace(/[^0-9.]/g, ""))}
-          placeholder={placeholder}
-          className="w-full rounded-xl border border-muted-200 bg-white px-4 py-2.5 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
-        />
-        {suffix && (
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-caption text-muted">{suffix}</span>
-        )}
+    <div className="flex min-h-24 flex-1 flex-col justify-center">
+      <div className="flex items-center justify-between gap-3.5">
+        <label htmlFor={id} className="min-w-0">
+          <b className="block text-label text-textPrimary">{label}</b>
+          {hint && <span className="block text-caption text-textSecondary">{hint}</span>}
+        </label>
+        <span className="flex shrink-0 items-center gap-2 rounded-card bg-background px-4 focus-within:outline focus-within:outline-2 focus-within:outline-primary">
+          <input id={id} inputMode="decimal" dir="ltr" value={draft ?? shown}
+            onFocus={() => setDraft(shown)} onBlur={() => setDraft(null)} onChange={(e) => type(e.target.value)}
+            className="min-h-12.5 w-[calc(var(--n)*0.62em)] border-0 bg-transparent p-0 text-left text-h3 text-textPrimary outline-none focus:ring-0"
+            style={cssVars({ n: Math.max(5, formatNumber(max).length) })} />
+          {onCurrency ? (
+            <span className="relative text-caption text-textSecondary">
+              {CURRENCY_SYMBOLS[currency!] ?? currency}
+              <AppIcons.altArrowDown aria-hidden className="absolute -end-3.5 top-1 h-3 w-3" />
+              <select aria-label="العملة" value={currency} onChange={(e) => onCurrency(e.target.value)} className="absolute -inset-3 cursor-pointer appearance-none border-0 bg-none p-0 text-label opacity-0">
+                {CURRENCIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              </select>
+            </span>
+          ) : <span className="text-caption text-textSecondary">{unit}</span>}
+        </span>
       </div>
-      {hint && <span className="text-caption text-muted">{hint}</span>}
-    </label>
-  );
-}
-
-export function CurrencySelect({ value, onChange }: { value: Currency; onChange: (c: Currency) => void }) {
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-body font-semibold text-muted-700">العملة</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as Currency)}
-        className="w-full rounded-xl border border-muted-200 bg-white px-4 py-2.5 text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-      >
-        {CURRENCIES.map((c) => (
-          <option key={c} value={c}>{CUR_LABEL[c]}</option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-/** بطاقة النتيجة الرئيسية (لون العلامة). */
-export function ResultCard({ label, value, sub }: { label: string; value: string; sub?: ReactNode }) {
-  return (
-    <div className="rounded-2xl bg-gradient-to-br from-primary to-primary-700 text-white p-5 text-center">
-      <p className="text-body text-white/80 mb-1">{label}</p>
-      <p className="text-h1 font-extrabold tracking-tight" dir="ltr">{value}</p>
-      {sub && <div className="mt-2 text-body text-white/85">{sub}</div>}
+      <input type="range" aria-label={label} min={min} max={max} step={step} value={Math.min(max, value)} onChange={(e) => onChange(Number(e.target.value))}
+        className="slider" style={cssVars({ v: `${(Math.min(1, Math.max(0, (value - min) / (max - min))) * 100).toFixed(1)}%` })} />
     </div>
   );
 }
 
-/** صفّ نتيجة ثانويّ. */
-export function ResultRow({ label, value }: { label: string; value: string }) {
+/** الحقول يمينًا والنتيجة بجانبها، وتحتها على الشاشات الضيّقة. */
+export function CalcLayout({ fields, children }: { fields: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between rounded-xl bg-cream px-4 py-2.5">
-      <span className="text-body text-muted-600">{label}</span>
-      <span className="font-bold text-ink" dir="ltr">{value}</span>
+    <div className="grid gap-5 xl:grid-cols-calc [&>*]:min-w-0">
+      <Panel className="flex flex-col gap-1.5 md:py-4.5">{fields}</Panel>
+      {children}
+    </div>
+  );
+}
+
+/** بطاقة النتيجة: الرقم أوّلاً، ثم صورته، ثم تفصيله. */
+export function Result({ label, value, unit, note, visual, children }: { label: string; value: string; unit: string; note: ReactNode; visual: ReactNode; children?: ReactNode }) {
+  return (
+    <section aria-live="polite" className="flex flex-col rounded-2xl border border-primary bg-primary p-7.5 text-onPrimary md:rounded-3xl">
+      <p className="text-label text-onDark">{label}</p>
+      <p className="mt-1 text-result">{value}<span className="text-title font-medium tracking-normal"> {unit}</span></p>
+      <p className="mt-1 text-body text-onDark">{note}</p>
+      <div className="mt-5 flex min-h-60 flex-1 flex-col justify-center">{visual}</div>
+      {children && <dl className="mt-5.5 flex flex-col">{children}</dl>}
+    </section>
+  );
+}
+
+export const Swatch = ({ className }: { className: string }) => <i aria-hidden className={cn("inline-block h-3.5 w-3.5 shrink-0 rounded-swatch", className)} />;
+
+export function ResultRow({ label, value, unit, swatch }: { label: string; value: string; unit: string; swatch?: string }) {
+  return (
+    <div className="flex min-h-12 items-center justify-between gap-3 border-t border-surface/[.18]">
+      <dt className="flex items-center gap-2.5 text-body text-onDarkHigh">{swatch && <Swatch className={swatch} />}{label}</dt>
+      <dd className="text-title">{value} <span className="text-caption font-medium text-onDark">{unit}</span></dd>
     </div>
   );
 }
