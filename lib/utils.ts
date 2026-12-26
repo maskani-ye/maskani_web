@@ -159,6 +159,17 @@ export function elapsed(date: string): string {
   return formatRelativeTime(date).replace(/^قبل /, "").replace("دقيقتين", "دقيقتان").replace("ساعتين", "ساعتان").replace("يومين", "يومان").replace("أسبوعين", "أسبوعان").replace("شهرين", "شهران").replace("سنتين", "سنتان");
 }
 
+/** «5:20 م» */
+export const clockTime = (date: string) => new Date(date).toLocaleTimeString(NUMERIC_LOCALE, { hour: "numeric", minute: "2-digit" });
+
+/** اليوم الذي وقع فيه: «اليوم»، «أمس»، «الثلاثاء»، ثم تاريخه. */
+export function dayName(date: string): string {
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 86_400_000);
+  if (days <= 0) return "اليوم";
+  if (days === 1) return "أمس";
+  return days < 7 ? format(new Date(date), "EEEE", { locale: ar }) : formatDate(date);
+}
+
 export function formatDate(date: string): string {
   return format(new Date(date), "d MMMM yyyy", { locale: ar });
 }

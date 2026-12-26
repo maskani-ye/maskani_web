@@ -17,7 +17,13 @@ export interface MapProperty {
 }
 
 /** نقطة على الخريطة: نوعها كائنٌ من القوائم أو معرّفٌ من نقاط الخريطة. */
-export type MapPoint = Omit<MapProperty, "property_type"> & { property_type: unknown };
+export type MapPoint = Omit<MapProperty, "property_type"> & {
+  property_type: unknown;
+  /** مميّز بلون العلامة عن بقية الدبابيس */
+  on?: boolean;
+  /** دبّوس محادثة: كم رسالة فيها لم تُقرأ */
+  unread?: number;
+};
 
 export interface MapResponse {
   count: number;

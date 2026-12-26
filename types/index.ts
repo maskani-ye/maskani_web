@@ -381,7 +381,9 @@ export interface Conversation {
   id: number;
   other_participant: ChatParticipant;
   property: number | null;
-  last_message: Pick<Message, "body" | "created_at"> & Partial<Message> | null;
+  /** بطاقة العقار الذي تدور حوله، وتغيب حين حذفه صاحبه */
+  property_details?: Property | null;
+  last_message: Pick<Message, "body" | "created_at"> & Partial<Message> & { /** نوع المرفق حين تكون بلا نصّ */ attachment_type?: AttachmentType | null } | null;
   unread_count: number;
   created_at: string;
   updated_at: string;

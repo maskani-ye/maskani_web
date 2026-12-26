@@ -21,12 +21,8 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   // لوحة الإدارة وتسجيل الدخول وبوّابة الأسواق (قبل اختيار السوق) لها هيكلها الخاصّ.
   if (pathname === "/" || pathname === "/login" || pathname.startsWith("/admin")) return <>{children}</>;
 
-  // محادثة مفتوحة = شاشة كاملة بلا شريط سفلي (مطابق للتطبيق)
-  // ومساعد مسكني شاشة محادثة أيضاً: نافذته تملأ الشاشة ومؤلِّفه في أسفلها، فلا
-  // تذييل يدفعه تحت الطيّة ولا شريط سفليّ يغطّيه.
-  const isAssistant = pathname === "/assistant";
-  const isChatConversation =
-    (pathname.startsWith("/chat/") && pathname !== "/chat") || isAssistant;
+  // لا إعلان فوق محادثة ولا فوق المساعد.
+  const isChatConversation = pathname.startsWith("/chat") || pathname === "/assistant";
 
   // `/ye` يُصيَّر على الخادم من `/market/ye` (إعادة كتابة) — والنمط يقبل الاثنين.
   // الرئيسية وبوّابة الموقع تفرشان خريطتهما خلف الترويسة، فلا بحر عامّ فوقها.
@@ -54,7 +50,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
       {!isChatConversation && !isLocation && (
         <CampaignSpotlight pathname={pathname} country={splitMarket(pathname).market ?? country?.code} />
       )}
-      {!isChatConversation && !isLocation && <Footer />}
+      {!isLocation && <Footer />}
     </div>
   );
 }

@@ -58,6 +58,7 @@ export function PageShell({
   children,
   className,
   market,
+  compact = false,
 }: {
   title?: ReactNode;
   /** صاحب الصفحة بدل عنوانها: صورته واسمه وأفعاله */
@@ -71,11 +72,13 @@ export function PageShell({
   className?: string;
   /** بلد الصفحة حين تكون عن بلد بعينه */
   market?: string;
+  /** رأس أقصر لصفحة يُعمل فيها */
+  compact?: boolean;
 }) {
   return (
     <div className="flex flex-1 flex-col">
       {market && <PageMarket code={market} />}
-      <Shell className="relative flex flex-col justify-center pb-7 pt-3 md:min-h-title md:pt-2">
+      <Shell className={cn("relative flex flex-col justify-center pb-7 pt-3 md:pt-2", compact ? "min-h-37.5" : "md:min-h-title")}>
         {head ?? <div className="md:max-w-headline-md xl:max-w-headline">
           {crumbs && crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
           <h1 className={cn("text-balance text-textPrimary", typeof title === "string" && title.length > 26 ? "text-headline" : "text-display")}>{title}</h1>

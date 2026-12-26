@@ -1,226 +1,59 @@
 "use client";
 
-// ─── MessageAttachments ──────────────────────────────────────────────────────
-// يرسم مرفقات رسالة (صوت/صورة/فيديو/ملف) داخل الفقاعة. صورة → مصغّرة (نقر →
-// عارض كامل)، فيديو → <video controls>، ملف → شريحة باسم/حجم/تنزيل، صوت →
-// مشغّل مدمج. يعرض طبقة «قيد الرفع/فشل» فوق الصور/الفيديو أثناء الحالة المتفائلة.
-
-import { useEffect, useState } from "react";
-import * as AppIcons from "@/lib/core/themes/app_icons";
-import type { Attachment } from "@/types";
+import { useState } from "react";
+import { Bubble } from "@/components/chat/Bubble";
+import { AudioPlayer } from "@/components/chat/AudioPlayer";
+import { Lightbox } from "@/components/ui/Lightbox";
 import { fileNameFromUrl, formatBytes } from "@/lib/chatAttachments";
-import { AudioPlayer } from "./AudioPlayer";
+import * as AppIcons from "@/lib/core/themes/app_icons";
+import { cn } from "@/lib/utils";
+import type { Attachment } from "@/types";
 
-interface MessageAttachmentsProps {
-  attachments: Attachment[];
-  mine: boolean;
+const Spinner = ({ className }: { className?: string }) => <AppIcons.refresh aria-hidden className={cn("animate-spin", className)} />;
+
+/** حال المرفق قبل أن يصل: يُرفع، أو لم يُرسل. */
+function Covered({ a }: { a: Attachment }) {
+  if (a.status !== "uploading" && a.status !== "failed") return null;
+  return <span className="absolute inset-0 grid place-items-center bg-primaryDark/55 text-caption font-semibold text-surface">{a.status === "failed" ? "لم تُرسل" : <Spinner className="h-6 w-6" />}</span>;
 }
 
-export function MessageAttachments({ attachments, mine }: MessageAttachmentsProps) {
-  const [lightbox, setLightbox] = useState<string | null>(null);
+/** مرفقات رسالة: الصور معًا في إطار واحد، وما سواها في فقاعة. */
+export function MessageAttachments({ attachments, mine }: { attachments: Attachment[]; mine: boolean }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const pictures = attachments.filter((a) => a.type === "image" || a.type === "video");
+  const images = pictures.filter((a) => a.type === "image" && a.url).map((a) => a.url);
+  const rest = attachments.filter((a) => a.type === "audio" || a.type === "file");
   return (
-    <div className="flex flex-col gap-1.5">
-      {attachments.map((a, i) => (
-        <AttachmentItem key={a.id ?? i} attachment={a} mine={mine} onOpenImage={setLightbox} />
+    <>
+      {pictures.length > 0 && (
+        <div className={cn("grid w-full max-w-pictures gap-1.5 rounded-2xl p-1.5", pictures.length > 1 && "grid-cols-2", mine ? "self-start rounded-es-lg bg-primary" : "self-end rounded-ee-lg bg-background")}>
+          {pictures.map((a) => (
+            <span key={a.id} className={cn("relative overflow-hidden rounded-tile bg-divider", pictures.length > 1 ? "h-35" : "h-60")}>
+              {a.type === "video"
+                ? <video src={a.url || a.local_url} poster={a.thumbnail_url ?? undefined} controls playsInline className="h-full w-full object-cover" />
+                : <button type="button" aria-label="كبّر الصورة" disabled={!a.url} onClick={() => setOpen(images.indexOf(a.url))} className="block h-full w-full"><img src={a.local_url || a.thumbnail_url || a.url} alt="صورة مرفقة" className="h-full w-full object-cover" /></button>}
+              <Covered a={a} />
+            </span>
+          ))}
+        </div>
+      )}
+      {rest.map((a) => (
+        <Bubble key={a.id} mine={mine}>
+          {a.status === "failed" ? <span>لم يُرسل</span>
+            : a.status === "uploading" || !a.url ? <span className="flex items-center gap-2"><Spinner className="h-4.5 w-4.5" />يُرسل الآن…</span>
+              : a.type === "audio" ? <AudioPlayer src={a.url} durationMs={a.duration_ms} mine={mine} /> : <FileLink a={a} />}
+        </Bubble>
       ))}
-      {lightbox && <ImageLightbox url={lightbox} onClose={() => setLightbox(null)} />}
-    </div>
+      {open !== null && <Lightbox images={images} index={open} onIndex={setOpen} title="صور المحادثة" label={(i) => `صورة ${i + 1} من المحادثة`} />}
+    </>
   );
 }
 
-function AttachmentItem({
-  attachment,
-  mine,
-  onOpenImage,
-}: {
-  attachment: Attachment;
-  mine: boolean;
-  onOpenImage: (url: string) => void;
-}) {
-  const uploading = attachment.status === "uploading";
-  const failed = attachment.status === "failed";
-
-  if (attachment.type === "audio") {
-    if (uploading || failed || !attachment.url) {
-      return <AudioPlaceholder mine={mine} failed={failed} />;
-    }
-    return <AudioPlayer src={attachment.url} durationMs={attachment.duration_ms} mine={mine} />;
-  }
-
-  if (attachment.type === "image") {
-    const preview = attachment.local_url || attachment.thumbnail_url || attachment.url;
-    return (
-      <StatusOverlay uploading={uploading} failed={failed}>
-        <button
-          type="button"
-          onClick={attachment.url ? () => onOpenImage(attachment.url) : undefined}
-          className="block overflow-hidden rounded-xl"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={preview}
-            alt="صورة مرفقة"
-            className="max-h-56 w-auto max-w-full object-cover"
-          />
-        </button>
-      </StatusOverlay>
-    );
-  }
-
-  if (attachment.type === "video") {
-    const poster = attachment.thumbnail_url || undefined;
-    return (
-      <StatusOverlay uploading={uploading} failed={failed}>
-        {attachment.url ? (
-          <video
-            src={attachment.url}
-            poster={poster}
-            controls
-            playsInline
-            className="max-h-56 w-auto max-w-full rounded-xl bg-black"
-          />
-        ) : (
-          <div className="flex h-40 w-56 items-center justify-center rounded-xl bg-black/60">
-            <AppIcons.videoFramePlayHorizontal className="h-10 w-10 text-white/70" />
-          </div>
-        )}
-      </StatusOverlay>
-    );
-  }
-
-  // ملف عام
-  return <FileChip attachment={attachment} mine={mine} uploading={uploading} failed={failed} />;
-}
-
-// ── مشغّل صوت نائب (أثناء الرفع/الفشل) ────────────────────────────────────────
-function AudioPlaceholder({ mine, failed }: { mine: boolean; failed: boolean }) {
-  const base = mine ? "bg-white/15 text-white" : "bg-primary/10 text-primary";
+function FileLink({ a }: { a: Attachment }) {
   return (
-    <div className={`flex min-w-[190px] items-center gap-2 rounded-xl px-3 py-2 text-caption ${base}`} dir="rtl">
-      {failed ? (
-        <span className={mine ? "text-white/80" : "text-danger-600"}>تعذّر رفع المقطع</span>
-      ) : (
-        <>
-          <AppIcons.restart className="h-4 w-4 animate-spin" />
-          <span className="opacity-80">جارٍ الرفع…</span>
-        </>
-      )}
-    </div>
-  );
-}
-
-// ── شريحة ملف ─────────────────────────────────────────────────────────────────
-function FileChip({
-  attachment,
-  mine,
-  uploading,
-  failed,
-}: {
-  attachment: Attachment;
-  mine: boolean;
-  uploading: boolean;
-  failed: boolean;
-}) {
-  const name = fileNameFromUrl(attachment.url) || "ملف";
-  const size = formatBytes(attachment.size_bytes);
-  const wrap = mine ? "bg-white/15" : "bg-primary/10";
-  const text = mine ? "text-white" : "text-ink";
-  const sub = mine ? "text-white/70" : "text-muted-500";
-  const icon = mine ? "text-white" : "text-primary";
-
-  const content = (
-    <div className={`flex min-w-[180px] max-w-[240px] items-center gap-2.5 rounded-xl p-2.5 ${wrap}`} dir="rtl">
-      <AppIcons.documentText className={`h-6 w-6 shrink-0 ${icon}`} />
-      <div className="min-w-0 flex-1">
-        <p className={`truncate text-caption font-medium ${text}`}>{name}</p>
-        {(size || uploading || failed) && (
-          <p className={`text-micro ${failed ? (mine ? "text-white/80" : "text-danger-600") : sub}`}>
-            {failed ? "تعذّر الرفع" : uploading ? "جارٍ الرفع…" : size}
-          </p>
-        )}
-      </div>
-      {uploading ? (
-        <AppIcons.restart className={`h-4 w-4 shrink-0 animate-spin ${icon}`} />
-      ) : (
-        !failed && attachment.url && <AppIcons.downloadMinimalistic className={`h-4 w-4 shrink-0 ${icon}`} />
-      )}
-    </div>
-  );
-
-  if (!attachment.url || uploading) return content;
-  return (
-    <a href={attachment.url} target="_blank" rel="noopener noreferrer" download className="block">
-      {content}
+    <a href={a.url} target="_blank" rel="noopener noreferrer" download className="flex items-center gap-3">
+      <AppIcons.documentText aria-hidden className="h-6 w-6 shrink-0" />
+      <span className="min-w-0"><span className="block truncate font-semibold">{fileNameFromUrl(a.url) || "ملف"}</span>{!!a.size_bytes && <span className="block text-caption opacity-80">{formatBytes(a.size_bytes)}</span>}</span>
     </a>
-  );
-}
-
-// ── طبقة الحالة (رفع/فشل) فوق الصور والفيديو ──────────────────────────────────
-function StatusOverlay({
-  uploading,
-  failed,
-  children,
-}: {
-  uploading: boolean;
-  failed: boolean;
-  children: React.ReactNode;
-}) {
-  if (!uploading && !failed) return <>{children}</>;
-  return (
-    <div className="relative w-fit">
-      {children}
-      <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/45">
-        {failed ? (
-          <span className="text-caption text-white">تعذّر رفع المرفق</span>
-        ) : (
-          <AppIcons.restart className="h-6 w-6 animate-spin text-white" />
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ── عارض صورة كامل (Lightbox) ─────────────────────────────────────────────────
-function ImageLightbox({ url, onClose }: { url: string; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    const original = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = original;
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
-
-  return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="إغلاق"
-        className="absolute right-4 top-4 rounded-full bg-black/50 p-2 text-white hover:bg-black/70"
-      >
-        <AppIcons.closeCircle className="h-6 w-6" />
-      </button>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt="صورة" className="max-h-[90vh] max-w-full object-contain" />
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        download
-        className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-body font-medium text-ink hover:bg-white"
-      >
-        <AppIcons.gallery className="h-4 w-4" /> فتح / تنزيل
-      </a>
-    </div>
   );
 }

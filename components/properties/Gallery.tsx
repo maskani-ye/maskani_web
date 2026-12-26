@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import * as AppIcons from "@/lib/core/themes/app_icons";
+import { useState } from "react";
+import { Lightbox } from "@/components/ui/Lightbox";
 import { Tag } from "@/components/ui/Tag";
 import { cn } from "@/lib/utils";
 
@@ -18,23 +18,9 @@ const LAYOUT: Record<number, string> = {
 /** صور العقار: خمس في لوحة واحدة، والنقر يفتحها كبيرة وتُقلَّب بالأسهم. */
 export function Gallery({ images, title, sample = false }: { images: string[]; title: string; /** صور توضيحية لا صور العقار */ sample?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
-  const step = useCallback((by: number) => setOpen((i) => (i === null ? i : (i + by + images.length) % images.length)), [images.length]);
-
-  useEffect(() => {
-    if (open === null) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-      if (e.key === "ArrowLeft") step(1);
-      if (e.key === "ArrowRight") step(-1);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", key);
-    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", key); };
-  }, [open, step]);
 
   const shown = images.slice(0, SHOWN);
   const label = (i: number) => (sample ? `صورة توضيحية ${i + 1}` : `${title}، صورة ${i + 1}`);
-  const round = "inline-flex h-13 w-13 items-center justify-center rounded-full bg-surface/15 text-surface backdrop-blur-xl hover:bg-surface/25";
 
   return (
     <div className="relative">
@@ -50,19 +36,7 @@ export function Gallery({ images, title, sample = false }: { images: string[]; t
       </div>
       {sample && <Tag className="pointer-events-none absolute bottom-4 start-4">{images.length > 1 ? "صور توضيحية" : "صورة توضيحية"}</Tag>}
 
-      {open !== null && (
-        <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-60 flex flex-col bg-primaryDark/95 p-4" onClick={() => setOpen(null)}>
-          <div className="flex items-center justify-between text-body font-semibold text-surface">
-            <span>{`${open + 1} من ${images.length}`}{sample && "، صورة توضيحية"}</span>
-            <button type="button" autoFocus aria-label="إغلاق" className={round} onClick={() => setOpen(null)}><AppIcons.closeCircle className="h-6 w-6" /></button>
-          </div>
-          <div className="flex min-h-0 flex-1 items-center justify-center gap-4 py-4" onClick={(e) => e.stopPropagation()}>
-            {images.length > 1 && <button type="button" aria-label="السابقة" className={round} onClick={() => step(-1)}><AppIcons.altArrowRight className="h-6 w-6" /></button>}
-            <img src={images[open]} alt={label(open)} className="max-h-full min-w-0 max-w-full flex-1 rounded-2xl object-contain" />
-            {images.length > 1 && <button type="button" aria-label="التالية" className={round} onClick={() => step(1)}><AppIcons.altArrowLeft className="h-6 w-6" /></button>}
-          </div>
-        </div>
-      )}
+      {open !== null && <Lightbox images={images} index={open} onIndex={setOpen} title={title} label={label} note={sample ? "صورة توضيحية" : undefined} />}
     </div>
   );
 }

@@ -32,6 +32,8 @@ export interface LiveMapProps {
   points?: MapPoint[];
   /** تُلائم الخريطة نفسها على هذه النقاط مرّةً لكل مجموعة */
   fit?: [number, number][];
+  /** أقرب ما تبلغه الملاءمة، بتقريب الصفحات */
+  fitZoom?: number;
   /** دبّوس مسكني الذهبي: موقع عقار واحد أو الموقع المختار */
   pin?: [number, number] | null;
   /** دائرة تقريبية حول الدبّوس بالمتر — حين لا يُكشف الموقع الدقيق */
@@ -55,6 +57,8 @@ export interface LiveMapProps {
 
 const PIN = `<svg width="44" height="55" viewBox="0 0 56 70" aria-hidden="true"><path d="M28 2C13.6 2 2 13.4 2 27.600 2 46 28 68 28 68s26-22 26-40.400C54 13.400 42.400 2 28 2Z" fill="${AppBrand.gold}"/><path d="M18 38V27a10 10 0 0 1 20 0v11Z" fill="${AppBrand.navy}"/></svg>`;
 
+const CHAT = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22a10 10 0 1 0-8.900-5.430c.24.480.32 1.030.18 1.550l-.6 2.230a1.300 1.300 0 0 0 1.590 1.590l2.230-.6c.520-.14 1.070-.06 1.550.18A9.960 9.960 0 0 0 12 22Z" stroke="currentColor" stroke-width="1.500"/><circle cx="8" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="16" cy="12" r="1" fill="currentColor"/></svg>`;
+
 /** نصّ الدبّوس: السعر، وإلا نوع العقار وعرضه. */
 const pinLabel = (p: MapPoint) =>
   formatPriceShort(p.price) ?? `${propertyTypeName(p.property_type).split(" أو ")[0]} ${p.offer_type === "sale" ? "للبيع" : "للإيجار"}`;
@@ -68,7 +72,7 @@ function circle([lat, lng]: [number, number], metres: number) {
 }
 
 export default function LiveMap(props: LiveMapProps) {
-  const { center, zoom = DEFAULT_ZOOM, points, fit, pin, radius, activeId, padding, gentle, controls = true, dark, className } = props;
+  const { center, zoom = DEFAULT_ZOOM, points, fit, fitZoom = 15.5, pin, radius, activeId, padding, gentle, controls = true, dark, className } = props;
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<GlMap | null>(null);
   const callbacks = useRef(props);
@@ -149,7 +153,7 @@ export default function LiveMap(props: LiveMapProps) {
     if (fit?.length) {
       const b = new LngLatBounds();
       fit.forEach(([la, ln]) => b.extend([ln, la]));
-      map.fitBounds(b, { padding: pad, maxZoom: 14.5, duration: 0 });
+      map.fitBounds(b, { padding: pad, maxZoom: fitZoom - 1, duration: 0 });
     } else {
       map.jumpTo({ center: [center[1], center[0]], zoom: zoom - 1, padding: { top: 0, bottom: 0, left: 0, right: 0, ...padding } });
     }
@@ -185,7 +189,12 @@ export default function LiveMap(props: LiveMapProps) {
         el.className = "map-price";
         el.dataset.id = String(p.id);
         el.textContent = pinLabel(p);
-        el.setAttribute("aria-label", `${propertyTypeName(p.property_type)}، ${pinLabel(p)}`);
+        if (p.on) el.dataset.on = "";
+        if (p.unread !== undefined) {
+          el.dataset.chat = "";
+          el.insertAdjacentHTML("beforeend", `<span${p.unread ? " data-unread" : ""}>${p.unread || CHAT}</span>`);
+        }
+        el.setAttribute("aria-label", `${propertyTypeName(p.property_type)}، ${pinLabel(p)}${p.unread ? `، ${p.unread} رسائل لم تُقرأ` : ""}`);
         el.addEventListener("click", (e) => {
           e.stopPropagation();
           if (callbacks.current.onSelect) callbacks.current.onSelect(p.id);

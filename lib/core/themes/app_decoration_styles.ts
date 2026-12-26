@@ -24,7 +24,7 @@ export abstract class AppDecorationStyles {
   // ─── مسافات بأسمائها: h-header و h-sea و w-panel ───────────────────────────
   static readonly spacing = {
     // أنصاف السلّم: الرقم في أربعة بكسلات
-    0.75: '3px', 2.75: '11px', 14.5: '58px', 21: '84px', 26: '104px', 16.5: '66px', 18.5: '74px', 36.5: '146px', 4.5: '18px', 12.5: '50px', 5.5: '22px', 6.5: '26px', 7.5: '30px', 8.5: '34px', 9.5: '38px', 11.5: '46px', 15: '60px', 17: '68px', 17.5: '70px', 18: '72px', 19: '76px', 23: '92px', 25: '100px', 27.5: '110px', 32.5: '130px', 34: '136px', 33: '132px', 22: '88px', 30: '120px', 45: '180px', 55: '220px', 75: '300px', 35: '140px', 37.5: '150px', 42.5: '170px', 47.5: '190px', 50: '200px', 52.5: '210px', 57.5: '230px', 62.5: '250px', 65: '260px', 80: '320px', 82.5: '330px', 90: '360px', 95: '380px', 125: '500px', 140: '560px', 155: '620px', 225: '900px', 250: '1000px', 640: '2560px',
+    0.75: '3px', 2.75: '11px', 14.5: '58px', 21: '84px', 26: '104px', 16.5: '66px', 18.5: '74px', 41.5: '166px', 36.5: '146px', 4.5: '18px', 12.5: '50px', 5.5: '22px', 6.5: '26px', 7.5: '30px', 8.5: '34px', 9.5: '38px', 11.5: '46px', 15: '60px', 17: '68px', 17.5: '70px', 18: '72px', 19: '76px', 23: '92px', 25: '100px', 27.5: '110px', 32.5: '130px', 34: '136px', 33: '132px', 22: '88px', 30: '120px', 45: '180px', 55: '220px', 75: '300px', 35: '140px', 37.5: '150px', 42.5: '170px', 47.5: '190px', 50: '200px', 52.5: '210px', 57.5: '230px', 62.5: '250px', 65: '260px', 80: '320px', 82.5: '330px', 90: '360px', 95: '380px', 125: '500px', 140: '560px', 155: '620px', 225: '900px', 250: '1000px', 640: '2560px',
     13: AppDecorationStyles.fieldHeight,
     tap: AppDecorationStyles.tapTarget,
     header: AppDecorationStyles.headerHeight,
@@ -66,6 +66,8 @@ export abstract class AppDecorationStyles {
     search: '440px',
     help: 'min(560px, 100%)',
     bubble: 'min(80%, 480px)',
+    // مجموعة صور داخل المحادثة
+    pictures: 'min(88%, 420px)',
     tabs: '340px',
     // تذييل: عمود العلامة، ونموذج النجاح
     brand: '420px',
@@ -74,7 +76,7 @@ export abstract class AppDecorationStyles {
   };
 
   // نقطة التحوّل إلى عمودين وترويسة كاملة: xl = 1100 بكسل
-  static readonly screens = { xs: '400px', sm: '561px', md: '761px', lg: '1024px', xl: AppDecorationStyles.desktop, wrap: '1301px', '2xl': '1440px', '3xl': '1800px' };
+  static readonly screens = { xs: '400px', sm: '561px', md: '761px', mid: '861px', lg: '1024px', xl: AppDecorationStyles.desktop, wide: '1241px', wrap: '1301px', '2xl': '1440px', '3xl': '1800px' };
 
   // أعمدة الصفوف الأفقية: تملأ العرض حين تتّسع، وتُسحب حين تضيق
   static readonly gridAutoColumns = {
@@ -89,6 +91,11 @@ export abstract class AppDecorationStyles {
   static readonly gridTemplateColumns = {
     24: 'repeat(24, minmax(0, 1fr))',
     calc: 'minmax(0, 1fr) 500px',
+    chats: '400px minmax(0, 1fr)',
+    chat: 'minmax(0, 1fr) 330px',
+    'chat-wide': '330px minmax(0, 1fr) 330px',
+    ask: '400px minmax(0, 1fr)',
+    'ask-wide': '440px minmax(0, 1fr)',
     lead: 'minmax(0, 1fr) 460px',
     read: 'minmax(0, 1fr) 420px',
     plot: 'minmax(0, 1fr) minmax(0, 1.15fr)',
@@ -112,11 +119,15 @@ export abstract class AppDecorationStyles {
     cover: 'clamp(260px, 34vw, 500px)',
     'hood-map': 'clamp(260px, 31vw, 440px)',
     map: 'calc(100dvh - 40px)',
+    // المحادثات: القائمة والرسائل والخريطة بارتفاع واحد، وعلى الجوّال ضمن الشاشة
+    chat: '740px',
+    thread: 'min(740px, calc(100dvh - 40px))',
   };
 
   static readonly maxHeight = {
     hero: AppDecorationStyles.heroHeight,
     menu: 'calc(100dvh - 24px)',
+    thread: 'min(740px, calc(100dvh - 40px))',
   };
 
   static readonly zIndex = { 60: '60' };

@@ -73,6 +73,26 @@ export function useCenterOf(cityId?: number | string | null, name?: string | nul
   );
 }
 
+type Placed = Placeable & { city?: unknown; city_name?: string | null };
+/**
+ * عقارات من مدن شتّى على خريطة واحدة: كلّ عقار في موضعه، ومن لم يسجّل صاحبه
+ * موقعه يوضع حول مركز مدينته لا مدينة الزائر.
+ */
+export function usePlaces(list: Placed[], fallback: [number, number]) {
+  const { cities } = useCity();
+  return useMemo(() => {
+    const groups = new Map<string, Placed[]>();
+    list.forEach((p) => { const k = p.city_name ?? ""; groups.set(k, [...(groups.get(k) ?? []), p]); });
+    const placed = [...groups].map(([name, items]) => {
+      const c = cities.find((x) => x.name_ar === name);
+      const at: [number, number] = Number(c?.latitude) && Number(c?.longitude) ? [Number(c?.latitude), Number(c?.longitude)] : cityCoords(name) ?? fallback;
+      return { at, ...spread(items, at) };
+    });
+    const points = placed.flatMap((g) => g.points);
+    return { points, approximate: placed.some((g) => g.approximate), center: placed[0]?.at ?? fallback, fit: points.length > 1 ? points.map((p) => [p.latitude, p.longitude] as [number, number]) : undefined };
+  }, [list, cities, fallback]);
+}
+
 /** مركز المدينة المختارة، أو أولى مدن السوق. */
 export function useCityCenter(): [number, number] {
   const { cityId, cities } = useCity();

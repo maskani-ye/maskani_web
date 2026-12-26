@@ -1,15 +1,12 @@
 "use client";
 
-// ─── VoiceRecorder ───────────────────────────────────────────────────────────
-// تسجيل رسالة صوتية عبر MediaRecorder (getUserMedia). حالتان: زر مايك خامل، أو
-// شريط تسجيل ممتد (مؤقّت + أعمدة مستوى صوت حيّة + إلغاء + إرسال). عند الإرسال:
-// يبني File بصيغة webm ويستدعي onSend(file, durationMs). يعالج رفض إذن المايك
-// بلطف عبر toast. الأعمدة تُحسب من AnalyserNode.
-
+// رسالة صوتية: زرّ خامل، ثم شريط بالمؤقّت ومستوى الصوت أثناء التسجيل. يُبنى ملفّ
+// بصيغة المتصفّح ويُسلَّم لـ`onSend`، ورفض الميكروفون يُقال بلا كسر الصفحة.
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 import { toast } from "sonner";
 import { formatClock } from "@/lib/chatAttachments";
+import { cssVars } from "@/lib/utils";
 
 interface VoiceRecorderProps {
   onSend: (file: File, durationMs: number) => void;
@@ -137,7 +134,7 @@ export function VoiceRecorder({ onSend, onRecordingChange, disabled }: VoiceReco
       cleanup();
       const denied =
         err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
-      toast.error(denied ? "تم رفض إذن الميكروفون" : "تعذّر بدء التسجيل");
+      toast.error(denied ? "اسمح للموقع بالميكروفون من إعدادات المتصفّح" : "لم يبدأ التسجيل، أعد المحاولة");
     }
   }, [disabled, recording, cleanup, onRecordingChange, onSend, tickLevels]);
 
@@ -165,45 +162,25 @@ export function VoiceRecorder({ onSend, onRecordingChange, disabled }: VoiceReco
 
   if (!recording) {
     return (
-      <button
-        type="button"
-        onClick={start}
-        disabled={disabled}
-        aria-label="تسجيل رسالة صوتية"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-primary transition-colors hover:bg-primary-50 disabled:opacity-50"
-      >
-        <AppIcons.microphone className="h-5 w-5" />
+      <button type="button" onClick={start} disabled={disabled} aria-label="سجّل رسالة صوتية" className="-me-2.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary-100 disabled:opacity-50">
+        <AppIcons.microphone className="h-5.5 w-5.5" />
       </button>
     );
   }
 
   return (
-    <div className="flex flex-1 items-center gap-2 rounded-xl border border-primary/20 bg-primary-50 px-3 py-2" dir="rtl">
-      <button
-        type="button"
-        onClick={cancel}
-        aria-label="إلغاء التسجيل"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-danger-600 hover:bg-danger-50"
-      >
-        <AppIcons.trashBinMinimalistic className="h-5 w-5" />
+    <div className="flex min-w-0 flex-1 items-center gap-2">
+      <button type="button" onClick={cancel} aria-label="ألغِ التسجيل" className="inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-danger-50 text-danger">
+        <AppIcons.trashBinMinimalistic className="h-6 w-6" />
       </button>
-      <span className="shrink-0 text-caption font-medium tabular-nums text-primary">{formatClock(elapsed / 1000)}</span>
-      <div className="flex h-8 flex-1 items-center gap-[2px] overflow-hidden">
-        {levels.map((lvl, i) => (
-          <span
-            key={i}
-            className="w-[3px] shrink-0 rounded-full bg-primary/70"
-            style={{ height: `${Math.round(lvl * 100)}%` }}
-          />
-        ))}
+      <div className="flex min-h-13 min-w-0 flex-1 items-center gap-3 rounded-full bg-primary-100 px-4.5 text-primary">
+        <span className="shrink-0 text-body font-semibold tabular-nums">{formatClock(elapsed / 1000)}</span>
+        <span aria-hidden className="flex h-8 min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
+          {levels.map((lvl, i) => <span key={i} style={cssVars({ level: `${Math.round(lvl * 100)}%` })} className="h-[var(--level)] w-0.75 shrink-0 rounded-full bg-primary" />)}
+        </span>
       </div>
-      <button
-        type="button"
-        onClick={stopAndSend}
-        aria-label="إرسال التسجيل"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary-600"
-      >
-        <AppIcons.plain className="h-4 w-4" />
+      <button type="button" onClick={stopAndSend} aria-label="أرسل التسجيل" className="inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-gold text-onGold hover:bg-goldLight">
+        <AppIcons.plain2 weight="Bold" className="h-6 w-6" />
       </button>
     </div>
   );
