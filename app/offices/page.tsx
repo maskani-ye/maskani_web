@@ -1,234 +1,122 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PhotoRail } from "@/components/cards/PhotoCta";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbList, SITE_URL } from "@/lib/seo";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { NUMERIC_LOCALE } from "@/lib/utils";
+import { Grid, PageShell, Panel, PanelTitle } from "@/components/layout/PageShell";
+import Link from "@/components/nav/MarketLink";
+import { buttonClass } from "@/components/ui/buttonClass";
+import { Tag } from "@/components/ui/Tag";
 import * as AppIcons from "@/lib/core/themes/app_icons";
+import { breadcrumbList } from "@/lib/seo";
+import { getSupportPhone, whatsappLink } from "@/lib/supportPhone";
 
 /**
  * صفحة عرض للمكاتب العقارية والدلّالين — أقصر طريق إلى المخزون.
  *
  * ⚠️ **الأرقام هنا حقيقية ومُقاسة، لا تسويقية.** الدلّال يعرف سوقه ويكشف
- * المبالغة في أوّل سؤال؛ ورقمٌ صغير صادق («١١ عقاراً نالت ٢٬٦١٧ مشاهدة»)
- * أقنعُ من رقمٍ كبير غامض («٥٦ ألف زيارة» — وأغلبها زواحف لا بشر).
- *
- * ولا نكتب رقم تواصل في الشيفرة: يُدار من اللوحة، وبيانات تواصل مختلقة أسوأ
- * من غيابها.
+ * المبالغة في أوّل سؤال؛ ورقمٌ صغير صادق («11 عقارًا نالت 2,617 مشاهدة»)
+ * أقنعُ من رقمٍ كبير غامض («56 ألف زيارة»، وأغلبها زواحف لا بشر).
  */
-
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.maskani.homes/api/v1";
-
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "للمكاتب العقارية والدلّالين — انشر مخزونك مجّاناً | مسكني",
+  title: "للمكاتب العقارية والدلّالين: انشر مخزونك مجّانًا | مسكني",
   description:
-    "مكتبك العقاري يعرض عشرات العقارات؟ انشرها كلّها على مسكني مجّاناً، ويصلك الباحث على رقمك مباشرةً بلا عمولة. نستورد قائمتك دفعةً واحدة.",
-  keywords: [
-    "مكاتب عقارية اليمن", "دلال عقاري", "مكتب عقاري إب", "نشر عقارات مجاناً",
-    "تسويق عقاري اليمن", "مسكني للمكاتب",
-  ],
+    "مكتبك العقاري يعرض عشرات العقارات؟ انشرها كلّها على مسكني مجّانًا، ويصلك الباحث على رقمك مباشرةً بلا عمولة. نستورد قائمتك من واتساب أو جدول ونتولّى النشر.",
+  keywords: ["مكاتب عقارية اليمن", "دلال عقاري", "مكتب عقاري إب", "نشر عقارات مجاناً", "تسويق عقاري اليمن", "مسكني للمكاتب"],
   alternates: { canonical: "/offices" },
 };
 
-async function getPhone(): Promise<string> {
-  try {
-    const res = await fetch(`${API}/settings/app-config/`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return "";
-    return ((await res.json()).general_phone || "").trim();
-  } catch {
-    return "";
-  }
-}
+/** القائمة كما تُكتب في رسالة، وما تصير إليه في مسكني. */
+const LISTINGS = [
+  { message: "شقة 3 غرف الظهار 85 الف", photo: "bright", price: "85,000 ر.ي شهريًا", title: "شقة 3 غرف للإيجار", place: "الظهار، إب" },
+  { message: "ارض السحول 6 لبن 9.5 مليون", photo: "plot", price: "9,500,000 ر.ي", title: "أرض 6 لبن للبيع", place: "السحول، إب" },
+  { message: "محل شارع تعز 120 الف", photo: "tower", price: "120,000 ر.ي شهريًا", title: "محل للإيجار", place: "شارع تعز، إب" },
+];
 
-/** أرقامٌ مُقاسة من تحليلات المنصّة — تُحدَّث يدوياً عند كل مراجعة. */
+/** أرقامٌ مُقاسة من تحليلات المنصّة، تُحدَّث يدويًا عند كل مراجعة. */
 const PROOF = [
-  { value: 2617, label: "مشاهدة لصفحات العقارات", note: "في ٣٠ يوماً" },
-  { value: 22, label: "محاولة تواصل مع ملّاك", note: "اتصال · واتساب · محادثة" },
-  { value: 11, label: "عقاراً معروضاً فقط", note: "أي ≈٢٣٨ مشاهدة للعقار الواحد" },
+  { value: "2,617", label: "مشاهدة لصفحات العقارات", note: "نحو 238 مشاهدة للعقار الواحد" },
+  { value: "22", label: "محاولة تواصل مع الملّاك", note: "اتصال أو واتساب أو محادثة" },
+  { value: "11", label: "عقارًا معروضًا فقط", note: "إعلانك بين أحد عشر، لا بين ألف" },
 ];
 
-const VALUE = [
-  {
-    Icon: AppIcons.wallet,
-    title: "مجّاناً بلا عمولة",
-    body: "لا رسوم نشر ولا نسبة من الصفقة. الباحث يصلك على رقمك، والاتفاق بينكما وحدكما.",
-  },
-  {
-    Icon: AppIcons.clipboardList,
-    title: "نستورد قائمتك دفعةً واحدة",
-    body: "عندك عشرون عقاراً؟ أرسل جدولاً واحداً ونحن ننشرها كلّها — لا تسجيل عشرين مرّة.",
-  },
-  {
-    Icon: AppIcons.chartSquare,
-    title: "تعرف أداء كل إعلان",
-    body: "كم شاهد إعلانك، وكم حاول الاتصال بك، وأيّ عقار يجذب أكثر — أرقام لا تعطيها لك مجموعة واتساب.",
-  },
-  {
-    Icon: AppIcons.shieldCheck,
-    title: "توثيق يرفع ثقة الباحث",
-    body: "مكتبك موثّق على المنصّة، وإشارات الثقة تظهر على كل إعلان — فيفرّقك الباحث عن المجهول.",
-  },
-];
-
-const STEPS = [
-  { n: 1, title: "تواصل معنا", body: "رسالة واحدة على واتساب فيها اسم مكتبك ومدينتك." },
-  { n: 2, title: "أرسل قائمتك", body: "جدول بسيط: العقار · النوع · المدينة · السعر · رقمك. أو أرسلها كما تكتبها في مجموعاتك ونحن نصوغها." },
-  { n: 3, title: "تُنشر خلال ساعات", body: "نراجعها وننشرها باسم مكتبك وبرقمك، ويبدأ الباحثون بالوصول إليك." },
+const GAINS = [
+  { Icon: AppIcons.phone, title: "رقمك أنت على كل إعلان" },
+  { Icon: AppIcons.eye, title: "تعرف كم شاهد إعلانك وكم حاول الاتصال" },
+  { Icon: AppIcons.verifiedCheck, title: "توثيق يميّز مكتبك في كل إعلان" },
+  { Icon: AppIcons.pen2, title: "تعدّل أي إعلان أو توقفه متى شئت" },
 ];
 
 export default async function OfficesPage() {
-  const phone = await getPhone();
-  const digits = phone.replace(/\D/g, "");
-  const waText = encodeURIComponent(
-    "السلام عليكم، أنا صاحب مكتب عقاري وأرغب بنشر مخزوني على مسكني.",
-  );
+  const phone = await getSupportPhone();
+  const send = { className: buttonClass({ variant: "gold", fullWidth: true }), children: "أرسل قائمتك" };
 
   return (
-    <div className="bg-white">
-      <JsonLd
-        data={breadcrumbList([
-          { name: "الرئيسية", path: "/" },
-          { name: "للمكاتب العقارية", path: "/offices" },
-        ])}
-      />
+    <PageShell title="مخزونك كلّه على مسكني، مجانًا" lead="أرسل قائمة عقاراتك مرة واحدة، وننشرها باسم مكتبك وبرقمك.">
+      <JsonLd data={breadcrumbList([{ name: "الرئيسية", path: "/" }, { name: "للمكاتب العقارية", path: "/offices" }])} />
 
-      {/* ─── الصدر ─────────────────────────────────────────────────────── */}
-      <section className="bg-ink text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 md:py-20">
-          <Breadcrumbs
-            items={[{ name: "الرئيسية", href: "/" }, { name: "للمكاتب العقارية" }]}
-          />
-          <div className="max-w-3xl mt-6">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/20 px-3.5 py-1.5 text-caption font-bold">
-              <AppIcons.buildings2 weight="Bold" className="h-4 w-4 text-gold" />
-              للمكاتب العقارية والدلّالين
-            </span>
-            <h1 className="text-h1 md:text-display mt-5 text-balance">
-              مخزونك كلّه على مسكني — مجّاناً
-            </h1>
-            <p className="text-body-lg text-white/75 mt-4 leading-relaxed">
-              أرسل قائمة عقاراتك مرّةً واحدة وننشرها لك باسم مكتبك وبرقمك.
-              الباحث يصلك مباشرةً، ولا نأخذ رسوم نشر ولا نسبة من الصفقة.
-            </p>
-
-            <div className="flex flex-wrap gap-3 mt-8">
-              {digits && (
-                <a
-                  href={`https://wa.me/${digits}?text=${waText}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-body font-bold text-ink hover:bg-white/90 transition-colors"
-                >
-                  <AppIcons.phone weight="Bold" className="h-5 w-5" />
-                  راسلنا على واتساب
-                </a>
-              )}
-              <Link
-                href="/properties/create"
-                className="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/25 px-6 py-3 text-body font-bold text-white hover:bg-white/20 transition-colors"
-              >
-                أو انشر عقاراً بنفسك
-                <AppIcons.altArrowLeft className="h-4 w-4" />
-              </Link>
-            </div>
+      <Grid cols={2}>
+        <section className="flex flex-col gap-5 rounded-2xl bg-primary p-7.5 text-onPrimary md:rounded-3xl">
+          <div>
+            <h2 className="text-h2">ترسل قائمتك كما تكتبها</h2>
+            <p className="text-body text-onDark">رسالة واحدة، بلا نماذج ولا خانات.</p>
           </div>
-        </div>
-      </section>
-
-      {/* ─── الإثبات ───────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
-        <h2 className="text-h2 text-ink">أرقام حقيقية لا وعود</h2>
-        <p className="text-body text-muted mt-2">
-          هذا ما جرى فعلاً على المنصّة في آخر ثلاثين يوماً — بمخزون صغير جدّاً.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-7">
-          {PROOF.map((p) => (
-            <div key={p.label} className="rounded-2xl bg-cream p-6 ring-1 ring-ink/[0.06]">
-              <p className="text-display text-primary tabular-nums leading-none">
-                {p.value.toLocaleString(NUMERIC_LOCALE)}
-              </p>
-              <p className="text-body font-semibold text-ink mt-3">{p.label}</p>
-              <p className="text-caption text-muted mt-1">{p.note}</p>
-            </div>
-          ))}
-        </div>
-        <p className="text-caption text-muted mt-5 leading-relaxed max-w-2xl">
-          نقولها بصراحة: مسكني منصّة جديدة ومخزونها ما زال صغيراً. لكن هذا في
-          صالحك — إعلانك اليوم بين أحد عشر إعلاناً لا بين ألف، فيراه كل من يبحث.
-        </p>
-      </section>
-
-      {/* ─── ماذا تكسب ─────────────────────────────────────────────────── */}
-      <section className="bg-cream">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
-          <h2 className="text-h2 text-ink mb-7">ماذا يكسب مكتبك؟</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {VALUE.map(({ Icon, title, body }) => (
-              <div key={title} className="bg-white rounded-2xl p-6 ring-1 ring-ink/[0.06]">
-                <span className="w-11 h-11 rounded-xl bg-primary-50 text-primary flex items-center justify-center mb-4">
-                  <Icon weight="Bold" className="h-5 w-5" />
-                </span>
-                <h3 className="text-h3 text-ink">{title}</h3>
-                <p className="text-caption text-muted mt-1.5 leading-relaxed">{body}</p>
+          <div className="flex flex-1 flex-col gap-3">
+            {LISTINGS.map((l) => (
+              <div key={l.message} className="flex flex-1 items-center justify-between gap-3.5">
+                <p className="rounded-fact rounded-ee-md bg-surface px-5 py-3.5 text-title text-textPrimary">{l.message}</p>
+                <AppIcons.arrowLeft aria-hidden className="h-7 w-7 shrink-0 text-gold max-lg:hidden" />
               </div>
             ))}
           </div>
-        </div>
-      </section>
+          {phone
+            ? <a href={whatsappLink(phone, "السلام عليكم، أنا صاحب مكتب عقاري وأرغب بنشر مخزوني على مسكني.")} target="_blank" rel="noopener noreferrer" {...send} />
+            : <Link href="/contact" {...send} />}
+        </section>
 
-      {/* ─── كيف تبدأ ──────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16">
-        <h2 className="text-h2 text-ink mb-7">ثلاث خطوات وتبدأ</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {STEPS.map((s) => (
-            <div key={s.n} className="relative rounded-2xl bg-white p-6 ring-1 ring-ink/[0.06]">
-              <span className="inline-flex w-9 h-9 rounded-xl bg-primary text-white items-center justify-center text-body font-bold tabular-nums">
-                {s.n.toLocaleString(NUMERIC_LOCALE)}
+        <Panel className="flex flex-col gap-3 p-7.5 md:p-7.5">
+          <PanelTitle className="mb-2" note="نصوغها ونراجعها وننشرها، وتصلك روابطها.">فتصير إعلانات</PanelTitle>
+          {LISTINGS.map((l) => (
+            <div key={l.title} className="flex min-h-28 flex-1 items-center gap-4 rounded-fact bg-background p-3">
+              <img src={`/photos/${l.photo}.webp`} alt="" loading="lazy" className="min-h-22 w-32 shrink-0 self-stretch rounded-card object-cover" />
+              <span className="min-w-0 flex-1 text-textPrimary">
+                <b className="block text-h3">{l.price}</b>
+                <b className="block text-body font-semibold">{l.title}</b>
+                <span className="text-caption text-textSecondary">{l.place}</span>
               </span>
-              <h3 className="text-h3 text-ink mt-4">{s.title}</h3>
-              <p className="text-caption text-muted mt-1.5 leading-relaxed">{s.body}</p>
+              <Tag className="h-8 bg-surface max-lg:hidden">باسم مكتبك</Tag>
+            </div>
+          ))}
+        </Panel>
+      </Grid>
+
+      <Panel className="px-7.5 py-8.5 md:px-7.5 md:py-8.5">
+        <h2 className="text-h2 text-textPrimary">ما جرى على مسكني في ثلاثين يومًا</h2>
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          {PROOF.map((p) => (
+            <div key={p.label} className="border-divider [&+&]:max-lg:border-t [&+&]:max-lg:pt-5.5 [&+&]:lg:border-s [&+&]:lg:ps-7">
+              <b className="block text-proof text-primary">{p.value}</b>
+              <b className="mt-3 block text-title text-textPrimary">{p.label}</b>
+              <span className="text-body text-textSecondary">{p.note}</span>
             </div>
           ))}
         </div>
-      </section>
+      </Panel>
 
-      {/* ─── الختام ────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
-        <div className="rounded-3xl bg-primary text-white p-8 sm:p-10">
-          <h2 className="text-h1 text-balance">جاهز ننشر مخزونك؟</h2>
-          <p className="text-body-lg text-white/75 mt-3 max-w-2xl leading-relaxed">
-            أرسل لنا قائمة عقاراتك كما هي — حتى لو كانت رسائل واتساب غير مرتّبة.
-            نحن نصوغها وننشرها، ونرسل لك روابط إعلاناتك.
-          </p>
-          <ul className="grid gap-2 mt-6 max-w-xl">
-            {[
-              "بلا رسوم نشر وبلا عمولة",
-              "رقمك أنت على كل إعلان",
-              "تعديل أو حذف أي إعلان متى شئت",
-            ].map((t) => (
-              <li key={t} className="flex items-center gap-2 text-body text-white/90">
-                <AppIcons.checkCircle weight="Bold" className="h-5 w-5 text-gold flex-shrink-0" />
-                {t}
-              </li>
+      <div className="grid gap-5 xl:grid-cols-read">
+        <Panel className="flex flex-col">
+          <h2 className="text-h2 text-textPrimary">ماذا يكسب مكتبك؟</h2>
+          <div className="mt-4.5 grid flex-1 auto-rows-fr gap-3 md:grid-cols-2">
+            {GAINS.map(({ Icon, title }) => (
+              <div key={title} className="flex min-h-30 flex-col justify-between gap-3.5 rounded-panel bg-background p-5">
+                <Icon aria-hidden className="h-7.5 w-7.5 text-primary" />
+                <b className="text-label text-textPrimary">{title}</b>
+              </div>
             ))}
-          </ul>
-          {digits && (
-            <a
-              href={`https://wa.me/${digits}?text=${waText}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-body font-bold text-primary mt-8 hover:bg-white/90 transition-colors"
-            >
-              <AppIcons.phone weight="Bold" className="h-5 w-5" />
-              ابدأ الآن على واتساب
-            </a>
-          )}
-        </div>
-      </section>
-    </div>
+          </div>
+        </Panel>
+        <PhotoRail photo="tower" title="عندك عقار واحد الآن؟" text="انشره بنفسك في أربع خطوات." cta="أضف عقارك" href="/properties/create" />
+      </div>
+    </PageShell>
   );
 }

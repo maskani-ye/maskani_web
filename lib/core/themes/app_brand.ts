@@ -36,6 +36,8 @@ export abstract class AppBrand {
   static readonly landLine = '#CFDEDB';
 
   // ── ظلّ تحت نصّ أبيض فوق صورة ──
+  // هالة تحت نصّ يقف فوق خريطة الليل
+  static readonly nightGlow = 'radial-gradient(closest-side, rgba(8, 28, 30, 0.9), rgba(8, 28, 30, 0))';
   static readonly scrim = 'linear-gradient(transparent, rgba(8, 42, 44, 0.82) 45%, rgba(8, 42, 44, 0.94))';
 
   // ── أشكال الأدوات: الجزء الثاني بعد الذهبي، وأرضية فاتحة دافئة ──

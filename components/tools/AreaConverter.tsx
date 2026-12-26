@@ -13,7 +13,7 @@ import { MARKET_NAMES, MARKETS } from "@/lib/markets";
 import { cn, cssVars, formatNumber } from "@/lib/utils";
 
 const LANDS = MARKETS.map((m) => ({ value: m.toUpperCase(), label: MARKET_NAMES[m] }));
-const numbers = (text: string) => toEnglishDigits(text).replace(/[^0-9.,]/g, "");
+const numbers = (text: string) => text.replace(/[^0-9.,]/g, "");
 
 /** وحدات البلد، ومعها المتر المربع حيث لا تكفي وحداته. */
 const unitsFor = (code: string) => {
@@ -60,7 +60,7 @@ export default function AreaConverter() {
         <Panel className="flex flex-col">
           <Tiles label="البلد" options={LANDS} value={here} onChange={(v) => { setLand(v); setKey(null); }} className="gap-1.5 [&>button]:min-h-12 [&>button]:font-normal" />
           <label className="my-4 flex items-center gap-3.5 rounded-2xl bg-background px-6 py-3.5 focus-within:outline focus-within:outline-2 focus-within:outline-primary">
-            <input aria-label="المساحة" inputMode="decimal" value={text} onChange={(e) => setText(numbers(e.target.value))} className="w-full min-w-0 border-0 bg-transparent p-0 text-plot text-textPrimary outline-none focus:ring-0" />
+            <input aria-label="المساحة" inputMode="decimal" value={text} onChange={(e) => setText(numbers(toEnglishDigits(e.target.value)))} className="w-full min-w-0 border-0 bg-transparent p-0 text-plot text-textPrimary outline-none focus:ring-0" />
             <b className="whitespace-nowrap text-title text-textPrimary">{unitLabel(unit)}</b>
           </label>
           <div role="group" aria-label="الوحدة" className="grid flex-1 auto-rows-fr grid-cols-2 gap-2 [&>:last-child:nth-child(odd)]:col-span-2">

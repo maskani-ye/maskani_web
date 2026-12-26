@@ -1,59 +1,33 @@
-import { LegalPage } from "@/components/legal/LegalPage";
-import { NUMERIC_LOCALE } from "@/lib/utils";
 import type { Metadata } from "next";
+import { PhotoHalf } from "@/components/cards/PhotoCta";
+import { LegalPage, Points } from "@/components/legal/LegalPage";
+import * as AppIcons from "@/lib/core/themes/app_icons";
 
 export const metadata: Metadata = {
   // قانونيّةٌ صريحة: الغلاف الجذر لم يعد يفرض واحدة على الجميع.
   alternates: { canonical: "/privacy" },
-  title: "سياسة الخصوصية — مسكني",
-  description:
-    "سياسة خصوصية تطبيق ومنصّة مسكني: البيانات التي نجمعها، وكيف نستخدمها، وحقوقك.",
+  title: "سياسة الخصوصية | مسكني",
+  description: "سياسة خصوصية تطبيق ومنصّة مسكني: البيانات التي نجمعها، وكيف نستخدمها، وحقوقك.",
 };
 
 // يُعاد التوليد كل ساعة حتى تنعكس تعديلات لوحة الإدارة على المحتوى.
 export const revalidate = 3600;
 
-const API =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "https://api.maskani.homes/api/v1";
-
-type LegalDoc = { slug: string; title: string; body: string; updated_at: string };
-
-async function getPrivacy(): Promise<LegalDoc | null> {
-  try {
-    const res = await fetch(`${API}/legal/privacy/`, {
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as LegalDoc;
-  } catch {
-    return null;
-  }
-}
-
-export default async function PrivacyPolicyPage() {
-  const doc = await getPrivacy();
-
+export default function PrivacyPolicyPage() {
   return (
     <LegalPage
-      title={doc?.title || "سياسة الخصوصية"}
-      updatedAt={doc?.updated_at ? new Date(doc.updated_at).toLocaleDateString(NUMERIC_LOCALE) : undefined}
+      slug="privacy"
+      title="سياسة الخصوصية"
+      lead="ما الذي نجمعه، ولماذا، وكيف تحذفه."
+      points={<Points items={[
+        { Icon: AppIcons.userCircle, title: "ما تعطينا", text: "الاسم والهاتف والمدينة، وما تنشره.", tone: "soft" },
+        { Icon: AppIcons.eye, title: "ما يراه غيرك", text: "إعلانك ورقم التواصل الذي اخترته.", tone: "gold" },
+        { Icon: AppIcons.lock, title: "ما يبقى خاصًا", text: "مستند التوثيق، تراه الإدارة فقط.", tone: "dark" },
+        { Icon: AppIcons.trashBinTrash, title: "ما تستطيع حذفه", text: "إعلاناتك وحسابك، في أي وقت.", tone: "plain" },
+      ]} />}
     >
-
-        {doc ? (
-          <div
-            className="legal-body space-y-3 leading-relaxed text-textPrimary"
-            dangerouslySetInnerHTML={{ __html: doc.body }}
-          />
-        ) : (
-          <p className="text-textSecondary">
-            تعذّر تحميل سياسة الخصوصية حالياً. يُرجى المحاولة لاحقاً.
-          </p>
-        )}
-
-        <p className="mt-10 border-t border-divider pt-6 text-body text-textHint">
-          © {new Date().getFullYear()} مسكني — جميع الحقوق محفوظة.
-        </p>
+      <PhotoHalf photo="bright" title="بياناتك في يدك" text="عدّلها أو احذفها من حسابك." cta="افتح حسابي" href="/profile" dark />
+      <PhotoHalf photo="green" title="سؤال عن خصوصيتك؟" text="اكتب لنا، ونردّ عليك." cta="تواصل معنا" href="/contact" />
     </LegalPage>
   );
 }

@@ -94,7 +94,7 @@ export abstract class AppLightTheme {
       'card-hover': 'var(--sh-float)',
     },
     dropShadow: { pin: '0 10px 12px rgba(0, 0, 0, 0.45)' },
-    backgroundImage: { scrim: AppBrand.scrim, seaGradient: AppBrand.seaGradient, marketsSea: AppBrand.marketsSea, nightSky: AppBrand.nightSkyGradient, hero: AppBrand.heroGradient, chatBubble: AppBrand.chatBubbleGradient },
+    backgroundImage: { scrim: AppBrand.scrim, nightGlow: AppBrand.nightGlow, seaGradient: AppBrand.seaGradient, marketsSea: AppBrand.marketsSea, nightSky: AppBrand.nightSkyGradient, hero: AppBrand.heroGradient, chatBubble: AppBrand.chatBubbleGradient },
   };
 }
 

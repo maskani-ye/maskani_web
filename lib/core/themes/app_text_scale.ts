@@ -40,6 +40,10 @@ export abstract class AppTextScale {
   static readonly result: TextStyle = { fontSize: 'clamp(40px, 4.4vw, 60px)', lineHeight: '1.3', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
   static readonly plot: TextStyle = { fontSize: '56px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
   static readonly measure: TextStyle = { fontSize: 'clamp(38px, 4vw, 56px)', lineHeight: '1.1', fontWeight: AppFontWeight.bold, letterSpacing: '-0.02em' };
+  /// رقم يُحكى به: ما جرى في شهر، ونموّ البحث
+  static readonly lost: TextStyle = { fontSize: '72px', lineHeight: '1', fontWeight: AppFontWeight.bold, letterSpacing: '-0.03em' };
+  static readonly proof: TextStyle = { fontSize: 'clamp(44px, 5vw, 72px)', lineHeight: '1', fontWeight: AppFontWeight.bold, letterSpacing: '-0.03em' };
+  static readonly growth: TextStyle = { fontSize: 'clamp(44px, 5vw, 68px)', lineHeight: '1.3', fontWeight: AppFontWeight.bold, letterSpacing: '-0.03em' };
   static readonly dial: TextStyle = { fontSize: '36px', lineHeight: '1.1', fontWeight: AppFontWeight.bold };
   static readonly dialSm: TextStyle = { fontSize: '30px', lineHeight: '1.6', fontWeight: AppFontWeight.bold };
   static readonly amount: TextStyle = { fontSize: '26px', lineHeight: '1.6', fontWeight: AppFontWeight.bold };

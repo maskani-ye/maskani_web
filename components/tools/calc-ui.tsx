@@ -51,7 +51,7 @@ export function CalcField({ label, hint, unit, range, value, onChange, currency,
   const { min, max, step } = range;
   const shown = formatNumber(value, { maximumFractionDigits: 2 });
   const type = (text: string) => {
-    const clean = toEnglishDigits(text).replace(/[^0-9.,]/g, "");
+    const clean = text.replace(/[^0-9.,]/g, "");
     setDraft(clean);
     onChange(Math.min(max * 10, parseFloat(clean.replace(/,/g, "")) || 0));
   };
@@ -64,7 +64,7 @@ export function CalcField({ label, hint, unit, range, value, onChange, currency,
         </label>
         <span className="flex shrink-0 items-center gap-2 rounded-card bg-background px-4 focus-within:outline focus-within:outline-2 focus-within:outline-primary">
           <input id={id} inputMode="decimal" dir="ltr" value={draft ?? shown}
-            onFocus={() => setDraft(shown)} onBlur={() => setDraft(null)} onChange={(e) => type(e.target.value)}
+            onFocus={() => setDraft(shown)} onBlur={() => setDraft(null)} onChange={(e) => type(toEnglishDigits(e.target.value))}
             className="min-h-12.5 w-[calc(var(--n)*0.62em)] border-0 bg-transparent p-0 text-left text-h3 text-textPrimary outline-none focus:ring-0"
             style={cssVars({ n: Math.max(5, formatNumber(max).length) })} />
           {onCurrency ? (

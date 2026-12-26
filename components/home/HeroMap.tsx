@@ -12,6 +12,7 @@ import { Shell } from "@/components/layout/PageShell";
 import { useCity } from "@/context/CityContext";
 import { useWide } from "@/lib/hooks/useWide";
 import { marketPath, splitMarket } from "@/lib/markets";
+import { toEnglishDigits } from "@/lib/digits";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 import { countText } from "@/lib/utils";
 
@@ -87,7 +88,7 @@ export function HeroMap({ where, country, total, types, listings }: {
           <Tiles label="نوع العقار" options={TYPES} value={type} onChange={setType} />
           <label className="relative mt-3.5 block">
             <AppIcons.mapPoint aria-hidden className="absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-textPrimary" />
-            <input type="search" value={area} onChange={(e) => setArea(e.target.value)} aria-label="الحي" placeholder={`أي حي في ${where}`}
+            <input type="search" value={area} onChange={(e) => setArea(toEnglishDigits(e.target.value))} aria-label="الحي" placeholder={`أي حي في ${where}`}
               className="min-h-13 w-full rounded-xl border border-divider bg-surface pe-4 ps-11.5 text-body text-textPrimary outline-none placeholder:text-textHint focus:border-primary focus:ring-1 focus:ring-primary" />
           </label>
           <button type="submit" className={buttonClass({ variant: "gold", fullWidth: true, className: "mt-3.5" })}>

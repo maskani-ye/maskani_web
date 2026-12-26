@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Navbar } from "./Navbar";
+import { usePageBackdrop } from "./PageMarket";
 import { SeaBand } from "./SeaBand";
 import { Footer } from "./Footer";
 import { GoogleOneTap } from "@/components/auth/GoogleOneTap";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { country } = useCountry();
+  const mapBehind = usePageBackdrop();
   // لوحة الإدارة وتسجيل الدخول وبوّابة الأسواق (قبل اختيار السوق) لها هيكلها الخاصّ.
   if (pathname === "/" || pathname === "/login" || pathname.startsWith("/admin")) return <>{children}</>;
 
@@ -30,7 +32,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   // الرئيسية وبوّابة الموقع تفرشان خريطتهما خلف الترويسة، فلا بحر عامّ فوقها.
   const isMarketHome = /^\/(market\/)?[a-z]{2}$/i.test(pathname);
   const isLocation = pathname === "/location";
-  const ownBackdrop = isMarketHome || isLocation;
+  const ownBackdrop = isMarketHome || isLocation || mapBehind;
 
   return (
     <div className="relative flex min-h-screen flex-col">
@@ -40,12 +42,12 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
           من يصل من جوجل إلى /properties يعود إليها لا إلى الرئيسية. */}
       <LocationGate />
       {!ownBackdrop && <SeaBand />}
-      {!isLocation && <Navbar floating={isMarketHome} />}
+      {!isLocation && <Navbar floating={isMarketHome || mapBehind} />}
       {/* ترغيب لطيف (لا إجبار) لإكمال الهاتف/المدينة للمستخدم المسجّل غير المكتمل */}
       <ProfileCompletionBanner />
       <main className="relative flex flex-1 flex-col">{children}</main>
       {/* إعلان «كل الصفحات» — فوق التذييل، لا في المحادثة ولا في بوّابة الموقع. */}
-      {!isChatConversation && !isLocation && (
+      {!isChatConversation && !isLocation && !mapBehind && (
         <CampaignSlot placement="site_wide" siteWide country={splitMarket(pathname).market ?? country?.code} shell />
       )}
       {/* النافذة المنبثقة — لا فوق محادثة ولا فوق بوّابة الموقع */}

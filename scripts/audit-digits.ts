@@ -36,7 +36,7 @@ for (const f of files) {
     // - حقول الملفات/الاختيار لا نصّ فيها.
     // - `textarea` نصٌّ حرّ (وصف/ملاحظة) إلا إن وُسم رقمياً صراحةً.
     // - حقول البحث نصّية بطبعها؛ يُستثنى ما كان بحثاً برقم هاتف (يُحوَّل).
-    if (/type="(file|checkbox|radio|color|date|datetime-local|time|email|password|url)"/.test(b)) continue;
+    if (/type="(file|checkbox|radio|range|color|date|datetime-local|time|email|password|url)"/.test(b)) continue;
     if (b.startsWith("<textarea") && !NUMERIC_ATTR.test(b)) continue;
     const isNumeric = NUMERIC_ATTR.test(b) || NUMERIC_CLEAN.test(b) ||
       (NUMERIC_NAME.test(b) && !b.includes('type="email"') && !b.includes('type="password"'));

@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useCity } from "@/context/CityContext";
 import { useCountry } from "@/context/CountryContext";
 import { api } from "@/lib/api";
+import { toEnglishDigits } from "@/lib/digits";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 import { getRelief, type Relief } from "@/lib/map/relief";
 import { countryCities, isMarket, marketPath, splitMarket } from "@/lib/markets";
@@ -115,7 +116,7 @@ export default function LocationClient() {
           <label className={cn(FIELD, "mb-2.5 mt-3.5 flex items-center gap-2.5 bg-background")}>
             <AppIcons.magnifer className="h-5.5 w-5.5 shrink-0" />
             <input
-              type="search" aria-label="ابحث عن مدينة" value={query} onChange={(e) => setQuery(e.target.value)}
+              type="search" aria-label="ابحث عن مدينة" value={query} onChange={(e) => setQuery(toEnglishDigits(e.target.value))}
               placeholder={ready ? `ابحث في ${countText(cities.length, ["مدينة واحدة", "مدينتين", "مدن", "مدينة"])}` : "ابحث عن مدينة"}
               className="min-w-0 flex-1 border-0 bg-transparent p-0 text-body text-textPrimary placeholder:text-textHint focus:ring-0"
             />

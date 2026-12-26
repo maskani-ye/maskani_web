@@ -1,3 +1,6 @@
+import type { ComponentType } from 'react';
+import type { IconProps } from '@solar-icons/react';
+
 /// كتالوج أيقونات النظام: مجموعة Solar نفسها المستخدمة في التطبيق.
 /// القاعدة: Linear لعناصر الواجهة، وBold للحالات النشطة.
 /// الاستعمال كما في التطبيق: <AppIcons.mapPoint weight="Bold" />
@@ -11,6 +14,9 @@ export {
   Armchair as armchair,
   Flag2 as flag2,
   VerifiedCheck as verifiedCheck,
+  Pen2 as pen2,
+  HourglassLine as hourglassLine,
+  Lock as lock,
   AltArrowLeft as altArrowLeft,
   MagicStick3 as magicStick3,
   ArrowLeft as arrowLeft,
@@ -147,3 +153,6 @@ export {
 
 /// ما يختلف رسمه في الحزمة عن التصميم.
 export { add, scale, waterdrop, phone, share, galleryWide, caseMinimalistic, calendarMark, play, eye } from './app_icon_shapes';
+
+/// نوع أي أيقونة تُمرَّر إلى مكوّن.
+export type Icon = ComponentType<Pick<IconProps, 'weight' | 'className' | 'aria-hidden'>>;
