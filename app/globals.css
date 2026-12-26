@@ -163,6 +163,8 @@ body {
 /* خريطة خلف لوحة وسط الشاشة: لا دبابيس تحتها حين تضيق */
 @media (max-width: 1000px) { .map-quiet .map-price { display: none; } }
 .live-map .maplibregl-map, .live-map { font-family: theme("fontFamily.arabic"); }
+/* طبقات الدبابيس تبقى داخل خريطتها، فلا يعلو دبّوس مختار على لوحة فوقها */
+.live-map { isolation: isolate; }
 .map-price {
   direction: rtl; min-height: 40px; padding: 0 13px; border-radius: 14px; white-space: nowrap; cursor: pointer;
   background: rgb(var(--surface)); color: rgb(var(--textPrimary)); font-size: 0.8125rem; font-weight: 700; box-shadow: var(--sh-float);
