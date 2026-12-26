@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "@/components/nav/MarketLink";
+import { PageMarket } from "@/components/layout/PageMarket";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 import { cn } from "@/lib/utils";
 
@@ -55,6 +56,7 @@ export function PageShell({
   extra,
   children,
   className,
+  market,
 }: {
   title: ReactNode;
   lead?: ReactNode;
@@ -64,9 +66,12 @@ export function PageShell({
   extra?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** بلد الصفحة حين تكون عن بلد بعينه */
+  market?: string;
 }) {
   return (
     <div className="flex flex-1 flex-col">
+      {market && <PageMarket code={market} />}
       <Shell className="relative flex flex-col justify-center pb-7 pt-3 md:min-h-title md:pt-2">
         <div className="md:max-w-headline-md xl:max-w-headline">
           {crumbs && crumbs.length > 0 && <Breadcrumbs items={crumbs} />}

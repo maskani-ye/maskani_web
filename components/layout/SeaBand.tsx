@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { usePageMarket } from "@/components/layout/PageMarket";
 import { useCountry } from "@/context/CountryContext";
 import { splitMarket } from "@/lib/markets";
 import { cn } from "@/lib/utils";
@@ -8,12 +9,13 @@ import { cn } from "@/lib/utils";
 /**
  * البحر أعلى كل صفحة، وعليه خريطة السوق بارزةً — توقيع «الخريطة الحيّة».
  *
- * السوق من المسار أوّلاً، ثم من اختيار الزائر.
+ * السوق من المسار أوّلاً، ثم من بلد الصفحة، ثم من اختيار الزائر.
  */
 export function SeaBand() {
   const pathname = usePathname() || "/";
   const { country } = useCountry();
-  const market = splitMarket(pathname).market ?? country?.code.toLowerCase() ?? null;
+  const page = usePageMarket();
+  const market = splitMarket(pathname).market ?? page ?? country?.code.toLowerCase() ?? null;
 
   // قائمة العقارات صدرها حقل بحث لا عنوان: بحر مفتوح خلفه، والخريطة في الصفحة نفسها.
   const open = /^\/([a-z]{2}\/)?properties$/.test(pathname);

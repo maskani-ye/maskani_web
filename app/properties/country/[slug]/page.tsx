@@ -211,6 +211,7 @@ export default async function CountryLandingPage(
 
   return (
     <PageShell
+      market={market}
       title={`عقارات ${country.name_ar}`}
       lead={count > 0
         ? `${countText(count, LISTINGS)} الآن${active.length ? ` في ${active.join(" و")}` : ""}، والأسعار ${MONEY[market] ?? ""} كما كتبها أصحابها.`
@@ -227,7 +228,7 @@ export default async function CountryLandingPage(
       <div key="cities" className="grid grid-cols-2 gap-x-3 gap-y-4.5 md:grid-cols-12 md:gap-x-4 md:gap-y-5.5 lg:grid-cols-24">
         {shapes.map((c, i) => (
           <CityCard key={c.id} city={c} href={href(c)} note={c.properties_count ? countText(c.properties_count, SHORT) : undefined}
-            size={i < BIG ? "big" : "small"} className={i < BIG ? "max-md:first:col-span-2 md:col-span-4 lg:col-span-8" : "md:col-span-3"} />
+            size={i === 0 ? "first" : i < BIG ? "big" : "small"} className={i < BIG ? "max-md:first:col-span-2 md:col-span-4 lg:col-span-8" : "md:col-span-3"} />
         ))}
       </div>
 

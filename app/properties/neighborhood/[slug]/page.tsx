@@ -271,6 +271,7 @@ export default async function NeighborhoodPropertiesPage(
 
   return (
     <PageShell
+      market={market}
       title={`${hood.name}، ${hood.city_name}`}
       lead={count > 0 ? `${countText(count, LISTINGS)} هنا الآن، من أصحابها مباشرة.` : `لا عقار معروض هنا الآن، وهذا أقرب ما في ${hood.city_name}.`}
       crumbs={[

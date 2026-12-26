@@ -173,7 +173,7 @@ export default function PropertyDetailClient({ id, initialProperty, nearby = [],
 
             {owner && (
               <div className="my-4.5 flex items-center gap-3 border-t border-divider pt-4.5">
-                <Avatar src={owner.avatar} name={owner.full_name} className="h-13 w-13 text-h3 font-semibold" />
+                <Avatar src={owner.avatar} name={owner.full_name} className="h-13 w-13" />
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-label text-textPrimary">
                     <span className="truncate">{owner.full_name}</span>
@@ -262,7 +262,6 @@ export default function PropertyDetailClient({ id, initialProperty, nearby = [],
       )}
       <MarketContext data={property.market_context} cityName={property.city_name ?? null} neighborhoodName={property.neighborhood ?? null} offerType={property.offer_type} />
       {property.video_url && <Section title="فيديو"><YouTubePlayer url={property.video_url} title={title} className="rounded-3xl" /></Section>}
-      {campaign}
 
       <Section title="الموقع">
         <div className="relative h-panorama overflow-hidden rounded-3xl">
@@ -271,16 +270,18 @@ export default function PropertyDetailClient({ id, initialProperty, nearby = [],
         </div>
       </Section>
 
-      <Grid cols={2} className="pt-6 md:pt-9">
-        <AskPropertyBox propertyId={property.id} />
-        <Comments propertyId={id} onReply={startDM} />
-      </Grid>
-
       {nearby.length > 0 && (
         <Section title="قريب منه" href="/properties" linkLabel="كل العقارات">
           <Grid cols={4}>{nearby.slice(0, NEARBY).map((p) => <PropertyCard key={p.id} property={p} />)}</Grid>
         </Section>
       )}
+
+      {campaign}
+
+      <Grid cols={2} className="pt-6 md:pt-9">
+        <AskPropertyBox propertyId={property.id} />
+        <Comments propertyId={id} onReply={startDM} />
+      </Grid>
     </PageShell>
   );
 }

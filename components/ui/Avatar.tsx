@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 export function Avatar({ src, name, className }: { src?: string | null; name?: string; className?: string }) {
   const [failed, setFailed] = useState<string | null>(null);
   return (
-    <span className={cn("inline-flex h-15 w-15 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-200 text-figure text-primary", className)}>
+    <span className={cn("inline-flex h-15 w-15 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-200 text-primary [container-type:inline-size]", className)}>
       {src && failed !== src
         ? <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailed(src)} className="h-full w-full object-cover" />
-        : (name ?? "").trim().charAt(0) || <AppIcons.userRounded className="h-6 w-6" />}
+          : (name ?? "").trim() ? <span className="text-initial">{(name ?? "").trim().charAt(0)}</span> : <AppIcons.userRounded className="h-6 w-6" />}
     </span>
   );
 }

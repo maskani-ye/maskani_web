@@ -88,7 +88,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
         aside={
           <Panel className="flex flex-1 flex-col">
             <div className="flex items-center gap-3.5">
-              <Avatar src={provider.user_avatar} name={provider.user_name} className="h-17 w-17 text-figure-lg" />
+              <Avatar src={provider.user_avatar} name={provider.user_name} className="h-17 w-17" />
               <div className="min-w-0 flex-1">
                 <Link href={`/users/${owner}`} className="line-clamp-1 text-h3 text-textPrimary hover:text-primary">{provider.user_name || provider.title}</Link>
                 <p className="text-body text-textSecondary">{[category, place].filter(Boolean).join("، ")}</p>
@@ -168,7 +168,7 @@ export default function ServiceDetailClient({ id, initialProvider }: { id: strin
             {reviews.map((r) => (
               <Panel as="article" key={r.id}>
                 <div className="flex items-center gap-3">
-                  <Avatar src={r.reviewer_avatar} name={r.reviewer_name} className="h-12 w-12 text-title font-semibold" />
+                  <Avatar src={r.reviewer_avatar} name={r.reviewer_name} className="h-12 w-12" />
                   <div className="min-w-0 flex-1">
                     <h3 className="line-clamp-1 text-body font-semibold text-textPrimary">{r.reviewer_name}</h3>
                     <p className="text-caption text-textSecondary">{formatRelativeTime(r.created_at)}</p>

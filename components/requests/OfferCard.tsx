@@ -21,7 +21,7 @@ export function OfferCard({ offer: o, onAccept, onChat, busy }: { offer: OfferCa
   return (
     <article className="rounded-panel border border-divider bg-surface p-3.5">
       <div className="flex items-center gap-3">
-        <Avatar src={o.avatar} name={o.name} className="h-12 w-12 text-title font-semibold" />
+        <Avatar src={o.avatar} name={o.name} className="h-12 w-12" />
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-1 text-body font-semibold text-textPrimary">{o.name}{o.verified && <AppIcons.checkCircle weight="Bold" aria-label="موثّق" className="h-4 w-4 text-success" />}</h3>
           <p className="whitespace-pre-line text-caption text-textSecondary">{o.message}</p>

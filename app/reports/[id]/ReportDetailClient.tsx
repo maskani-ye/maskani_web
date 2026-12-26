@@ -99,7 +99,7 @@ export default function ReportDetailClient({ id, initialReport }: { id: string; 
               })}
             </div>
             <div className="mt-5 flex items-center gap-3 border-t border-divider pt-4.5">
-              <Avatar name={report.accused_name} className="h-12 w-12 text-title font-semibold" />
+              <Avatar name={report.accused_name} className="h-12 w-12" />
               <div>
                 <p className="text-label text-textPrimary">{`المُبلَّغ عنه: ${initialsOf(report.accused_name)}`}</p>
                 {phone && <p dir="ltr" className="text-end text-caption text-textSecondary">{phone}</p>}
@@ -149,7 +149,7 @@ export default function ReportDetailClient({ id, initialReport }: { id: string; 
           <Grid cols={2} className="mt-4 gap-3">
             {comments.map((c) => (
               <article key={c.id} className="flex items-center gap-3.5 rounded-panel bg-background px-4.5 py-4">
-                <Avatar src={c.user_avatar} name={c.user_name} className="h-12 w-12 text-title font-semibold" />
+                <Avatar src={c.user_avatar} name={c.user_name} className="h-12 w-12" />
                 <div className="min-w-0">
                   <p className="text-label text-textPrimary">{c.text}</p>
                   <p className="text-caption text-textSecondary">{formatRelativeTime(c.created_at)}</p>

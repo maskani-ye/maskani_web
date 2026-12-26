@@ -34,6 +34,8 @@ export abstract class AppTextScale {
   static readonly numeral: TextStyle = { fontSize: '44px', lineHeight: '1', fontWeight: AppFontWeight.bold };
   static readonly numeralLg: TextStyle = { fontSize: '64px', lineHeight: '1.15', fontWeight: AppFontWeight.bold, letterSpacing: '-0.03em' };
   static readonly priceLg: TextStyle = { fontSize: '38px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.01em' };
+  /// حرف الاسم في الدائرة: خُمسا قطرها
+  static readonly initial: TextStyle = { fontSize: '40cqw', lineHeight: '1.5', fontWeight: AppFontWeight.semiBold };
   static readonly amount: TextStyle = { fontSize: '26px', lineHeight: '1.6', fontWeight: AppFontWeight.bold };
   static readonly priceMd: TextStyle = { fontSize: '28px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.01em' };
   static readonly price: TextStyle = { fontSize: '22px', lineHeight: '1.2', fontWeight: AppFontWeight.bold, letterSpacing: '-0.01em' };

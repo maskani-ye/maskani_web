@@ -199,6 +199,7 @@ export default async function CityPropertiesPage(
 
   return (
     <PageShell
+      market={market}
       title={`عقارات ${city.name_ar}`}
       lead={count > 0 ? `${countText(count, LISTINGS)} الآن، من أصحابها مباشرة.` : "لا عقار معروض هنا بعد. كن أول من ينشر."}
       crumbs={[{ label: city.country_name ?? "العقارات", href: `/properties/country/${COUNTRY_SLUG[market]}` }, { label: city.name_ar }]}
@@ -220,7 +221,7 @@ export default async function CityPropertiesPage(
               {bars.map((p) => (
                 <Link key={p.id} href={`/properties/${p.id}`} className="block">
                   <span className="mb-2 flex items-center justify-between gap-3">
-                    <span className="min-w-0 truncate text-label font-bold text-textPrimary">{countText(p.rooms!, ["غرفة واحدة", "غرفتان", "غرف", "غرفة"])} <span className="text-caption font-medium text-textSecondary">{titleAndPlace(p).place.split("،")[0]}</span></span>
+                    <span className="min-w-0 truncate text-label text-textPrimary">{countText(p.rooms!, ["غرفة واحدة", "غرفتان", "غرف", "غرفة"])} <span className="text-caption font-medium text-textSecondary">{titleAndPlace(p).place.split("،")[0]}</span></span>
                     <span className="shrink-0 text-h3 text-textPrimary">{formatNumber(Number(p.price))} <span className="text-caption font-medium">{CURRENCY_SYMBOLS[p.currency ?? ""] ?? p.currency}</span></span>
                   </span>
                   <progress max={top} value={Number(p.price)} className={Number(p.price) === top ? "bar bar-lg bar-gold" : "bar bar-lg"} />

@@ -45,7 +45,7 @@ export function Comments({ propertyId, onReply }: { propertyId: string; onReply:
         <ul className="mt-5 flex max-h-95 flex-col gap-4.5 overflow-y-auto">
           {list.map((c) => (
             <li key={c.id} className="flex gap-3">
-              <Avatar src={c.user_avatar} name={c.user_name} className="h-11 w-11 text-label" />
+              <Avatar src={c.user_avatar} name={c.user_name} className="h-11 w-11" />
               <div className="min-w-0 flex-1">
                 <p className="text-body font-semibold text-textPrimary">{c.user_name} <span className="text-caption font-normal text-textHint">{formatRelativeTime(c.created_at)}</span></p>
                 <p className="text-body text-textSecondary">{c.text}</p>
