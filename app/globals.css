@@ -151,6 +151,8 @@ body {
 @media (prefers-reduced-motion: reduce) { .markets-active, .markets-photo, .markets-plate, .markets-name { transition: none; } }
 
 /* ─── الخريطة الحيّة: دبابيس الأسعار وأدواتها ─── */
+/* خريطة خلف لوحة وسط الشاشة: لا دبابيس تحتها حين تضيق */
+@media (max-width: 1000px) { .map-quiet .map-price { display: none; } }
 .live-map .maplibregl-map, .live-map { font-family: theme("fontFamily.arabic"); }
 .map-price {
   direction: rtl; min-height: 40px; padding: 0 13px; border-radius: 14px; white-space: nowrap; cursor: pointer;

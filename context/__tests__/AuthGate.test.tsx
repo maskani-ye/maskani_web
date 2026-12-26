@@ -10,7 +10,6 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/context/AuthContext", () => ({ useAuth: () => h.auth }));
 vi.mock("sonner", () => ({ toast: h.toast }));
-vi.mock("@solar-icons/react", () => ({ HomeSmile: () => null }));
 vi.mock("@/components/ui/Dialog", () => ({
   Dialog: ({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) =>
     open ? (
@@ -113,7 +112,7 @@ describe("AuthGate — الدخول من النافذة", () => {
     act(() => {
       gate!.requireAuth();
     });
-    fireEvent.click(screen.getByText("لاحقاً"));
+    fireEvent.click(screen.getByText("تصفّح دون تسجيل"));
     expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(onCancel).not.toHaveBeenCalled();
   });
@@ -135,14 +134,14 @@ describe("AuthGate — الدخول من النافذة", () => {
 });
 
 describe("AuthGate — الإغلاق", () => {
-  it("«لاحقاً» يغلق النافذة ويشغّل onCancel مرّة ولا يشغّل onSuccess", () => {
+  it("«تصفّح دون تسجيل» يغلق النافذة ويشغّل onCancel مرّة ولا يشغّل onSuccess", () => {
     render(tree());
     const onSuccess = vi.fn();
     const onCancel = vi.fn();
     act(() => {
       gate!.requireAuth(onSuccess, onCancel);
     });
-    fireEvent.click(screen.getByText("لاحقاً"));
+    fireEvent.click(screen.getByText("تصفّح دون تسجيل"));
     expect(dialog()).toBeNull();
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onSuccess).not.toHaveBeenCalled();

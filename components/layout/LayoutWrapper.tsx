@@ -16,23 +16,15 @@ import { cn } from "@/lib/utils";
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { country } = useCountry();
-  // مسارات /auth و /admin لها هيكلها الخاص — لا نغلّفها بشريط التنقّل العام والتذييل
-  const isBare = pathname.startsWith("/auth") || pathname.startsWith("/admin");
-  // ⚠️ **الصفحة الأولى تُدير إطارها بنفسها**: تأليفها مِلء الشاشة بترويسة
-  // زجاجية فوق الصورة، فإقحام الشريط العام والتذييل والشريط السفلي فوقها
-  // يُنتج ترويستين وشريط تنقّل يقطع المشهد. وهي أيضاً **قبل** اختيار السوق،
-  // فلا معنى لبوّابة الموقع فيها.
-  const isLanding = pathname === "/";
+  // لوحة الإدارة وتسجيل الدخول وبوّابة الأسواق (قبل اختيار السوق) لها هيكلها الخاصّ.
+  if (pathname === "/" || pathname === "/login" || pathname.startsWith("/admin")) return <>{children}</>;
 
-  if (isLanding) return <>{children}</>;
   // محادثة مفتوحة = شاشة كاملة بلا شريط سفلي (مطابق للتطبيق)
   // ومساعد مسكني شاشة محادثة أيضاً: نافذته تملأ الشاشة ومؤلِّفه في أسفلها، فلا
   // تذييل يدفعه تحت الطيّة ولا شريط سفليّ يغطّيه.
   const isAssistant = pathname === "/assistant";
   const isChatConversation =
     (pathname.startsWith("/chat/") && pathname !== "/chat") || isAssistant;
-
-  if (isBare) return <>{children}</>;
 
   // `/ye` يُصيَّر على الخادم من `/market/ye` (إعادة كتابة) — والنمط يقبل الاثنين.
   // الرئيسية وبوّابة الموقع تفرشان خريطتهما خلف الترويسة، فلا بحر عامّ فوقها.

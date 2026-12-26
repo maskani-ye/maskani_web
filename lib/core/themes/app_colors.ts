@@ -13,6 +13,8 @@ export abstract class AppLightColors {
   static readonly divider = '#E0E8E6';
   static readonly whatsapp = '#25D366';
   static readonly facebook = '#1877F2';
+  /// مفتاح مطفأ
+  static readonly switchOff = '#B4C1BF';
   static readonly telegram = '#229ED9';
 }
 

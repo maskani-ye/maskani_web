@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { buttonClass } from "@/components/ui/buttonClass";
+import { cn } from "@/lib/utils";
 
 const GSI_SRC = "https://accounts.google.com/gsi/client";
 // مفتاح الويب عام (يُضمَّن في كل تطبيق ويب) — قيمة احتياطية تضمن عمل الزر دائماً
@@ -72,14 +74,8 @@ export function GoogleSignInButton({ onCredential, disabled }: GoogleSignInButto
         });
 
         window.google.accounts.id.renderButton(containerRef.current, {
-          type: "standard",
-          theme: "outline",
-          size: "large",
-          text: "continue_with",
-          shape: "pill",
-          logo_alignment: "center",
-          width: 320,
-          locale: "ar",
+          type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular", locale: "ar",
+          width: Math.min(400, containerRef.current.clientWidth),
         });
 
         setReady(true);
@@ -94,19 +90,17 @@ export function GoogleSignInButton({ onCredential, disabled }: GoogleSignInButto
     };
   }, []);
 
-  if (error) {
-    return <p className="text-caption text-danger-500 text-center">{error}</p>;
-  }
-
+  // زرّ Google إطارٌ من عندهم لا يقبل تصميماً: يقع شفّافاً فوق زرّنا ويلتقط النقر.
   return (
-    <div className="relative flex justify-center">
-      {!ready && (
-        <div className="h-11 w-full max-w-[320px] rounded-full bg-muted-100 animate-pulse" />
-      )}
-      <div
-        ref={containerRef}
-        className={disabled ? "pointer-events-none opacity-60" : undefined}
-      />
-    </div>
+    <>
+      <div className={cn("relative h-13 overflow-hidden rounded-xl focus-within:ring-4 focus-within:ring-gold", disabled && "pointer-events-none opacity-60")}>
+        <span aria-hidden className={buttonClass({ fullWidth: true, className: !ready ? "opacity-60" : undefined })}>
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-surface"><img src="/google.svg" alt="" width={20} height={20} /></span>
+          المتابعة بحساب Google
+        </span>
+        <div ref={containerRef} className="absolute inset-0 origin-top scale-y-[1.3] opacity-0" />
+      </div>
+      {error && <p role="alert" className="mt-2 text-center text-caption text-danger-700">{error}</p>}
+    </>
   );
 }

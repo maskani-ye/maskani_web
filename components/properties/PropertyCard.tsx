@@ -42,7 +42,7 @@ export const hasPhoto = (url?: string | null): url is string => !!url && !/\/pla
 
 const MEDIA = "relative overflow-hidden rounded-2xl bg-divider";
 /** بجانب الخريطة أقصر قليلاً */
-const PHOTO = { row: "h-photo", list: "h-photo-md" } as const;
+const PHOTO = { row: "h-photo", list: "h-photo-md", tall: "h-62.5" } as const;
 const TEXT = "px-1.5 pt-3";
 
 /** «5 غرف · حمّامان · 309 م²» — جمعٌ عربيّ صحيح بدل «2 حمّام». */

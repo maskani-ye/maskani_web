@@ -23,6 +23,7 @@ import { api } from "@/lib/api";
 import * as AppIcons from "@/lib/core/themes/app_icons";
 import { getRelief, type Relief } from "@/lib/map/relief";
 import { countryCities, isMarket, marketPath, splitMarket } from "@/lib/markets";
+import { safeNext } from "@/lib/safeNext";
 import { cn, countText } from "@/lib/utils";
 
 type CityRow = ReturnType<typeof useCity>["cities"][number];
@@ -36,11 +37,6 @@ const VIEWS: ReliefView[] = [
   { id: "l", z: 1, box: [-280, 260, -385, 400] },
   { id: "xl", z: 1, box: [-484, 460, -385, 400] },
 ];
-
-/** مسار داخليّ فقط: `//host` و`https://host` يخرجان بالزائر من الموقع. */
-function safeNext(raw: string | null): string | null {
-  return raw?.startsWith("/") && !raw.startsWith("//") ? raw : null;
-}
 
 export default function LocationClient() {
   const router = useRouter();

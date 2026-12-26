@@ -1,149 +1,119 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { AddTile } from "@/components/cards/AddTile";
+import { PhotoHalf } from "@/components/cards/PhotoCta";
+import { Grid, PageShell, Section } from "@/components/layout/PageShell";
+import { cityCoords, YEMEN_CENTER } from "@/components/map/constants";
+import { PropertyCard, PropertyCardSkeleton } from "@/components/properties/PropertyCard";
+import { SavedSearchCard } from "@/components/properties/SavedSearchCard";
+import { useCity } from "@/context/CityContext";
 import { api, getErrorMessage } from "@/lib/api";
 import { endpoints as ep } from "@/lib/endpoints";
-import { useAuth } from "@/context/AuthContext";
-import { useAuthGate } from "@/context/AuthGate";
-import type { PaginatedResponse } from "@/types";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { toast } from "sonner";
-import * as AppIcons from "@/lib/core/themes/app_icons";
+import { useRequireUser } from "@/lib/hooks/useRequireUser";
+import { describeSearch, searchNoun, type SavedSearch } from "@/lib/savedSearch";
+import { cn } from "@/lib/utils";
+import type { PaginatedResponse, Property } from "@/types";
 
-interface SavedSearch {
-  id: number;
-  name: string;
-  filters: Record<string, string | number>;
-  notify: boolean;
-  created_at: string;
-}
+interface Matches { count: number; results: Property[] }
 
-const OFFER_LABELS: Record<string, string> = {
-  sale: "للبيع",
-  rent_monthly: "إيجار شهري",
-  rent_yearly: "إيجار سنوي",
-  rent_daily: "إيجار يومي",
-};
+const ROW = 4;
 
-function summarize(f: Record<string, string | number>): string {
-  const parts: string[] = [];
-  if (f.offer_type && OFFER_LABELS[f.offer_type]) parts.push(OFFER_LABELS[f.offer_type as string]);
-  if (f.search) parts.push(`«${f.search}»`);
-  if (f.price_min) parts.push(`من ${f.price_min}`);
-  if (f.price_max) parts.push(`إلى ${f.price_max}`);
-  if (f.rooms_min) parts.push(`${f.rooms_min}+ غرف`);
-  return parts.length ? parts.join(" · ") : "كل العقارات";
-}
+/** «بحث جديد» تملأ ما بقي من الصفّ: ثلاثة أعمدة، ثم عمودان. */
+const REST = ["xl:col-span-3", "xl:col-span-2", ""];
 
 export default function SavedSearchesPage() {
-  const { user, loading: authLoading } = useAuth();
-  const { requireAuth } = useAuthGate();
-  const router = useRouter();
-  const [items, setItems] = useState<SavedSearch[]>([]);
-  const [loading, setLoading] = useState(true);
+  const user = useRequireUser();
+  const { cities } = useCity();
+  const [items, setItems] = useState<SavedSearch[] | null>(null);
+  const [types, setTypes] = useState<{ id: number; name_ar: string; slug: string }[]>([]);
+  const [matches, setMatches] = useState<Record<number, Matches>>({});
 
   useEffect(() => {
-    if (!authLoading && !user) requireAuth(undefined, () => router.push("/"));
-  }, [user, authLoading, router, requireAuth]);
-
-  const fetchItems = useCallback(async () => {
     if (!user) return;
-    setLoading(true);
-    try {
-      const res = await api.get<PaginatedResponse<SavedSearch> | SavedSearch[]>(ep.savedSearches);
-      const data = res.data;
-      setItems(Array.isArray(data) ? data : data.results ?? []);
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+    let live = true;
+    api.get(ep.propertyTypes).then((r) => { if (live) setTypes(r.data); }).catch(() => { /* العنوان يقول «عقارات» */ });
+    (async () => {
+      try {
+        const { data } = await api.get<PaginatedResponse<SavedSearch> | SavedSearch[]>(ep.savedSearches);
+        const list = Array.isArray(data) ? data : data.results ?? [];
+        if (!live) return;
+        setItems(list);
+        await Promise.all(list.map(async (s) => {
+          const r = await api.get<Matches>("/properties/", { params: { ...s.filters, limit: ROW, offset: 0 } }).catch(() => null);
+          if (live && r) setMatches((m) => ({ ...m, [s.id]: r.data }));
+        }));
+      } catch (err) {
+        if (live) { setItems([]); toast.error(getErrorMessage(err)); }
+      }
+    })();
+    return () => { live = false; };
   }, [user]);
 
-  useEffect(() => {
-    if (user) fetchItems();
-  }, [user, fetchItems]);
-
-  const remove = async (id: number) => {
-    const prev = items;
-    setItems((s) => s.filter((x) => x.id !== id));
+  const setNotify = async (s: SavedSearch, notify: boolean) => {
+    const put = (on: boolean) => setItems((list) => list?.map((x) => (x.id === s.id ? { ...x, notify: on } : x)) ?? null);
+    put(notify);
     try {
-      await api.delete(ep.savedSearch(id));
-      toast.success("تم حذف البحث");
+      await api.patch(ep.savedSearch(s.id), { notify });
     } catch (err) {
-      setItems(prev);
+      put(!notify);
       toast.error(getErrorMessage(err));
     }
   };
 
-  const apply = (f: Record<string, string | number>) => {
-    const qs = new URLSearchParams();
-    Object.entries(f).forEach(([k, v]) => {
-      if (v !== null && v !== undefined && `${v}` !== "") qs.set(k, `${v}`);
-    });
-    router.push(`/properties?${qs.toString()}`);
+  const remove = async (s: SavedSearch) => {
+    const before = items;
+    setItems((list) => list?.filter((x) => x.id !== s.id) ?? null);
+    try {
+      await api.delete(ep.savedSearch(s.id));
+      toast.success("تم حذف البحث");
+    } catch (err) {
+      setItems(before);
+      toast.error(getErrorMessage(err));
+    }
   };
 
-  return (
-    <div className="max-w-3xl mx-auto px-4 py-6">
-      <div className="mb-6">
-        <PageHeader icon={<AppIcons.magnifer />} title="عمليات البحث المحفوظة"
-          subtitle="نبّهك عند وصول عقارات جديدة تطابق بحثك" />
-      </div>
+  const now = [...new Map((items ?? []).flatMap((s) => matches[s.id]?.results ?? []).map((p) => [p.id, p])).values()].slice(0, ROW);
 
-      {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-20 bg-muted-100 rounded-2xl animate-pulse" />
-          ))}
-        </div>
-      ) : items.length === 0 ? (
-        <div className="text-center py-16">
-          <AppIcons.magnifer className="h-14 w-14 text-muted-200 mx-auto mb-4" />
-          <p className="text-muted-500 mb-1">لا عمليات بحث محفوظة</p>
-          <p className="text-body text-muted">
-            احفظ فلاتر البحث من صفحة العقارات لتصلك تنبيهات بالعقارات الجديدة المطابقة.
-          </p>
-        </div>
-      ) : (
-        <ul className="space-y-3">
-          {items.map((it) => (
-            <li
-              key={it.id}
-              className="bg-white rounded-2xl card-shadow p-4 flex items-center gap-3"
-            >
-              <button
-                onClick={() => apply(it.filters)}
-                className="flex-1 flex items-center gap-3 text-right min-w-0"
-              >
-                <span className="h-11 w-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                  <AppIcons.magnifer className="h-5 w-5 text-primary" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-semibold text-ink truncate">
-                    {it.name || "بحث محفوظ"}
-                  </span>
-                  <span className="block text-body text-muted-500 truncate">{summarize(it.filters)}</span>
-                  {it.notify && (
-                    <span className="inline-flex items-center gap-1 text-caption text-primary mt-1">
-                      <AppIcons.bell className="h-3 w-3" /> التنبيهات مُفعّلة
-                    </span>
-                  )}
-                </span>
-                <AppIcons.altArrowLeft className="h-4 w-4 text-muted-200 shrink-0" />
-              </button>
-              <button
-                onClick={() => remove(it.id)}
-                className="p-2 text-danger-500 hover:bg-danger-50 rounded-lg transition-colors shrink-0"
-                aria-label="حذف"
-              >
-                <AppIcons.trashBinTrash className="h-5 w-5" />
-              </button>
-            </li>
-          ))}
-        </ul>
+  return (
+    <PageShell title="أبحاثك المحفوظة" lead="نرسل لك إشعارًا حين يُنشر عقار يطابق بحثك.">
+      {!items && <Grid cols={3}>{[0, 1, 2].map((i) => <div key={i} aria-hidden className="h-90 animate-pulse rounded-3xl bg-divider" />)}</Grid>}
+      {items?.length === 0 && (
+        <PhotoHalf dark photo="living" title="لا أبحاث محفوظة بعد" text="اضبط فلاترك في صفحة العقارات واحفظها مرة، ونتابعها نحن عنك." cta="ابدأ البحث" href="/properties" />
       )}
-    </div>
+      {!!items?.length && (
+        <Grid cols={3}>
+          {items.map((s) => {
+            const found = matches[s.id];
+            const city = cities.find((c) => String(c.id) === String(s.filters.city));
+            const lat = Number(city?.latitude), lng = Number(city?.longitude);
+            const query = new URLSearchParams(Object.entries(s.filters).filter(([, v]) => `${v ?? ""}` !== "").map(([k, v]) => [k, `${v}`]));
+            return (
+              <SavedSearchCard
+                key={s.id}
+                {...describeSearch(s, types, city?.name_ar ?? (s.filters.city ? found?.results[0]?.city_name : undefined))}
+                href={`/properties?${query}`}
+                count={found?.count ?? null}
+                noun={searchNoun(s, types)}
+                matches={found?.results ?? []}
+                center={lat && lng ? [lat, lng] : cityCoords(city?.name_ar) ?? YEMEN_CENTER}
+                notify={s.notify}
+                onNotify={(on) => setNotify(s, on)}
+                onRemove={() => remove(s)}
+              />
+            );
+          })}
+          <AddTile title="بحث جديد" text="اضبطه مرة، ونتابعه نحن عنك." cta="ابدأ البحث" href="/properties" className={cn(REST[items.length % 3], items.length % 2 === 0 && items.length !== 2 && "md:max-xl:col-span-2")} />
+        </Grid>
+      )}
+      {!!items?.length && (now.length > 0 || Object.keys(matches).length < items.length) && (
+        <Section title="يطابق أبحاثك الآن" href="/properties" linkLabel="كل العقارات">
+          <Grid cols={4}>
+            {now.length ? now.map((p) => <PropertyCard key={p.id} property={p} />) : [0, 1, 2, 3].map((i) => <PropertyCardSkeleton key={i} />)}
+          </Grid>
+        </Section>
+      )}
+    </PageShell>
   );
 }

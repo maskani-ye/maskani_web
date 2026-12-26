@@ -61,7 +61,7 @@ export abstract class AppLightTheme {
       textPrimary: v('textPrimary'), textSecondary: v('textSecondary'), textHint: v('textHint'), divider: v('divider'),
       onPrimary: v('onPrimary'), onGold: v('onGold'),
       mapLand: v('mapLand'), mapNight: v('mapNight'), track: v('track'), mapRoad: v('mapRoad'), mapRoof: v('mapRoof'), mapWall: v('mapWall'), mapWallDeep: v('mapWallDeep'),
-      error: v('error'), sea: v('sea'), land: v('land'), landLine: v('landLine'), onDark: v('onDark'), onDarkHigh: v('onDarkHigh'), whatsapp: AppLightColors.whatsapp, facebook: AppLightColors.facebook, telegram: AppLightColors.telegram,
+      error: v('error'), sea: v('sea'), land: v('land'), landLine: v('landLine'), onDark: v('onDark'), onDarkHigh: v('onDarkHigh'), whatsapp: AppLightColors.whatsapp, facebook: AppLightColors.facebook, telegram: AppLightColors.telegram, switchOff: AppLightColors.switchOff,
 
       // ── توافق: الأسماء المكتوبة في الشاشات اليوم، تقرأ من نفس المصدر ──
       ink: { DEFAULT: v('textPrimary'), light: v('textSecondary') },
