@@ -98,7 +98,7 @@ export default function AdminSettingsPage() {
           يظهر كزرّ واتساب في صفحة المكاتب العقارية <code dir="ltr">/offices</code>.
           بلا رقم لا يظهر الزرّ إطلاقاً — والصفحة تفقد غرضها.
         </p>
-        <Input value={cfg.general_phone} dir="ltr" placeholder="+967716080096"
+        <Input value={cfg.general_phone} dir="ltr" placeholder="+9677XXXXXXXX"
           onChange={(e) => set("general_phone", e.target.value)} />
         <Button loading={saving} onClick={() => patch({ general_phone: cfg.general_phone.trim() })}>
           حفظ الرقم
